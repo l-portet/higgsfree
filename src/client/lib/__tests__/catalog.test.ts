@@ -353,12 +353,13 @@ describe("fal routes", () => {
     expect(m?.verified).toBe(false);
   });
 
-  it("MAGI-2 is on kie.ai, on its three models, and APIMart, on one, and is not verified", () => {
+  it("MAGI-2 is on APIMart only, since kie.ai delisted it, needs a prompt with frames too, and is not verified", () => {
     const m = findVideoModel("sand-ai/magi-2");
-    expect(m?.kie).toEqual({ family: "magi2", model: "magi-2/text-to-video", imageModel: "magi-2/image-to-video", referenceModel: "magi-2/reference-to-video" });
     expect(m?.apimart).toEqual({ family: "magi2", model: "magi-2" });
-    expect(m?.fal ?? m?.revana ?? m?.bytedance ?? m?.replicate).toBeUndefined();
+    expect(m?.kie ?? m?.fal ?? m?.revana ?? m?.bytedance ?? m?.replicate).toBeUndefined();
     expect(m).toMatchObject({ provider: "sand-ai", offOpenRouter: true, verified: false, resolutions: ["1080p"], estCostPerSecUsd: {} });
-    expect(m?.caps.mediaReferences).toEqual({ videos: 5, audios: 5, maxSec: 30 });
+    // Reference videos and audio, and a frame without a prompt, ran on kie.ai only.
+    expect(m?.caps.mediaReferences).toBeUndefined();
+    expect(m?.caps.promptRequired).toBe(true);
   });
 });

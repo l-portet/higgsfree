@@ -45,3 +45,15 @@ describe("validateVideoRequest: reference videos and audio", () => {
     expect(() => validateVideoRequest(wan27, { ...req, referenceAudios: ["up_abcdefgh.mp3"] }, "p")).toThrow("does not take reference audio");
   });
 });
+
+describe("validateVideoRequest: the prompt", () => {
+  it("is optional with a frame, unless the model needs one in every mode (`caps.promptRequired`)", () => {
+    const frame = { prompt: "", duration: 5, firstFrame: "up_abcdefgh.png" };
+    expect(() => validateVideoRequest(video("alibaba/wan-3.0"), { ...frame, model: "alibaba/wan-3.0" }, "")).not.toThrow();
+    const magi = video("sand-ai/magi-2");
+    expect(() => validateVideoRequest(magi, { ...frame, model: magi.id }, "")).toThrow("MAGI-2 needs a prompt, with frames too");
+    expect(() => validateVideoRequest(magi, { ...frame, model: magi.id, lastFrame: "up_abcdefgh.png" }, "")).toThrow("needs a prompt");
+    expect(() => validateVideoRequest(magi, { ...frame, model: magi.id, prompt: "p" }, "p")).not.toThrow();
+    expect(() => validateVideoRequest(magi, { prompt: "", model: magi.id, duration: 5 }, "")).toThrow("Prompt is required for text-to-video");
+  });
+});

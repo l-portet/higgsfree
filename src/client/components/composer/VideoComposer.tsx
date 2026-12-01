@@ -574,7 +574,7 @@ export function VideoComposer() {
             : !clip
               ? "Add a reference video"
               : null
-          : (modelReason(model) ?? refMediaProblem ?? (!i2v && !trimmed ? "Enter a prompt" : null));
+          : (modelReason(model) ?? refMediaProblem ?? ((!i2v || model.caps.promptRequired) && !trimmed ? "Enter a prompt" : null));
 
   // Each provider's price for this request (OpenRouter's from the catalog, fal's list prices for the endpoint the
   // inputs pick), and who runs it: the cheaper one that can, as the engine decides. Motion control and editing
@@ -946,7 +946,7 @@ export function VideoComposer() {
               ? "Say what to change: swap, add, remove, restyle…"
               : motionMode
                 ? "Describe the scene or style (optional)…"
-                : i2v
+                : i2v && !model?.caps.promptRequired
                   ? "Describe the motion and camera (optional)…"
                   : "Describe the shot: motion, camera, scene…"
           }
