@@ -1464,7 +1464,7 @@ export const VIDEO_MODELS: VideoModel[] = [
     description: "Sand AI's newest, up to 30s at 1080p with sound",
     featured: false,
     badges: ["new"],
-    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, mediaReferences: { videos: 5, audios: 5, maxSec: 30 } },
+    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, promptRequired: true },
     durations: { min: 4, max: 30, step: 1 },
     defaultDuration: 5,
     resolutions: ["1080p"],
@@ -1473,10 +1473,10 @@ export const VIDEO_MODELS: VideoModel[] = [
     omitAspectRatioOnI2v: true,
     estCostPerSecUsd: {},
     verified: false,
-    // Not on OpenRouter nor fal (27 Nov 2026): kie.ai, on three models, and APIMart (since 27 Nov 2026), on one, which takes
-    // no reference videos or audio here. Revana lists it too, not routed yet.
+    // Not on OpenRouter nor fal: APIMart only (since 27 Nov 2026), on one model. kie.ai delisted it on 29 Nov 2026, and
+    // with it the only route for reference videos and audio and for a frame without a prompt (APIMart needs one in every
+    // mode). Revana lists it too, not routed yet.
     offOpenRouter: true,
-    kie: { family: "magi2", model: "magi-2/text-to-video", imageModel: "magi-2/image-to-video", referenceModel: "magi-2/reference-to-video" },
     apimart: { family: "magi2", model: "magi-2" },
   },
   {

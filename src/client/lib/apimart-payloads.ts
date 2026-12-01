@@ -246,7 +246,7 @@ export function buildApimartVideoPayload(model: VideoModel, req: ApimartVideoPar
     case "magi2":
       // One model for all three modes, picked by the inputs: frames in their own fields (no ratio: the clip follows
       // the first), reference images as `reference_image` roles with the reference task named (bare `image_urls`
-      // would be read as frames), the rest text to video. A prompt in every mode, unlike kie. `seed` and
+      // would be read as frames), the rest text to video. A prompt in every mode (`caps.promptRequired`). `seed` and
       // `nsfw_check` (off by default) are not sent.
       needsPrompt();
       Object.assign(body, { duration: params.duration, resolution: res, generate_audio: sound(true) });

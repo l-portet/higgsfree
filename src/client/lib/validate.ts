@@ -127,6 +127,7 @@ export function validateVideoRequest(model: VideoModel, req: VideoGenerateReques
   if (req.lastFrame && !model.caps.lastFrame) throw badRequest(`${model.name} does not support a last-frame anchor`);
   if (refs.length > 0 && model.caps.references === false) throw badRequest(`${model.name} does not accept style references`);
   if (!hasFrames && !prompt) throw badRequest("Prompt is required for text-to-video");
+  if (!prompt && model.caps.promptRequired) throw badRequest(`${model.name} needs a prompt, with frames too`);
   // aspect_ratio is dropped on i2v for `omitAspectRatioOnI2v` models, so only validate it when it will be sent.
   const aspectUsed = req.aspectRatio !== undefined && !(model.omitAspectRatioOnI2v && hasFrames);
   if (aspectUsed && req.aspectRatio && !model.aspectRatios.includes(req.aspectRatio)) {
