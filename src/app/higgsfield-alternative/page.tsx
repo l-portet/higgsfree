@@ -1,0 +1,212 @@
+import type { Metadata } from "next";
+import { Article, H1, H2, List, Note, P, Strong, TextLink } from "@/components/content/Prose";
+import { Page } from "@/components/layout/Page";
+import { columnRange, findTable } from "@/lib/clip-prices";
+import { formatUsd } from "@/lib/format";
+import { card } from "../meta";
+import { loadClipPrices } from "../clip-prices";
+
+/** Prerendered once per build (the Seedance range comes from the build's price tables). */
+export const dynamic = "force-static";
+
+const TITLE = "An open-source Higgsfield alternative that runs on your own API keys";
+const DESCRIPTION =
+  "higgsfree is a free, open-source AI image and video studio. It runs Veo 3.1, Kling 3.0, Seedance 2.5 and Nano Banana Pro on your own OpenRouter or fal key, billed per clip at the provider's price. Independent; not affiliated with Higgsfield.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: "/higgsfield-alternative" },
+  ...card({ url: "/higgsfield-alternative", title: `${TITLE} · higgsfree`, description: DESCRIPTION }),
+};
+
+/**
+ * Higgsfield's US plans, from higgsfield.ai/pricing (its `pricing.md`, "Last updated: 2026-12-02"), read
+ * 2 December 2026. Higgsfield reprices often: re-read the page before changing anything here.
+ */
+const HIGGSFIELD_SOURCE_DATE = "2 December 2026";
+const HIGGSFIELD_PLANS = [
+  { plan: "Starter", price: "$19/mo", credits: 270, monthly: 19 },
+  { plan: "Plus", price: "$59/mo ($45/mo billed annually)", credits: 1200, monthly: 59, annual: 45 },
+  { plan: "Ultra", price: "$129/mo ($90/mo billed annually)", credits: 3000, monthly: 129, annual: 90 },
+];
+
+const perCredit = (usd: number, credits: number): string => `about ${formatUsd(usd / credits)}`;
+
+const ROWS: { label: string; higgsfree: string; higgsfield: string }[] = [
+  {
+    label: "How you pay",
+    higgsfree: "Per clip, to the provider (OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance or Replicate), at its list price. higgsfree charges nothing.",
+    higgsfield: "A monthly or annual plan with a credit allowance; each generation spends credits",
+  },
+  { label: "Cheapest way in", higgsfree: "$0: add a provider key and top up its balance by any amount", higgsfield: "Starter, $19/mo for 270 credits" },
+  {
+    label: "Unused credit",
+    higgsfree: "Stays in your provider balance, under that provider's terms",
+    higgsfield: "Subscription credits don't roll over; they expire at the end of each credit cycle",
+  },
+  {
+    label: "Unlimited generations",
+    higgsfree: "No",
+    higgsfield: "On selected models with paid plans, on higgsfield.ai only (not through its MCP or CLI)",
+  },
+  { label: "Own models and tools", higgsfree: "No: higgsfree runs other companies' models", higgsfield: "Yes: Soul, Cinema, Genjutsu and more" },
+  { label: "Account", higgsfree: "None. Your keys stay in your browser.", higgsfield: "Required" },
+  { label: "Where your work lives", higgsfree: "In your browser; export it all as a zip any time", higgsfield: "In your Higgsfield account" },
+  { label: "Source code", higgsfree: "Open (Beerware license); host it yourself on Vercel, Node or Docker", higgsfield: "Not open source" },
+];
+
+export default async function HiggsfieldAlternativePage() {
+  const { tables } = await loadClipPrices();
+  const seedance = columnRange(findTable(tables, "seedance"), "720");
+  const seedanceRow = seedance
+    ? `No plan needed: ${formatUsd(seedance.min)} to ${formatUsd(seedance.max)} for a 5-second 720p clip with sound, depending on the provider`
+    : "No plan needed: pay per clip";
+
+  return (
+    <Page>
+      <Article>
+        <H1>{TITLE}</H1>
+        <P className="mt-4">
+          higgsfree is a free, open-source studio for the same kind of models Higgsfield offers: Veo 3.1, Kling 3.0, Seedance 2.5, Nano Banana Pro and more. They
+          run on your own OpenRouter, fal or other provider key, and you pay the provider per clip, with no plan and no credits that expire.
+        </P>
+        <P>higgsfree is an independent project, not affiliated with Higgsfield. It takes no payment and has no accounts.</P>
+
+        <H2>higgsfree and Higgsfield side by side</H2>
+        <div className="mt-4 overflow-x-auto rounded-card border border-border bg-panel">
+          <table className="w-full min-w-[600px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-border">
+                <th scope="col" className="w-[22%] px-4 py-3 text-label">
+                  <span className="sr-only">Topic</span>
+                </th>
+                <th scope="col" className="w-[39%] px-4 py-3 text-label">
+                  higgsfree
+                </th>
+                <th scope="col" className="w-[39%] px-4 py-3 text-label">
+                  Higgsfield
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...ROWS.slice(0, 2), { label: "Seedance 2.5", higgsfree: seedanceRow, higgsfield: "Not on Starter (Seedance 2.0 Fast and 2.0 Mini only); all Seedance models from Plus, $59/mo or $45/mo billed annually" }, ...ROWS.slice(2)].map((r) => (
+                <tr key={r.label} className="border-b border-border align-top last:border-b-0">
+                  <th scope="row" className="px-4 py-3 text-body font-medium text-fg">
+                    {r.label}
+                  </th>
+                  <td className="px-4 py-3 text-body text-fg-muted">{r.higgsfree}</td>
+                  <td className="px-4 py-3 text-body text-fg-muted">{r.higgsfield}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Note>
+          Higgsfield figures are from <TextLink href="https://higgsfield.ai/pricing">higgsfield.ai/pricing</TextLink>, US prices, read {HIGGSFIELD_SOURCE_DATE};
+          they differ by country. higgsfree&apos;s per-clip prices are on <TextLink href="/pay-per-clip">what one AI video clip costs</TextLink>.
+        </Note>
+
+        <H2>What a credit costs on Higgsfield</H2>
+        <div className="mt-4 overflow-x-auto rounded-card border border-border bg-panel">
+          <table className="w-full min-w-[480px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-border">
+                <th scope="col" className="px-4 py-3 text-label">
+                  Plan
+                </th>
+                <th scope="col" className="px-4 py-3 text-label">
+                  Price
+                </th>
+                <th scope="col" className="px-4 py-3 text-right text-label">
+                  Credits a month
+                </th>
+                <th scope="col" className="px-4 py-3 text-right text-label">
+                  Per credit
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {HIGGSFIELD_PLANS.map((p) => (
+                <tr key={p.plan} className="border-b border-border last:border-b-0">
+                  <th scope="row" className="px-4 py-2.5 text-body font-medium text-fg">
+                    {p.plan}
+                  </th>
+                  <td className="px-4 py-2.5 text-body text-fg-muted">{p.price}</td>
+                  <td className="px-4 py-2.5 text-right text-body text-fg-muted tabular-nums">{p.credits.toLocaleString("en-US")}</td>
+                  <td className="px-4 py-2.5 text-right text-body text-fg-muted tabular-nums">
+                    {perCredit(p.monthly, p.credits)}
+                    {p.annual ? ` (${formatUsd(p.annual / p.credits)} annually)` : ""}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Note>
+          Higgsfield&apos;s pricing page says each model spends its own number of credits per generation, depending on the model, duration and resolution, but
+          doesn&apos;t list those numbers. Multiply a clip&apos;s credits by the per-credit figure to compare it with a per-clip price.
+        </Note>
+
+        <H2>When Higgsfield is the better choice</H2>
+        <List>
+          <li>
+            <Strong>You don&apos;t want to manage API keys.</Strong> Higgsfield is one account and one bill. higgsfree needs a key from at least one provider, and
+            an account with that provider.
+          </li>
+          <li>
+            <Strong>You want Higgsfield&apos;s own models and tools</Strong>, such as Soul, Cinema and Genjutsu. higgsfree doesn&apos;t have them.
+          </li>
+          <li>
+            <Strong>You generate a lot.</Strong> Paid plans make selected models unlimited on higgsfield.ai, and a heavy month can cost less than paying per clip.
+          </li>
+          <li>
+            <Strong>You work in a team</Strong> and want seats, shared billing and one library across devices. higgsfree keeps each library in one browser.
+          </li>
+        </List>
+
+        <H2>When higgsfree is the better choice</H2>
+        <List>
+          <li>
+            <Strong>You make a few clips a month</Strong>, or your usage swings, and you don&apos;t want credits expiring.
+          </li>
+          <li>
+            <Strong>You want Seedance 2.5 without a $59 plan</Strong>, or another model Higgsfield&apos;s lower tiers lock.
+          </li>
+          <li>
+            <Strong>You already have an OpenRouter or fal key</Strong> and want a real interface on top of it.
+          </li>
+          <li>
+            <Strong>You&apos;d rather keep your work on your own machine</Strong>, or host the studio yourself.
+          </li>
+        </List>
+
+        <H2>Good to know before you switch</H2>
+        <List>
+          <li>Your library lives in the browser you use. A private window or another browser starts empty; use Export in Settings to move it.</li>
+          <li>Video jobs only progress while a higgsfree tab is open somewhere; closing every tab pauses them until you come back.</li>
+          <li>
+            The hosted site at higgsfree.com loads Google Analytics and Microsoft Clarity, which records sessions, including on-screen text it doesn&apos;t mask,
+            such as saved prompts. Running your own copy avoids both. <TextLink href="https://github.com/l-portet/higgsfree/blob/main/SECURITY.md">SECURITY.md</TextLink>{" "}
+            has the details.
+          </li>
+        </List>
+
+        <H2>Other open-source Higgsfield alternatives</H2>
+        <List>
+          <li>
+            <Strong>ComfyUI with open models</Strong> (Wan, LTX): free if you have a strong GPU; node-based; runs the models on your own machine.
+          </li>
+          <li>
+            <Strong>Open Generative AI</Strong> and its sibling Open Higgsfield AI, by the same author: self-hosted studios whose cloud models go through one
+            aggregator key (muapi.ai).
+          </li>
+          <li>
+            <Strong>higgsfree</Strong>: a studio in the browser; cloud models on your own provider keys, at each provider&apos;s price.{" "}
+            <TextLink href="/">Open it</TextLink> or read the <TextLink href="https://github.com/l-portet/higgsfree">source on GitHub</TextLink>.
+          </li>
+        </List>
+      </Article>
+    </Page>
+  );
+}

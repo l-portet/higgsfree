@@ -77,6 +77,8 @@ ByteDance runs its own Seedance models (2.5, 2.0, 2.0 Fast and 2.0 Mini) on [Byt
 
 `pnpm build` is a normal Next.js build: every page is prerendered as a static file, plus two server routes, the ByteDance and Replicate pass-throughs (`src/app/api/bytedance`, `src/app/api/replicate`).
 
+The build reads one thing from the network: OpenRouter's public video catalog (`GET /api/v1/videos/models`, no key), to price the per-clip tables on `/pay-per-clip` and the home page the way the app prices a run. If it can't be reached, the build goes on with the bundled catalog and the page says so.
+
 - **Vercel**: import the repo at [vercel.com/new](https://vercel.com/new). Nothing to configure: Vercel serves the pages and runs the pass-through as a function. The checked-in `vercel.json` only adds the `X-Content-Type-Options: nosniff` and `frame-ancestors 'none'` headers.
 - **Any Node host**: `pnpm build && pnpm start` (Node 22+; `PORT` picks the port).
 - **Docker**: see [Self-hosting with Docker](#self-hosting-with-docker).
