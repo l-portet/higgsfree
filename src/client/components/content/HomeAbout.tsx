@@ -31,7 +31,7 @@ export function HomeAbout({ prices }: { prices: ClipPrices }) {
   const motionStd = falPerSecond("fal-ai/kling-video/v3/standard/motion-control");
 
   return (
-    <section aria-labelledby="about-higgsfree" className="mx-auto mt-20 w-full max-w-[1400px] px-4 sm:px-6">
+    <section aria-labelledby="about-higgsfree" className="mx-auto mt-40 w-full max-w-[1400px] px-4 sm:px-6">
       <Article className="border-t border-border pt-10">
         <H2 id="about-higgsfree" className="mt-0">
           What is higgsfree?
