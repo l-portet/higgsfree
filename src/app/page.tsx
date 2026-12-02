@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { HomeAbout } from "@/components/content/HomeAbout";
 import VideoView from "@/features/video/VideoView";
 import { SITE_DESCRIPTION, SITE_REPO, siteHref } from "@shared/site";
+import { loadClipPrices } from "./clip-prices";
 import { card } from "./meta";
 
 /**
@@ -24,16 +26,22 @@ const JSON_LD = {
   operatingSystem: "Web browser",
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  license: "https://opensource.org/licenses/MIT",
+  license: "https://spdx.org/licenses/Beerware.html",
   sameAs: SITE_REPO,
   image: siteHref("/og-image.png"),
 };
 
-export default function Home() {
+/** Prerendered once per build: the About section quotes the build's prices. */
+export const dynamic = "force-static";
+
+export default async function Home() {
+  const prices = await loadClipPrices();
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }} />
       <VideoView />
+      {/* Plain text under the feed, in the prerendered HTML: the feed itself renders in the browser. */}
+      <HomeAbout prices={prices} />
     </>
   );
 }
