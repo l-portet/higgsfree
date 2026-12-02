@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ImageAbout } from "@/components/content/ImageAbout";
 import ImageView from "@/features/image/ImageView";
 import { card } from "../meta";
 
@@ -14,5 +15,11 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <ImageView />;
+  return (
+    <>
+      <ImageView />
+      {/* Plain text under the feed, in the prerendered HTML: the feed itself renders in the browser. */}
+      <ImageAbout />
+    </>
+  );
 }
