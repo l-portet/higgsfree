@@ -86,8 +86,8 @@ export default async function VideoEditingPage() {
             {onFal.join(", ")}. Press <Strong>Add key</Strong> at the top of <TextLink href="/">higgsfree.com</TextLink> and paste it.
           </li>
           <li>
-            <Strong>Switch the composer to Edit.</Strong> In the video studio, the switch left of the model name has Create, Edit and Upscale. Pick Edit, then
-            pick an editor.
+            <Strong>Pick an editor.</Strong> In the video studio, open the model picker: its tabs are Create, Edit and Upscale. Choose Edit, then an
+            editor.
           </li>
           <li>
             <Strong>Add the clip.</Strong> Upload the video, or press <Strong>Edit video</Strong> on any clip you made in higgsfree.
@@ -120,7 +120,7 @@ export default async function VideoEditingPage() {
               a: (
                 <p>
                   Use a video editing model rather than generating a new clip: it takes your clip and a sentence saying what to change, and keeps the rest. In
-                  higgsfree, switch the video composer to Edit, add the clip, pick an editor, describe the change and press Generate.
+                  higgsfree, open the video studio&apos;s model picker, choose an editor on its Edit tab, add the clip, describe the change and press Generate.
                 </p>
               ),
             },
