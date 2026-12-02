@@ -1,7 +1,7 @@
 import { findImageModel } from "@shared/models";
 import { imagePriceRange, imagePrices } from "@/lib/image-prices";
 import { PROVIDER_NAME } from "@/lib/providers";
-import { AboutSection, FAQ_ACCOUNT, FAQ_HIGGSFIELD, FAQ_SELF_HOST, faqKeysAndData, modelCounts } from "./About";
+import { AboutSection, FAQ_ACCOUNT, FAQ_HIGGSFIELD, FAQ_SELF_HOST, faqKeysAndData, GuideLinks, modelCounts } from "./About";
 import { Faq } from "./Faq";
 import { H2, Note, P, TextLink } from "./Prose";
 
@@ -71,6 +71,7 @@ export function ImageAbout() {
         {" · "}
         <TextLink href="https://github.com/l-portet/higgsfree">Source on GitHub</TextLink>
       </Note>
+      <GuideLinks />
 
       <H2>Questions</H2>
       <Faq

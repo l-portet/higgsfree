@@ -10,6 +10,7 @@
  * cost are there).
  */
 import type { Generation, GenerationInputs, MotionOrientation, ProviderId, VideoGenerateRequest, VideoModel, VideoParams } from "@shared/types";
+import { MOTION_VIDEO_LIMITS } from "@shared/models";
 import { lookupVideoModel } from "../catalog";
 import { completeGeneration, getGeneration, insertGenerations, toPublic, toStored, type GenerationPatch, type StoredGeneration } from "../db/generations";
 import { readAudioDuration } from "../audio-meta";
@@ -90,8 +91,6 @@ interface PreparedVideo {
   submit: (signal: AbortSignal) => Promise<Submitted>;
 }
 
-/** fal's limits on the motion-control reference video: 3 s minimum, 30 s following the video, 10 s following the image. */
-export const MOTION_VIDEO_LIMITS = { minSec: 3, maxSec: { video: 30, image: 10 } } as const;
 
 /** A stored video's length from its MP4 / MOV header; undefined for WebM, or when the header says nothing. */
 async function storedVideoLength(blob: Blob): Promise<number | undefined> {

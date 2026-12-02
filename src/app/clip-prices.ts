@@ -1,21 +1,5 @@
 import { clipPriceTables, type ClipPrices } from "@/lib/clip-prices";
-import { LIVE_VIDEO_ENDPOINT, OPENROUTER_BASE, parseVideoSpec, type LiveVideoSpec } from "@/lib/openrouter";
-
-/** OpenRouter's public video catalog (no key needed), or undefined when it can't be read: the build doesn't fail on it. */
-async function liveVideoSpecs(): Promise<LiveVideoSpec[] | undefined> {
-  try {
-    const res = await fetch(`${OPENROUTER_BASE}${LIVE_VIDEO_ENDPOINT}`, { signal: AbortSignal.timeout(15_000) });
-    if (!res.ok) return undefined;
-    const body = (await res.json()) as { data?: unknown };
-    const rows = Array.isArray(body.data) ? body.data : [];
-    const specs = rows
-      .filter((r): r is Record<string, unknown> => typeof r === "object" && r !== null && typeof (r as { id?: unknown }).id === "string")
-      .map(parseVideoSpec);
-    return specs.length > 0 ? specs : undefined;
-  } catch {
-    return undefined;
-  }
-}
+import { loadLiveCatalog } from "./live-catalog";
 
 let pending: Promise<ClipPrices> | undefined;
 
@@ -25,7 +9,7 @@ let pending: Promise<ClipPrices> | undefined;
  */
 export function loadClipPrices(): Promise<ClipPrices> {
   pending ??= (async () => {
-    const live = await liveVideoSpecs();
+    const live = (await loadLiveCatalog()).video;
     const pricedAt = new Date();
     return { tables: clipPriceTables(live, pricedAt), pricedAt, openRouterLive: live !== undefined };
   })();

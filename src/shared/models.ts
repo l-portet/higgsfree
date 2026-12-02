@@ -1859,6 +1859,9 @@ export function estimateVideoCost(m: VideoModel, duration: number, resolution?: 
 }
 
 /** Video editing: how long the edited clip is, from the source's length (a model that cuts long sources keeps its `maxSec`). */
+/** fal's limits on the motion-control reference video: 3 s minimum, 30 s following the video, 10 s following the image. */
+export const MOTION_VIDEO_LIMITS = { minSec: 3, maxSec: { video: 30, image: 10 } } as const;
+
 export function editedLength(m: VideoModel, sourceSec: number): number {
   const max = m.editSource?.maxSec;
   return m.editSource?.truncates && max !== undefined ? Math.min(sourceSec, max) : sourceSec;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Faq } from "@/components/content/Faq";
 import { PriceTable } from "@/components/content/PriceTable";
 import { Article, H1, H2, List, Note, P, Strong, TextLink } from "@/components/content/Prose";
+import { GuideLinks } from "@/components/content/About";
 import { Page } from "@/components/layout/Page";
 import { columnRange, findTable } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
@@ -121,7 +122,8 @@ export default async function PayPerClipPage() {
             },
           ]}
         />
-        <Note className="mt-8">
+        <GuideLinks className="mt-8" />
+        <Note>
           <Strong>higgsfree</Strong> is an independent, open-source project, not affiliated with Higgsfield.{" "}
           <TextLink href="https://github.com/l-portet/higgsfree">Source on GitHub</TextLink>.
         </Note>

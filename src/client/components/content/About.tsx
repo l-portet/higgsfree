@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { IMAGE_MODELS, VIDEO_MODELS } from "@shared/models";
 import { formatUsd } from "@/lib/format";
 import type { FaqItem } from "./Faq";
-import { Article, H2, TextLink } from "./Prose";
+import { Article, H2, Note, Strong, TextLink } from "./Prose";
 
 /*
  * The pieces the plain-text About sections share (home page, `/image`): the section itself and the answers that
@@ -90,3 +90,39 @@ export const FAQ_SELF_HOST: FaqItem = {
     </p>
   ),
 };
+
+/** The guide pages, linked from the About sections and from each other. */
+export const GUIDES: readonly { href: string; label: string }[] = [
+  { href: "/openrouter", label: "Use your OpenRouter credits for images and video" },
+  { href: "/fal", label: "Use a fal API key without code" },
+  { href: "/video-editing", label: "Edit a video with a prompt" },
+  { href: "/motion-control", label: "Make a photo move like a reference video" },
+];
+
+/** "Guides: … · …", leaving out the page it sits on. */
+export function GuideLinks({ exclude, className }: { exclude?: string; className?: string }) {
+  return (
+    <Note className={className}>
+      Guides:{" "}
+      {GUIDES.filter((g) => g.href !== exclude).map((g, i) => (
+        <Fragment key={g.href}>
+          {i > 0 ? " · " : null}
+          <TextLink href={g.href}>{g.label}</TextLink>
+        </Fragment>
+      ))}
+    </Note>
+  );
+}
+
+/** The last lines of a guide page. */
+export function GuideFooter({ page }: { page: string }) {
+  return (
+    <>
+      <GuideLinks exclude={page} className="mt-8" />
+      <Note>
+        <Strong>higgsfree</Strong> is an independent, open-source project, not affiliated with Higgsfield, OpenRouter or fal.{" "}
+        <TextLink href="https://github.com/l-portet/higgsfree">Source on GitHub</TextLink>.
+      </Note>
+    </>
+  );
+}

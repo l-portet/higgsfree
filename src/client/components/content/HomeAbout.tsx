@@ -1,7 +1,7 @@
 import { FAL_PRICES } from "@shared/fal-prices";
 import { cellPrice, columnRange, findTable, type ClipPrices } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
-import { AboutSection, FAQ_ACCOUNT, FAQ_HIGGSFIELD, FAQ_SELF_HOST, faqKeysAndData, modelCounts, priceRange } from "./About";
+import { AboutSection, FAQ_ACCOUNT, FAQ_HIGGSFIELD, FAQ_SELF_HOST, faqKeysAndData, GuideLinks, modelCounts, priceRange } from "./About";
 import { Faq } from "./Faq";
 import { H2, Note, P, TextLink } from "./Prose";
 
@@ -43,6 +43,7 @@ export function HomeAbout({ prices }: { prices: ClipPrices }) {
         {" · "}
         <TextLink href="https://github.com/l-portet/higgsfree">Source on GitHub</TextLink>
       </Note>
+      <GuideLinks />
 
       <H2>Questions</H2>
       <Faq
@@ -79,7 +80,8 @@ export function HomeAbout({ prices }: { prices: ClipPrices }) {
             a: (
               <p>
                 Yes, with a fal key. Give it a photo of a character and a reference video, and the character moves like the video, for as long as the video.
-                {motionPro && motionStd ? ` On fal it costs ${motionPro} a second (Pro) or ${motionStd} a second (Standard).` : ""}
+                {motionPro && motionStd ? ` On fal it costs ${motionPro} a second (Pro) or ${motionStd} a second (Standard).` : ""}{" "}
+                <TextLink href="/motion-control">How to do it</TextLink>.
               </p>
             ),
           },

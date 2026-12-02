@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Article, H1, H2, List, Note, P, Strong, TextLink } from "@/components/content/Prose";
+import { GuideLinks } from "@/components/content/About";
 import { Page } from "@/components/layout/Page";
 import { columnRange, findTable } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
@@ -206,6 +207,7 @@ export default async function HiggsfieldAlternativePage() {
             <TextLink href="/">Open it</TextLink> or read the <TextLink href="https://github.com/l-portet/higgsfree">source on GitHub</TextLink>.
           </li>
         </List>
+        <GuideLinks className="mt-8" />
       </Article>
     </Page>
   );

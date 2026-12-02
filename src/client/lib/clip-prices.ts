@@ -93,14 +93,14 @@ export const CLIP_TABLES: ClipTableSpec[] = [
   },
 ];
 
-const PROVIDER_ORDER: ProviderId[] = ["openrouter", "fal", "kie", "apimart", "revana", "bytedance", "replicate"];
+export const PROVIDER_ORDER: ProviderId[] = ["openrouter", "fal", "kie", "apimart", "revana", "bytedance", "replicate"];
 /** Every provider "has a key", so each one is quoted and none is skipped for want of one. */
-const ALL_KEYS: ProviderKeys = Object.fromEntries(PROVIDER_ORDER.map((p) => [p, true]));
+export const ALL_KEYS: ProviderKeys = Object.fromEntries(PROVIDER_ORDER.map((p) => [p, true]));
 /** Quotes need a prompt some providers would accept; its text doesn't change the price. */
-const PROMPT = "A slow dolly shot along a quiet beach at sunset";
+export const PROMPT = "A slow dolly shot along a quiet beach at sunset";
 
 /** The model as the browser would see it: the curated entry, merged with OpenRouter's live row when given one. */
-function resolveModel(id: string, live: Map<string, LiveVideoSpec> | undefined): VideoModel {
+export function resolveModel(id: string, live: Map<string, LiveVideoSpec> | undefined): VideoModel {
   const curated = findVideoModel(id);
   if (!curated) throw new Error(`clip-prices: no curated video model "${id}"`);
   if (!live) return curated;
