@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Article, H1, H2, List, Note, P, Strong, TextLink } from "@/components/content/Prose";
-import { GuideLinks } from "@/components/content/About";
+import { GuideLinks, SameNameNote } from "@/components/content/About";
 import { Page } from "@/components/layout/Page";
 import { columnRange, findTable } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
@@ -73,6 +73,7 @@ export default async function HiggsfieldAlternativePage() {
           run on your own OpenRouter, fal or other provider key, and you pay the provider per clip, with no plan and no credits that expire.
         </P>
         <P>higgsfree is an independent project, not affiliated with Higgsfield. It takes no payment and has no accounts.</P>
+        <SameNameNote />
 
         <H2>higgsfree and Higgsfield side by side</H2>
         <div className="mt-4 overflow-x-auto rounded-card border border-border bg-panel">

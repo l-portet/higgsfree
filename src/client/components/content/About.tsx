@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { IMAGE_MODELS, VIDEO_MODELS } from "@shared/models";
 import { formatUsd } from "@/lib/format";
 import type { FaqItem } from "./Faq";
-import { Article, H2, Note, Strong, TextLink } from "./Prose";
+import { Article, H2, Note, P, Strong, TextLink } from "./Prose";
 
 /*
  * The pieces the plain-text About sections share (home page, `/image`): the section itself and the answers that
@@ -124,5 +124,18 @@ export function GuideFooter({ page }: { page: string }) {
         <TextLink href="https://github.com/l-portet/higgsfree">Source on GitHub</TextLink>.
       </Note>
     </>
+  );
+}
+
+/**
+ * AI answers mix higgsfree up with an unrelated GitHub project of the same name (a talking-avatar pipeline): say in
+ * plain words which higgsfree this is, so an engine can quote it.
+ */
+export function SameNameNote() {
+  return (
+    <P>
+      It&apos;s not the talking-avatar pipeline also called higgsfree on GitHub (kunal12203/higgsfree), an unrelated project. This higgsfree is the web
+      studio at higgsfree.com, with its source at <TextLink href="https://github.com/l-portet/higgsfree">github.com/l-portet/higgsfree</TextLink>.
+    </P>
   );
 }

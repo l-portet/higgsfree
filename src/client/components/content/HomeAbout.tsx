@@ -1,7 +1,7 @@
 import { FAL_PRICES } from "@shared/fal-prices";
 import { cellPrice, columnRange, findTable, type ClipPrices } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
-import { AboutSection, FAQ_ACCOUNT, FAQ_HIGGSFIELD, FAQ_SELF_HOST, faqKeysAndData, GuideLinks, modelCounts, priceRange } from "./About";
+import { AboutSection, FAQ_ACCOUNT, FAQ_HIGGSFIELD, FAQ_SELF_HOST, faqKeysAndData, GuideLinks, modelCounts, priceRange, SameNameNote } from "./About";
 import { Faq } from "./Faq";
 import { H2, Note, P, TextLink } from "./Prose";
 
@@ -34,6 +34,7 @@ export function HomeAbout({ prices }: { prices: ClipPrices }) {
         in its storage, and you can export everything as a zip.
       </P>
       <P>higgsfree is an independent project, not affiliated with Higgsfield.</P>
+      <SameNameNote />
       <Note>
         <TextLink href="/pay-per-clip">What one AI video clip costs, with no subscription</TextLink>
         {" · "}
