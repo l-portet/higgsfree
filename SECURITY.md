@@ -63,9 +63,10 @@ What the app does about it:
   own Vercel deploy and the Docker image alike) load the Google tag from `googletagmanager.com` through
   `@next/third-parties`, with the repo owner's measurement id (`GA_ID` in `src/app/layout.tsx`). `pnpm dev`
   does not. The tag runs on the app's origin like the app's own code, so the threat above applies to it.
-  The app sends no events of its own; Google receives page views and whatever the tag collects for that
-  property. To build without it, remove the `<GoogleAnalytics>` element and the Google hosts from the CSP
-  in `src/app/layout.tsx`.
+  Google receives page views, whatever the tag collects for that property, and two events of the app's own
+  (`src/client/lib/analytics.ts`): `key_added` with the provider's name and how many providers have a key,
+  never the key, and `first_generation`, once per browser profile, with nothing in it. To build without
+  it, remove the `<GoogleAnalytics>` element and the Google hosts from the CSP in `src/app/layout.tsx`.
 - **Third-party script: Microsoft Clarity.** Production builds also load Clarity's session-recording tag
   from `clarity.ms`, with the repo owner's project id (`CLARITY_ID` in `src/client/lib/clarity.ts`, or
   `NEXT_PUBLIC_CLARITY_ID` at build time). It stays off under `pnpm dev`, on `localhost` and `127.0.0.1`, and

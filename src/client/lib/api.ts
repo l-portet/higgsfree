@@ -46,6 +46,7 @@ import { revokeAllMediaUrls } from "./media-urls";
 import { chatText, listLiveModels, nativeImage } from "./openrouter";
 import { buildPreviewBody, buildRecreateBody, buildRewriteBody, cleanRewrite, DEFAULT_PREVIEW_CONFIG, MAX_RECREATE_VIDEO_BYTES, storyboardLayout, type PreviewConfig, type RewriteContext } from "./prompt-editor";
 import * as apimart from "./apimart";
+import { trackKeyAdded } from "./analytics";
 import { allBalances, invalidateBalances, type BalanceEntry } from "./balances";
 import * as bytedance from "./bytedance";
 import * as replicate from "./replicate";
@@ -65,6 +66,7 @@ export async function getSettings(): Promise<SettingsResponse> {
 }
 
 export async function updateSettings(body: UpdateSettingsRequest): Promise<SettingsResponse> {
+  const hadKey = new Set(PROVIDER_IDS.filter((p) => getProviderKey(p)));
   if (body.apiKey !== undefined) {
     setStoredKey(body.apiKey);
     invalidateCredits();
@@ -75,6 +77,8 @@ export async function updateSettings(body: UpdateSettingsRequest): Promise<Setti
     setProviderKey(provider, key);
     if (provider === "openrouter") invalidateCredits();
   }
+  const withKey = PROVIDER_IDS.filter((p) => getProviderKey(p));
+  for (const p of withKey) if (!hadKey.has(p)) trackKeyAdded(p, withKey.length);
   return settingsResponse();
 }
 

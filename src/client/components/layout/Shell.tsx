@@ -11,6 +11,7 @@ import { STORAGE_PREFIX } from "@/lib/constants";
 import { announceVideoReady, primeAudioOnInteraction } from "@/lib/alerts";
 import { drivingImageCount, startEngine } from "@/lib/engine";
 import { connectEvents, subscribeEventStatus, type EventStatus } from "@/lib/live";
+import { trackFirstGeneration } from "@/lib/analytics";
 import { persistenceAsked, requestPersistence } from "@/lib/storage-health";
 import { useComposer } from "@/store/composer";
 import { useFolders } from "@/store/folders";
@@ -83,6 +84,7 @@ function playAccentIntro(): () => void {
 
 /** After the first completed generation in this profile, ask the browser to keep the library out of eviction. */
 function onCompleted(): void {
+  trackFirstGeneration(); // before `requestPersistence`, whose record tells a returning profile apart
   if (!persistenceAsked()) void requestPersistence();
   // A run was charged: the balances in the key button move.
   void useSettings.getState().refreshBalances(true);
