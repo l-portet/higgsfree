@@ -4,7 +4,11 @@
 
 <h1 align="center">higgsfree</h1>
 
-<p align="center">Open-source AI image and video studio. Runs on your own OpenRouter key, in your browser: only ByteDance and Replicate calls go through a stateless pass-through on the server. One click on Vercel, or any host that runs Next.js.</p>
+<p align="center">Free, open-source AI image and video studio: Veo 3.1, Kling 3.0, Seedance 2.5, Nano Banana Pro and more on your own OpenRouter or fal key. You pay the provider per clip, at its own price, with no account and no subscription. An open-source Higgsfield alternative: use it at <a href="https://higgsfree.com">higgsfree.com</a>, or host it yourself.</p>
+
+<p align="center">It runs in your browser: only ByteDance and Replicate calls go through a stateless pass-through on the server. One click on Vercel, or any host that runs Next.js.</p>
+
+<p align="center"><sub>Not the talking-avatar pipeline also called higgsfree (kunal12203/higgsfree), an unrelated project.</sub></p>
 
 <p align="center">
   <a href="https://github.com/l-portet/higgsfree/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/l-portet/higgsfree/actions/workflows/ci.yml/badge.svg"></a>
