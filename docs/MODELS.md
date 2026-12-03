@@ -120,8 +120,6 @@ model through the native `POST /api/v1/images` (`endpoint: "native"`). See
 Not on OpenRouter: the [fal-only image models](#fal-only-image-models), GPT Image 2.6, which runs on APIMart only
 (see [APIMart-only image models](#apimart-only-image-models)), and GPT Image 2.6 Economy, which runs on kie.ai only (see
 [kie.ai-only image models](#kieai-only-image-models)); GPT Image 2.6 Flare and Sunburst, above, are separate models.
-GPT-5 Image Mini left OpenRouter (about 2 Dec 2026; gone from both of its catalogs and with no endpoint left, read
-3 Dec 2026) and was removed: no other provider the app supports serves it.
 
 Default image model: **Nano Banana Pro** (`google/gemini-3-pro-image`). Each composer starts there, then remembers the last model picked.
 
