@@ -103,17 +103,17 @@ describe("who runs a model", () => {
     setStoredKey("test-key");
     setStoredFalKey(FAL_KEY);
     const video = async (extra: Record<string, unknown>): Promise<Generation> => {
-      const g = (await api.generateVideo({ prompt: "p", model: "kwaivgi/kling-v3.0-pro", duration: 5, ...extra })).generations[0];
+      const g = (await api.generateVideo({ prompt: "p", model: "minimax/hailuo-3", duration: 5, ...extra })).generations[0];
       if (!g) throw new Error("no generation");
       return g;
     };
     // Seedance 2.5 at 720p: about $0.23/s on OpenRouter, $0.57/s on fal.
     expect((await video({ model: "bytedance/seedance-2.5", resolution: "720p", aspectRatio: "16:9" })).provider).toBe("openrouter");
     expect(mock.calls("/api/v1/videos")).toHaveLength(1);
-    // Kling 3.0 Pro without sound: $0.112/s on both, so the first; picked, fal.
-    expect((await video({ audio: false })).provider).toBe("openrouter");
-    expect((await video({ audio: false, provider: "fal" })).provider).toBe("fal");
-    expect(mock.fal("/fal-ai/kling-video/v3/pro/text-to-video")[0]?.body).toMatchObject({ generate_audio: false });
+    // MiniMax H3 at 2K: $0.13/s on both, so the first; picked, fal.
+    expect((await video({})).provider).toBe("openrouter");
+    expect((await video({ provider: "fal" })).provider).toBe("fal");
+    expect(mock.fal("/minimax/h3/text-to-video")).toHaveLength(1);
     // fal takes no style references: OpenRouter runs it, even picked onto fal.
     expect((await video({ references: [await uploadImage()], provider: "fal" })).provider).toBe("openrouter");
     expect(mock.calls("/api/v1/videos")).toHaveLength(3);

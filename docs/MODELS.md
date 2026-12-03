@@ -17,7 +17,7 @@ The tables below are the curated catalog as OpenRouter listed it on 14 Oct 2026;
 runtime. Models that run on fal, only there or as well, are listed under [fal models](#fal-models).
 
 Curated today: 27 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 51 video models, of which 49 are offered
-(20 fal-only, 2 [on APIMart only](#apimart-only-video-models), 8 of the 49 are [video editors](#video-editing)) and 2
+(20 fal-only, 2 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 49 are [video editors](#video-editing)) and 2
 are hidden.
 
 **Legend**
@@ -145,7 +145,6 @@ picker's: featured first, following Higgsfield's lineup where OpenRouter has the
 | **Seedance 2.0 Mini** <sub>FAST</sub> | `bytedance/seedance-2.0-mini` | ✓ | ✓ | ✓ | ✓ | ✗ | 480p / 720p (default 720p) | 4–15 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16, 9:21 † | 480p $0.0336 · 720p $0.0756 | – |
 | **MiniMax H3** | `minimax/hailuo-3` | ✓ | ✓ | ✓ | ✓ | ✓ | 2K (default 2K) | 5–15 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 | 2K $0.13 | ✓ |
 | **MiniMax H3 Max** | `minimax/hailuo-3-max` | ✓ | ✓ | ✓ | – | ? | 480p / 768p (default 768p) | 5–15 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 | 480p $0.05 · 768p $0.08 | ✓ |
-| **Kling 3.0 Pro** <sub>PRO</sub> | `kwaivgi/kling-v3.0-pro` | ✓ | ✓ | ✓ | ✓ | ✓ | 720p (default 720p) | 3–15 (default 5) | 16:9, 1:1, 9:16 | 720p $0.168 | ✓ |
 | **FLUX.3 Video** ¹ | `black-forest-labs/flux-3-video` | ✓ | ✓ | ✓ | ✓ | ? | 720p / 1080p (default 1080p) | 5–20 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 | 720p $0.17 · 1080p $0.29 | – |
 | **Grok Imagine 1.5 Lite** <sub>NEW</sub> <sub>FAST</sub> | `x-ai/grok-imagine-video-1.5-lite` | ✓ | ✓ | – | – | ? | 480p / 720p / 1080p (default 720p) | 1–15 (default 5) | 16:9, 3:2, 4:3, 1:1, 3:4, 2:3, 9:16 | 480p $0.02 · 720p $0.03 · 1080p $0.14 | – |
 | **Grok Imagine 1.5** | `x-ai/grok-imagine-video-1.5` | ✓ | ✓ | – | – | ? | 480p / 720p / 1080p (default 480p) | 1–15 (default 6) | 16:9, 3:2, 4:3, 1:1, 3:4, 2:3, 9:16 | 480p $0.08 · 720p $0.14 · 1080p $0.25 | ✓ |
@@ -154,10 +153,6 @@ picker's: featured first, following Higgsfield's lineup where OpenRouter has the
 | **Veo 3.1 Fast** <sub>FAST</sub> | `google/veo-3.1-fast` | ✓ | ✓ | ✓ | ✓ | ? | 720p / 1080p / 4K (default 1080p) | 4, 6, 8 (default 8) | 16:9, 9:16 | 720p $0.1 · 1080p $0.12 · 4K $0.3 | – |
 | **Veo 3.1 Lite** <sub>FAST</sub> | `google/veo-3.1-lite` | ✓ | ✓ | ✓ | ✓ | ? | 720p / 1080p (default 720p) | 4, 6, 8 (default 8) | 16:9, 9:16 | 720p $0.05 · 1080p $0.08 | – |
 | **Wan 3.0 Prime** | `alibaba/wan-3.0-prime` | ✓ | ✓ | – | ✓ | ? | 480p / 720p / 1080p (default 1080p) | 2–30 (default 5) | 16:9, 4:3, 1:1, 3:4, 9:16 | 480p $0.068 · 720p $0.14 · 1080p $0.28 | – |
-| **Wan 2.7** | `alibaba/wan-2.7` | ✓ | ✓ | ✓ | ✓ | ? | 720p / 1080p (default 1080p) | 2–10 (default 5) | 16:9, 4:3, 1:1, 3:4, 9:16 | 720p $0.1 · 1080p $0.1 | – |
-| **Wan 2.6** | `alibaba/wan-2.6` | ✓ | ✓ | – | ✓ | ? | 720p / 1080p (default 1080p) | 5, 10 (default 5) | 16:9, 9:16 | 720p $0.08 · 1080p $0.12 | – |
-| **Kling 3.0 Standard** | `kwaivgi/kling-v3.0-std` | ✓ | ✓ | ✓ | ✓ | ✓ | 720p (default 720p) | 3–15 (default 5) | 16:9, 1:1, 9:16 | 720p $0.126 | – |
-| **Kling O1** | `kwaivgi/kling-video-o1` | ✓ | ✓ | ✓ | ✓ | ✓ | 720p (default 720p) | 5, 10 (default 5) | 16:9, 1:1, 9:16 | 720p $0.112 | – |
 | **MiniMax Hailuo 2.3** | `minimax/hailuo-2.3` | ✓ | ✓ | – | – | ✓ | 1080p (default 1080p) | 6, 10 (default 6) | 16:9 | 1080p $0.0817 | – |
 | **HeyGen Video** <sub>NEW</sub> | `heygen/heygen-video-1` | ✓ | ✓ | – | – | ? | 480p / 768p / 2K (default 768p) | 5–15 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 | 480p $0.02 · 768p $0.03 · 2K $0.09 | – |
 | **HappyHorse 1.1** | `alibaba/happyhorse-1.1` | ✓ | ✓ | – | – | ? | 720p / 1080p (default 1080p) | 3–15 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16, 9:21 | 720p $0.0988 · 1080p $0.128 | – |
@@ -182,11 +177,29 @@ Nov 2026, not wired yet; see [APIMART.md](APIMART.md#known-gaps)).
 
 Not on OpenRouter: Gemini Omni Flash 1.1, Kling 4.0, Kling 3.0 Motion Control, FLUX.3 Max and FLUX.3 Video Draft run on fal, Gemini Omni Flash 1.2 and PixVerse 6 Max on fal, kie.ai and APIMart (see
 [fal models](#fal-models)); Seedance 1.5 Pro, which OpenRouter retired on 11 Nov 2026, and MAGI-2, which kie.ai delisted
-on 29 Nov 2026, run on APIMart only (see [APIMart-only video models](#apimart-only-video-models)); Higgsfield Genjutsu
+on 29 Nov 2026, run on APIMart only (see [APIMart-only video models](#apimart-only-video-models)); Kling 3.0 Pro and
+Standard, Kling O1, Wan 2.7 and Wan 2.6, which OpenRouter delisted by 3 Dec 2026, run on other providers (see
+[Off OpenRouter, on other providers](#off-openrouter-on-other-providers)); Higgsfield Genjutsu
 and Seedance 2.5 Draft and Edit are not in the app.
 Sora 2 Pro left OpenRouter and was removed.
 
 Default video model: **Seedance 2.5** (`bytedance/seedance-2.5`).
+
+### Off OpenRouter, on other providers
+
+OpenRouter delisted these by 3 Dec 2026: `/api/v1/videos/models` no longer lists them and
+`/api/v1/models/<id>/endpoints` returns no endpoints for them. They keep OpenRouter's old slugs, so that earlier runs
+still find their model, and are marked `offOpenRouter`, so the app never sends them to OpenRouter, even before the
+live catalog arrives. Their options are the curated ones, and each run is estimated from the price of the provider
+that runs it.
+
+| Model | Id | Runs on | t2v | i2v | Last frame | Audio | Real faces | Resolutions | Durations (s) | Aspect ratios |
+|---|---|---|:-:|:-:|:-:|:-:|:-:|---|---|---|
+| **Kling 3.0 Pro** <sub>PRO</sub> | `kwaivgi/kling-v3.0-pro` | fal, kie.ai, APIMart, Replicate | ✓ | ✓ | ✓ | ✓ | ✓ | 720p (default 720p) | 3–15 (default 5) | 16:9, 1:1, 9:16 |
+| **Kling 3.0 Standard** | `kwaivgi/kling-v3.0-std` | fal, kie.ai, APIMart, Revana, Replicate | ✓ | ✓ | ✓ | ✓ | ✓ | 720p (default 720p) | 3–15 (default 5) | 16:9, 1:1, 9:16 |
+| **Kling O1** | `kwaivgi/kling-video-o1` | APIMart, Revana | ✓ | ✓ | ✓ | ✓ | ✓ | 720p (default 720p) | 5, 10 (default 5) | 16:9, 1:1, 9:16 |
+| **Wan 2.7** | `alibaba/wan-2.7` | kie.ai, APIMart, Revana | ✓ | ✓ | ✓ | ✓ | ? | 720p / 1080p (default 1080p) | 2–10 (default 5) | 16:9, 4:3, 1:1, 3:4, 9:16 |
+| **Wan 2.6** | `alibaba/wan-2.6` | APIMart, Revana | ✓ | ✓ | – | ✓ | ? | 720p / 1080p (default 1080p) | 5, 10 (default 5) | 16:9, 9:16 |
 
 ### Hidden (in the catalog, not selectable)
 
@@ -512,8 +525,8 @@ run cost. It takes no video input, so editing and motion control never go there.
 ### Models on both
 
 These are in the OpenRouter tables above and also have a fal route. With both keys, a video runs on
-whichever is cheaper for that request (Seedance 2.5 is about 40% of fal's price on OpenRouter; Kling 3.0,
-MiniMax H3 and FLUX Video Edit cost the same on both, so Settings decides), and Settings decides the
+whichever is cheaper for that request (Seedance 2.5 is about 40% of fal's price on OpenRouter; MiniMax H3 and
+FLUX Video Edit cost the same on both, so Settings decides), and Settings decides the
 images (OpenRouter by default); with one key, that provider does. The price next to Generate shows who
 runs it, and hovering it compares the two ([FAL.md](FAL.md#which-provider-runs-a-model)). The options are the same
 whoever runs them (OpenRouter's live values for video, the curated ones for images), mapped onto
@@ -561,6 +574,10 @@ fal's fields. Style references are never sent to fal.
   `aspect_ratio` for text-to-video, `resolution: "2K"`, `end_image_url`. The audio toggle is not sent.
 - **MiniMax H3 Max**: `minimax/h3-max/text-to-video` · `…/image-to-video`; as H3, with `resolution`
   `"480P"` / `"768P"` and `prompt_expansion_mode: "balanced"`.
+
+Kling 3.0 Pro and Standard left OpenRouter in Dec 2026 ([Off OpenRouter, on other
+providers](#off-openrouter-on-other-providers)) and keep their fal routes:
+
 - **Kling 3.0 Pro**: `fal-ai/kling-video/v3/pro/text-to-video` · `…/image-to-video`;
   `start_image_url`, `end_image_url`, `duration` as a string, `aspect_ratio` for text-to-video,
   `generate_audio`, no `resolution`.
@@ -777,7 +794,7 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | `aspectRatios` | Subset of `VideoAspectRatio`. |
 | `omitAspectRatioOnI2v` | Set when the provider returns 400 if `aspect_ratio` is sent together with `frame_images` (all Seedance models). The output then follows the input image. |
 | `estCostPerSecUsd` | USD per second keyed by resolution (with audio, for a model that has it). Multiplied by the duration for the estimate. |
-| `estCostPerSecNoAudioUsd` | USD per second with Sound off, where OpenRouter charges less for that (Kling 3.0, Veo 3.1). Read from the live catalog's without-audio SKUs. |
+| `estCostPerSecNoAudioUsd` | USD per second with Sound off, where OpenRouter charges less for that (Veo 3.1). Read from the live catalog's without-audio SKUs. |
 | `minCostUsd` | The provider's minimum charge per run (Runway Aleph 2: $0.56); the estimate never goes below it. |
 | `verified` | `true` only after the checklist below. |
 | `hidden` | Keep in the catalog but don't list it (upscaling, avatar models). |

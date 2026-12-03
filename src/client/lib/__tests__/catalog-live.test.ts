@@ -11,6 +11,24 @@ const videoSpec = (id: string): LiveVideoSpec => {
   if (!row) throw new Error(`fixture has no ${id}`);
   return parseVideoSpec(row);
 };
+/** Kling 3.0 Pro's SKUs, from before OpenRouter delisted it (Dec 2026): a flat price, and a dearer one with audio. */
+const KLING_V3_PRO_SKUS = {
+  duration_seconds: "0.112",
+  duration_seconds_with_audio: "0.168",
+  image_to_video_duration_seconds_1080p: "0.112",
+  image_to_video_duration_seconds_720p: "0.112",
+  text_to_video_duration_seconds_1080p: "0.112",
+  text_to_video_duration_seconds_480p: "0.112",
+  text_to_video_duration_seconds_720p: "0.112",
+};
+/** Wan 2.6's SKUs, from before OpenRouter delisted it (Dec 2026): prices per mode and resolution only. */
+const WAN_2_6_SKUS = {
+  image_to_video_duration_seconds_1080p: "0.15",
+  image_to_video_duration_seconds_720p: "0.10",
+  text_to_video_duration_seconds_1080p: "0.12",
+  text_to_video_duration_seconds_480p: "0.04",
+  text_to_video_duration_seconds_720p: "0.08",
+};
 const imageSpec = (id: string): LiveImageSpec => {
   const row = (IMAGES_MODELS.data as Record<string, unknown>[]).find((r) => r.id === id);
   if (!row) throw new Error(`fixture has no ${id}`);
@@ -22,12 +40,12 @@ describe("perSecondUsd", () => {
     expect(perSecondUsd(videoSpec("google/veo-3.1").pricing, "1080p")).toBe(0.4); // with audio, flat
     expect(perSecondUsd(videoSpec("google/veo-3.1").pricing, "4K")).toBe(0.6); // with audio, per resolution
     expect(perSecondUsd(videoSpec("google/veo-3.1-fast").pricing, "720p")).toBe(0.1);
-    expect(perSecondUsd(videoSpec("kwaivgi/kling-v3.0-pro").pricing, "720p")).toBe(0.168); // audio is on by default
+    expect(perSecondUsd(KLING_V3_PRO_SKUS, "720p")).toBe(0.168); // audio is on by default
     expect(perSecondUsd(videoSpec("minimax/hailuo-3-max").pricing, "480p")).toBe(0.05);
     expect(perSecondUsd(videoSpec("minimax/hailuo-3").pricing, "2K")).toBe(0.13); // flat
     expect(perSecondUsd(videoSpec("x-ai/grok-imagine-video-1.5").pricing, "1080p")).toBe(0.25); // cents
     expect(perSecondUsd(videoSpec("black-forest-labs/flux-3-video").pricing, "1080p")).toBe(0.29); // cents
-    expect(perSecondUsd(videoSpec("alibaba/wan-2.6").pricing, "720p")).toBe(0.08); // text-to-video reference
+    expect(perSecondUsd(WAN_2_6_SKUS, "720p")).toBe(0.08); // text-to-video reference
     // Seedance is priced per video token: 1280×720×24/1024 tokens a second at 720p.
     expect(perSecondUsd(videoSpec("bytedance/seedance-2.5").pricing, "720p")).toBeCloseTo(0.2311, 4);
     expect(perSecondUsd(videoSpec("bytedance/seedance-2.0").pricing, "4K")).toBeCloseTo(0.7776, 4);
@@ -36,7 +54,7 @@ describe("perSecondUsd", () => {
   });
 
   it("reads the price without audio where OpenRouter lists one, a resolution's own price first", () => {
-    expect(perSecondUsd(videoSpec("kwaivgi/kling-v3.0-pro").pricing, "720p", false)).toBe(0.112);
+    expect(perSecondUsd(KLING_V3_PRO_SKUS, "720p", false)).toBe(0.112);
     expect(perSecondUsd(videoSpec("google/veo-3.1").pricing, "1080p", false)).toBe(0.2);
     expect(perSecondUsd(videoSpec("google/veo-3.1").pricing, "4K", false)).toBe(0.4);
     expect(perSecondUsd(videoSpec("google/veo-3.1-fast").pricing, "720p", false)).toBe(0.08);
@@ -48,7 +66,7 @@ describe("perSecondUsd", () => {
 
 describe("buildVideoModel", () => {
   it("keeps a no-audio price only where it is lower than the price with audio", () => {
-    expect(buildVideoModel(videoSpec("kwaivgi/kling-v3.0-pro"), findVideoModel("kwaivgi/kling-v3.0-pro")).estCostPerSecNoAudioUsd).toEqual({ "720p": 0.112 });
+    expect(buildVideoModel(videoSpec("google/veo-3.1-fast"), findVideoModel("google/veo-3.1-fast")).estCostPerSecNoAudioUsd).toEqual({ "720p": 0.08, "1080p": 0.1, "4K": 0.25 });
     expect(buildVideoModel(videoSpec("google/veo-3.1"), findVideoModel("google/veo-3.1")).estCostPerSecNoAudioUsd).toEqual({ "720p": 0.2, "1080p": 0.2, "4K": 0.4 });
     expect(buildVideoModel(videoSpec("bytedance/seedance-2.5"), findVideoModel("bytedance/seedance-2.5")).estCostPerSecNoAudioUsd).toBeUndefined();
   });
@@ -78,10 +96,10 @@ describe("buildVideoModel", () => {
   });
 
   it("keeps a non-contiguous duration list and picks defaults the model accepts", () => {
-    const m = buildVideoModel(videoSpec("kwaivgi/kling-video-o1"));
-    expect(m.durations).toEqual({ options: [5, 10] });
-    expect(m.defaultDuration).toBe(5);
-    expect(m.defaultResolution).toBe("720p");
+    const m = buildVideoModel(videoSpec("minimax/hailuo-2.3"));
+    expect(m.durations).toEqual({ options: [6, 10] });
+    expect(m.defaultDuration).toBe(6);
+    expect(m.defaultResolution).toBe("1080p");
     const veo = buildVideoModel({ ...videoSpec("google/veo-3.1"), durations: [4, 6, 8] });
     expect(veo.durations).toEqual({ options: [4, 6, 8] });
     expect(veo.defaultDuration).toBe(4); // nearest to 5; a tie keeps the first

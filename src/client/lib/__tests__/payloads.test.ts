@@ -81,7 +81,6 @@ describe("buildImagePayload (images endpoint)", () => {
 
 describe("buildVideoPayload", () => {
   const seedance = must(findVideoModel("bytedance/seedance-2.5"), "seedance-2.5");
-  const kling = must(findVideoModel("kwaivgi/kling-v3.0-pro"), "kling-v3.0-pro");
   const hailuo = must(findVideoModel("minimax/hailuo-3"), "hailuo-3");
   const veo = must(findVideoModel("google/veo-3.1"), "veo-3.1");
 
@@ -92,13 +91,13 @@ describe("buildVideoPayload", () => {
   });
 
   it("image-to-video uses frame_images with frame_type and NO top-level image", () => {
-    const { body } = buildVideoPayload(kling, { prompt: "slow zoom", duration: 5, aspectRatio: "9:16" }, { firstFrame: DATA_A, lastFrame: DATA_B });
+    const { body } = buildVideoPayload(hailuo, { prompt: "slow zoom", duration: 5, aspectRatio: "9:16" }, { firstFrame: DATA_A, lastFrame: DATA_B });
     expect(body.frame_images).toEqual([
       { type: "image_url", image_url: { url: DATA_A }, frame_type: "first_frame" },
       { type: "image_url", image_url: { url: DATA_B }, frame_type: "last_frame" },
     ]);
     expect(body).not.toHaveProperty("image");
-    // Kling keeps aspect_ratio on i2v
+    // MiniMax H3 keeps aspect_ratio on i2v
     expect(body.aspect_ratio).toBe("9:16");
   });
 
@@ -137,7 +136,7 @@ describe("buildVideoPayload", () => {
     expect(silent.caps.audio).toBe(false);
     expect(buildVideoPayload(silent, { prompt: "p", duration: 5, audio: false }, {}).body).not.toHaveProperty("generate_audio");
     expect(buildVideoPayload(silent, { prompt: "p", duration: 5, audio: true }, {}).body).not.toHaveProperty("generate_audio");
-    expect(kling.caps.audio).toBe(true); // OpenRouter lists generate_audio for Kling 3.0 since Oct 2026
+    expect(buildVideoPayload(hailuo, { prompt: "p", duration: 5, audio: false }, {}).body.generate_audio).toBe(false);
   });
 
   it("snaps duration to the model's allowed values", () => {

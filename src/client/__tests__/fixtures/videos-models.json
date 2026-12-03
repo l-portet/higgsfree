@@ -832,106 +832,6 @@
   },
   {
    "allowed_passthrough_parameters": [
-    "negative_prompt",
-    "cfg_scale"
-   ],
-   "created": 1777496206,
-   "creativity": null,
-   "description": "Kling v3.0 Pro is Kuaishou's premium video generation model, offering higher vis",
-   "generate_audio": true,
-   "id": "kwaivgi/kling-v3.0-pro",
-   "name": "Kling: Video v3.0 Pro",
-   "pricing_skus": {
-    "duration_seconds": "0.112",
-    "duration_seconds_with_audio": "0.168",
-    "image_to_video_duration_seconds_1080p": "0.112",
-    "image_to_video_duration_seconds_720p": "0.112",
-    "text_to_video_duration_seconds_1080p": "0.112",
-    "text_to_video_duration_seconds_480p": "0.112",
-    "text_to_video_duration_seconds_720p": "0.112"
-   },
-   "seed": false,
-   "supported_aspect_ratios": [
-    "16:9",
-    "9:16",
-    "1:1"
-   ],
-   "supported_durations": [
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15
-   ],
-   "supported_frame_images": [
-    "first_frame",
-    "last_frame"
-   ],
-   "supported_resolutions": [
-    "720p"
-   ],
-   "upscale_factor": null
-  },
-  {
-   "allowed_passthrough_parameters": [
-    "negative_prompt",
-    "cfg_scale"
-   ],
-   "created": 1777496205,
-   "creativity": null,
-   "description": "Kling v3.0 Standard is a video generation model from Kuaishou. It supports text-",
-   "generate_audio": true,
-   "id": "kwaivgi/kling-v3.0-std",
-   "name": "Kling: Video v3.0 Standard",
-   "pricing_skus": {
-    "duration_seconds": "0.084",
-    "duration_seconds_with_audio": "0.126",
-    "image_to_video_duration_seconds_1080p": "0.084",
-    "image_to_video_duration_seconds_720p": "0.084",
-    "text_to_video_duration_seconds_1080p": "0.084",
-    "text_to_video_duration_seconds_480p": "0.084",
-    "text_to_video_duration_seconds_720p": "0.084"
-   },
-   "seed": false,
-   "supported_aspect_ratios": [
-    "16:9",
-    "9:16",
-    "1:1"
-   ],
-   "supported_durations": [
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10,
-    11,
-    12,
-    13,
-    14,
-    15
-   ],
-   "supported_frame_images": [
-    "first_frame",
-    "last_frame"
-   ],
-   "supported_resolutions": [
-    "720p"
-   ],
-   "upscale_factor": null
-  },
-  {
-   "allowed_passthrough_parameters": [
     "personGeneration",
     "aspectRatio",
     "negativePrompt",
@@ -1015,38 +915,6 @@
   },
   {
    "allowed_passthrough_parameters": [
-    "negative_prompt"
-   ],
-   "created": 1776704777,
-   "creativity": null,
-   "description": "Kling Video O1 is a video generation model from Kuaishou. It supports text and i",
-   "generate_audio": true,
-   "id": "kwaivgi/kling-video-o1",
-   "name": "Kling: Video O1",
-   "pricing_skus": {
-    "duration_seconds": "0.1120"
-   },
-   "seed": false,
-   "supported_aspect_ratios": [
-    "16:9",
-    "9:16",
-    "1:1"
-   ],
-   "supported_durations": [
-    5,
-    10
-   ],
-   "supported_frame_images": [
-    "first_frame",
-    "last_frame"
-   ],
-   "supported_resolutions": [
-    "720p"
-   ],
-   "upscale_factor": null
-  },
-  {
-   "allowed_passthrough_parameters": [
     "prompt_optimizer",
     "fast_pretreatment"
    ],
@@ -1071,55 +939,6 @@
     "first_frame"
    ],
    "supported_resolutions": [
-    "1080p"
-   ],
-   "upscale_factor": null
-  },
-  {
-   "allowed_passthrough_parameters": [
-    "negative_prompt",
-    "prompt_extend",
-    "audio",
-    "ratio",
-    "last_image",
-    "video",
-    "videos",
-    "images"
-   ],
-   "created": 1776211362,
-   "creativity": null,
-   "description": "Wan 2.7 is a video generation model from Alibaba. It supports text-to-video, ima",
-   "generate_audio": true,
-   "id": "alibaba/wan-2.7",
-   "name": "Alibaba: Wan 2.7",
-   "pricing_skus": {
-    "duration_seconds": "0.1"
-   },
-   "seed": true,
-   "supported_aspect_ratios": [
-    "16:9",
-    "9:16",
-    "1:1",
-    "4:3",
-    "3:4"
-   ],
-   "supported_durations": [
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8,
-    9,
-    10
-   ],
-   "supported_frame_images": [
-    "first_frame",
-    "last_frame"
-   ],
-   "supported_resolutions": [
-    "720p",
     "1080p"
    ],
    "upscale_factor": null
@@ -1227,45 +1046,6 @@
     "720p",
     "1080p",
     "4K"
-   ],
-   "upscale_factor": null
-  },
-  {
-   "allowed_passthrough_parameters": [
-    "negative_prompt",
-    "enable_prompt_expansion",
-    "shot_type",
-    "audio",
-    "size"
-   ],
-   "created": 1774659190,
-   "creativity": null,
-   "description": "Alibaba's most advanced video generation model, supporting over 10 visual creati",
-   "generate_audio": true,
-   "id": "alibaba/wan-2.6",
-   "name": "Alibaba: Wan 2.6",
-   "pricing_skus": {
-    "image_to_video_duration_seconds_1080p": "0.15",
-    "image_to_video_duration_seconds_720p": "0.10",
-    "text_to_video_duration_seconds_1080p": "0.12",
-    "text_to_video_duration_seconds_480p": "0.04",
-    "text_to_video_duration_seconds_720p": "0.08"
-   },
-   "seed": true,
-   "supported_aspect_ratios": [
-    "16:9",
-    "9:16"
-   ],
-   "supported_durations": [
-    5,
-    10
-   ],
-   "supported_frame_images": [
-    "first_frame"
-   ],
-   "supported_resolutions": [
-    "720p",
-    "1080p"
    ],
    "upscale_factor": null
   },

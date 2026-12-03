@@ -25,16 +25,21 @@ describe("quoteVideo", () => {
   });
 
   it("at the same price, the first in the catalog's order runs it, with the sound on or off", () => {
-    const kling = video("kwaivgi/kling-v3.0-pro");
-    const silent = quoteVideo(kling, { prompt: "a fox", duration: 5, audio: false }, BOTH, NOW);
-    expect(silent).toMatchObject({ provider: "openrouter", reason: "tie" });
-    expect(usd(silent)).toEqual({ openrouter: expect.closeTo(0.56), fal: expect.closeTo(0.56), kie: expect.closeTo(0.45), apimart: expect.closeTo(0.448), replicate: expect.closeTo(1.12) });
-    expect(quoteVideo(kling, { duration: 5, audio: true }, BOTH, NOW)).toMatchObject({ provider: "openrouter", reason: "tie" });
+    // MiniMax H3 at 2K: $0.13/s on OpenRouter and fal.
+    const h3 = video("minimax/hailuo-3");
+    for (const audio of [true, false]) {
+      const q = quoteVideo(h3, { prompt: "a fox", duration: 5, audio }, BOTH, NOW);
+      expect(q).toMatchObject({ provider: "openrouter", reason: "tie" });
+      expect(usd(q)).toMatchObject({ openrouter: expect.closeTo(0.65), fal: expect.closeTo(0.65) });
+    }
+    // Kling 3.0 Pro without sound, off OpenRouter: $0.45 on kie.ai and $0.448 on APIMart are the same price, so kie.ai.
+    const silent = quoteVideo(video("kwaivgi/kling-v3.0-pro"), { prompt: "a fox", duration: 5, audio: false }, { fal: true, kie: true, apimart: true }, NOW);
+    expect(silent).toMatchObject({ provider: "kie", reason: "tie" });
+    expect(usd(silent)).toEqual({ fal: expect.closeTo(0.56), kie: expect.closeTo(0.45), apimart: expect.closeTo(0.448), replicate: expect.closeTo(1.12) });
   });
 
   it("goes to the provider that takes the request and has a key", () => {
-    const kling = video("kwaivgi/kling-v3.0-pro");
-    const refs = quoteVideo(kling, { duration: 5, references: true }, BOTH, NOW);
+    const refs = quoteVideo(video("minimax/hailuo-3"), { duration: 5, references: true }, BOTH, NOW);
     expect(refs).toMatchObject({ provider: "openrouter", reason: "one-ready" });
     expect(refs.quotes[1]).toMatchObject({ provider: "fal", refusal: "Takes no style references" });
     const falOnlyKey = quoteVideo(video("bytedance/seedance-2.5"), { duration: 5, resolution: "720p" }, { openrouter: false, fal: true }, NOW);
@@ -59,11 +64,8 @@ describe("quoteVideo", () => {
     expect(silent.quotes[1]).toMatchObject({ provider: "kie", refusal: "Always adds sound" });
     // Seedance 2.5 stays cheapest on OpenRouter.
     expect(quoteVideo(video("bytedance/seedance-2.5"), { prompt: "a fox", duration: 5, resolution: "720p" }, ALL, NOW)).toMatchObject({ provider: "openrouter", reason: "cheaper" });
-    // Kling 3.0 Pro without sound: $0.45 on kie against $0.56 on the other two.
+    // Kling 3.0 Pro without sound, off OpenRouter: $0.45 on kie against $0.56 on fal.
     expect(quoteVideo(video("kwaivgi/kling-v3.0-pro"), { prompt: "a fox", duration: 5, audio: false }, ALL, NOW)).toMatchObject({ provider: "kie", reason: "cheaper" });
-    // A tie among the cheapest goes to the first of them in the catalog's order.
-    const pricier = { ...video("kwaivgi/kling-v3.0-pro"), estCostPerSecNoAudioUsd: { "720p": 0.09 } };
-    expect(quoteVideo(pricier, { prompt: "a fox", duration: 5, audio: false }, ALL, NOW)).toMatchObject({ provider: "openrouter", reason: "tie" });
   });
 
   it("Kling 4.0, off OpenRouter: the cheapest of fal, kie.ai and APIMart; style references skip fal", () => {

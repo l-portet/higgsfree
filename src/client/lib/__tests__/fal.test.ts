@@ -26,7 +26,8 @@ describe("provider choice", () => {
     expect(modelProviders(image("google/gemini-3-pro-image"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana", "replicate"]);
     expect(modelProviders(video("fal/kling-v3-pro-motion-control"))).toEqual(["fal"]);
     expect(modelProviders(video("fal/vidu-q4"))).toEqual(["fal", "kie", "apimart", "revana"]);
-    expect(modelProviders(video("kwaivgi/kling-video-o1"))).toEqual(["openrouter", "apimart", "revana"]);
+    expect(modelProviders(video("kwaivgi/kling-video-o1"))).toEqual(["apimart", "revana"]);
+    expect(modelProviders(video("kwaivgi/kling-v3.0-pro"))).toEqual(["fal", "kie", "apimart", "replicate"]);
     expect(modelProviders(video("google/gemini-omni-flash-1.2"))).toEqual(["fal", "kie", "apimart", "replicate"]);
     expect(modelProviders(video("pixverse/pixverse-v6-max"))).toEqual(["fal", "kie", "apimart", "revana", "replicate"]);
     expect(modelProviders(video("bytedance/seedance-1-5-pro"))).toEqual(["apimart"]);
@@ -42,7 +43,7 @@ describe("provider choice", () => {
   });
 
   it("before prices: the first provider of the model with a key", () => {
-    const shared = video("kwaivgi/kling-v3.0-pro");
+    const shared = video("minimax/hailuo-3");
     expect(chooseProvider(shared, both).provider).toBe("openrouter");
     expect(chooseProvider(shared, { openrouter: false, fal: true }).provider).toBe("fal");
     expect(chooseProvider(video("fal/vidu-q4"), both).provider).toBe("fal");
@@ -52,7 +53,7 @@ describe("provider choice", () => {
     const motion = video("fal/kling-v3-pro-motion-control");
     expect(providerNotice(motion, { openrouter: true, fal: false })).toBe("Kling 3.0 Motion Control runs on fal. Add a fal key in Settings to use it.");
     expect(providerNotice(image("krea/krea-2-medium-turbo"), { openrouter: false, fal: true })).toBe("Krea 2 Turbo runs on OpenRouter. Add an OpenRouter key in Settings to use it.");
-    expect(providerNotice(video("kwaivgi/kling-v3.0-pro"), { openrouter: false, fal: false })).toBe("Kling 3.0 Pro needs an OpenRouter, fal, kie.ai, APIMart or Replicate key. Add one in Settings to use it.");
+    expect(providerNotice(video("kwaivgi/kling-v3.0-pro"), { openrouter: false, fal: false })).toBe("Kling 3.0 Pro needs a fal, kie.ai, APIMart or Replicate key. Add one in Settings to use it.");
     expect(providerNotice(video("fal/vidu-q4"), { openrouter: true })).toBe("Vidu Q4 needs a fal, kie.ai, APIMart or Revana key. Add one in Settings to use it.");
     expect(providerNotice(video("bytedance/seedance-1-5-pro"), { openrouter: true, fal: true })).toBe("Seedance 1.5 Pro runs on APIMart. Add an APIMart key in Settings to use it.");
     expect(providerNotice(image("fal/gpt-image-1.5"), { openrouter: true, fal: true })).toBe("GPT Image 1.5 runs on Replicate. Add a Replicate key in Settings to use it.");

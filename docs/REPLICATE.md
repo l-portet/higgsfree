@@ -133,8 +133,8 @@ cost**, so nothing is recorded on the run: the estimate is all the app shows.
 
 Worth knowing:
 
-- Kling 3.0 costs twice as much on Replicate as on OpenRouter or fal ($0.168/s Standard, $0.224/s Pro, more with
-  sound), so a run only goes there when Replicate is the only key.
+- Kling 3.0 costs twice as much on Replicate as on fal ($0.168/s Standard, $0.224/s Pro, more with sound), so a run
+  only goes there when Replicate is the only key.
 - Most other prices equal OpenRouter's or fal's to the cent (Seedance 2.5, Veo 3.1, Kling 4.0, FLUX.3 Video,
   Hailuo 2.3, Runway Gen-4.5); a tie goes to the provider listed first, so Replicate runs those only when it is
   the one with a key.

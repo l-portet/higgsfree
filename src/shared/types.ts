@@ -249,7 +249,7 @@ export interface VideoModel {
   omitAspectRatioOnI2v?: boolean;
   /** Rough USD per second by resolution (with the audio track, for a model that has one). */
   estCostPerSecUsd: Partial<Record<VideoResolution, number>>;
-  /** USD per second with the audio track off, where that costs less (Kling 3.0, Veo 3.1 on OpenRouter). */
+  /** USD per second with the audio track off, where that costs less (Veo 3.1 on OpenRouter). */
   estCostPerSecNoAudioUsd?: Partial<Record<VideoResolution, number>>;
   /** The provider's minimum charge per run, when it has one (Runway Aleph 2). */
   minCostUsd?: number;

@@ -154,11 +154,11 @@ describe("video models (visible)", () => {
 
 describe("estimateVideoCost", () => {
   it("takes the no-audio price only when the sound is off", () => {
-    const kling = findVideoModel("kwaivgi/kling-v3.0-pro");
-    if (!kling) throw new Error("catalog changed");
-    expect(estimateVideoCost(kling, 5, "720p", false)).toBeCloseTo(0.56);
-    expect(estimateVideoCost(kling, 5, "720p", true)).toBeCloseTo(0.84);
-    expect(estimateVideoCost(kling, 5, "720p")).toBeCloseTo(0.84);
+    const veo = findVideoModel("google/veo-3.1");
+    if (!veo) throw new Error("catalog changed");
+    expect(estimateVideoCost(veo, 8, "1080p", false)).toBeCloseTo(1.6);
+    expect(estimateVideoCost(veo, 8, "1080p", true)).toBeCloseTo(3.2);
+    expect(estimateVideoCost(veo, 8, "1080p")).toBeCloseTo(3.2);
   });
 });
 

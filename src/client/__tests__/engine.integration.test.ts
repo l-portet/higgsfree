@@ -280,7 +280,7 @@ describe("request validation", () => {
     await expect(generateImage({ model: "krea/krea-2-large", aspectRatio: "9:16" })).rejects.toMatchObject({ status: 400, error: "Krea 2 Large does not support aspect ratio 9:16 (allowed: 1:1)" });
     await expect(generateImage({ model: "google/gemini-2.5-flash-image", size: "4K" })).rejects.toMatchObject({ status: 400, error: expect.stringContaining("allowed: 1K") });
     await expect(submitVideo({ model: "minimax/hailuo-3", resolution: "1080p" })).rejects.toMatchObject({ status: 400, error: "MiniMax H3 does not support resolution 1080p (allowed: 2K)" });
-    await expect(submitVideo({ model: "kwaivgi/kling-v3.0-pro", aspectRatio: "21:9" })).rejects.toMatchObject({ status: 400, error: expect.stringContaining("allowed: 16:9, 1:1, 9:16") });
+    await expect(submitVideo({ model: "google/veo-3.1-fast", aspectRatio: "1:1" })).rejects.toMatchObject({ status: 400, error: expect.stringContaining("allowed: 16:9, 9:16") });
     await expect(submitVideo({ prompt: "   " })).rejects.toMatchObject({ status: 400, error: "Prompt is required for text-to-video" });
     await expect(submitVideo({ model: "runway/aleph-2" })).rejects.toMatchObject({ status: 400, error: "Runway Aleph 2 needs a video to edit" });
     await expect(submitVideo({ sourceVideo: "up_abc123.mp4" })).rejects.toMatchObject({ status: 400, error: "Seedance 2.5 does not edit videos" });
