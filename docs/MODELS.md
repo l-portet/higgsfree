@@ -16,7 +16,7 @@ The tables below are the curated catalog as OpenRouter listed it on 14 Oct 2026;
 [Live catalog and discovered models](#live-catalog-and-discovered-models) for what changes at
 runtime. Models that run on fal, only there or as well, are listed under [fal models](#fal-models).
 
-Curated today: 27 image models (10 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models)) and 51 video models, of which 49 are offered
+Curated today: 27 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 51 video models, of which 49 are offered
 (20 fal-only, 2 [on APIMart only](#apimart-only-video-models), 8 of the 49 are [video editors](#video-editing)) and 2
 are hidden.
 
@@ -118,8 +118,9 @@ model through the native `POST /api/v1/images` (`endpoint: "native"`). See
 [Live catalog and discovered models](#live-catalog-and-discovered-models).
 
 Not on OpenRouter: the [fal-only image models](#fal-only-image-models), GPT Image 2.6, which runs on APIMart only
-(see [APIMart-only image models](#apimart-only-image-models)), and GPT Image 2.6 Economy, which runs on kie.ai only (see
-[kie.ai-only image models](#kieai-only-image-models)); GPT Image 2.6 Flare and Sunburst, above, are separate models.
+(see [APIMart-only image models](#apimart-only-image-models)), GPT Image 2.6 Economy, which runs on kie.ai only (see
+[kie.ai-only image models](#kieai-only-image-models)), and GPT Image 1.5, which runs on Replicate only (see
+[Replicate-only image models](#replicate-only-image-models)); GPT Image 2.6 Flare and Sunburst, above, are separate models.
 
 Default image model: **Nano Banana Pro** (`google/gemini-3-pro-image`). Each composer starts there, then remembers the last model picked.
 
@@ -203,7 +204,8 @@ hidden the same way, unless it is a curated [video editor](#video-editing).
 With a fal key these run on fal ([FAL.md](FAL.md) has the request rules). **fal-only** models
 (`offOpenRouter: true`) are not on OpenRouter: their ids (`fal/<name>`) are the app's own, not fal endpoint
 ids, and their options are curated, since the app reads no catalog from fal. None of them is
-verified yet.
+verified yet. GPT Image 1.5 keeps its `fal/gpt-image-1.5` id though fal no longer serves it (see
+[Replicate-only image models](#replicate-only-image-models)).
 
 Runs on fal, fal-only or not, are estimated from fal's list prices per endpoint (`FAL_PRICES` in
 `src/shared/fal-prices.ts`, read from each endpoint's page on 15 Oct 2026), not the catalog's
@@ -309,7 +311,6 @@ list (`image_urls`) or a single `image_url`. "preset" = the aspect ratio goes ou
 | **FLUX 1.1 Pro Ultra** | `fal/flux-1.1-pro-ultra` | `fal-ai/flux-pro/v1.1-ultra` | ✓ | – | auto, 21:9, 16:9, 4:3, 3:2, 1:1, 2:3, 3:4, 9:16 | `aspect_ratio` |
 | **Ideogram 4.6** <sub>NEW</sub> ² | `fal/ideogram-4.6` | `ideogram/v4.6` · `ideogram/v4.6/edit` | ✓ | ✓ (1, `image_url`) | auto, 1:1, 3:4, 4:3, 2:3, 3:2, 9:16, 16:9, 5:4, 4:5, 21:9 | preset, else explicit `image_size` |
 | **Ideogram 4.5** <sub>NEW</sub> | `fal/ideogram-4.5` | `ideogram/v4.5` · `ideogram/v4.5/edit` | ✓ | ✓ (1, `image_url`) | auto, 1:1, 4:3, 3:4, 16:9, 9:16 | preset |
-| **GPT Image 1.5** | `fal/gpt-image-1.5` | `fal-ai/gpt-image-1.5` · `fal-ai/gpt-image-1.5/edit` | ✓ | ✓ (4, `image_urls`) | auto, 1:1, 3:2, 2:3 | `image_size` `1024x1024` / `1536x1024` / `1024x1536` |
 | **Qwen Image Edit 2511** | `fal/qwen-image-edit-2511` | edit only: `fal-ai/qwen-image-edit-2511` | – | ✓ (3, `image_urls`) | auto, 1:1, 4:3, 3:4, 16:9, 9:16 | preset |
 | **Z-Image Turbo** <sub>FAST</sub> | `fal/z-image-turbo` | `fal-ai/z-image/turbo` | ✓ | – | auto, 1:1, 4:3, 3:4, 16:9, 9:16 | preset |
 | **FLUX.1 [dev]** | `fal/flux-dev` | `fal-ai/flux/dev` | ✓ | – | auto, 1:1, 4:3, 3:4, 16:9, 9:16 | preset |
@@ -405,6 +406,32 @@ APIMart or Revana. It generates at 1K only, with no `resolution` field, and has 
 sends 8 at most. Not sent: `background`, `output_format` (`png` by default), `frame_count` and `frame_duration_ms`. 5
 credits ($0.025) an image, with or without references (`KIE_PRICES`).
 
+### Replicate-only image models
+
+Not on OpenRouter, fal, kie.ai nor APIMart: this runs only with a Replicate key (fields and rules in
+[REPLICATE.md](REPLICATE.md)). It is not verified yet.
+
+| Model | Id | Replicate model | t2i | i2i (max refs) | Sizes | Aspect ratios | Est. cost / image |
+|---|---|---|:-:|:-:|---|---|---|
+| **GPT Image 1.5** | `fal/gpt-image-1.5` | `openai/gpt-image-1.5` ¹ | ✓ | ✓ (4, `input_images`) | 1K (not sent) | auto, 1:1, 3:2, 2:3 | 1K $0.136 |
+
+¹ OpenAI's previous image model. fal delisted `fal-ai/gpt-image-1.5` and `fal-ai/gpt-image-1.5/edit` around 1 Dec 2026
+(its catalog answers `not_found` for both, read 3 Dec 2026), so the fal route is gone. The id keeps its `fal/` prefix:
+earlier runs and each composer's last pick store it, and the app has no alias for a renamed id (a composer left on an
+unknown id falls back to the default model). Replicate's official model (schema and price read 3 Dec 2026) takes
+`aspect_ratio` 1:1, 3:2 or 2:3 (`auto` sends none, so Replicate's default, 1:1, applies) and references as
+`input_images` (no limit stated; the app sends 4 at most). Not sent: `quality` (its default, `auto`, is the tier
+priced), `input_fidelity`, `background`, `output_format`, `output_compression`, `moderation`, `number_of_images` and
+`openai_api_key`. $0.136 an image at `auto` quality, whatever the ratio (`REPLICATE_MODELS`); Replicate reports no
+cost, so none is recorded.
+OpenAI shut `gpt-image-1.5` down on 1 Dec 2026 (its deprecations page, read 3 Dec 2026, names GPT Image 2.6 Sunburst
+and Flare as replacements). Replicate still listed its model that day, official and without a notice, but the model
+calls OpenAI (it takes an optional `openai_api_key`), so a run may now fail. It was not run with a key (a keyless
+call answers 401 for any model). If Replicate refuses it too, the model has no provider left and should be removed.
+Not on APIMart: its model page (`apimart.ai/model/gpt-image-1-5`, as `gpt-image-1.5-official`) is up but says the
+model was shut down on 1 Dec 2026, its API docs link answers 404, its price catalog does not list it, and its pricing
+API answers `model_not_found` for `gpt-image-1-5` and bills `gpt-image-1.5` in tokens only (3 Dec 2026).
+
 ### kie.ai
 
 With a kie.ai key, these also run on kie ([KIE.md](../docs/KIE.md) has the fields and the rules), at kie's
@@ -440,7 +467,8 @@ list (`REVANA_MODELS`), and a run goes there whenever it is the cheapest. Revana
 ### Replicate
 
 With a Replicate key, 37 of these models also run on Replicate as official models ([REPLICATE.md](REPLICATE.md)), at
-the list prices on its model pages (`REPLICATE_MODELS`), and a run goes there whenever it is the cheapest. That is
+the list prices on its model pages (`REPLICATE_MODELS`), and a run goes there whenever it is the cheapest. GPT Image
+1.5 runs only there ([Replicate-only image models](#replicate-only-image-models)). That is
 rare: most of its prices equal OpenRouter's or fal's, which win the tie, and Kling 3.0 costs twice as much there.
 Like ByteDance's, its calls go through the app's server (Replicate refuses browser calls). It takes images as
 inputs only, 4 MB a request, so no video editor, upscaler or motion-control model is routed. Replicate does not
@@ -711,7 +739,7 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | `kind` | Always `"image"`. |
 | `id` | OpenRouter slug, e.g. `google/gemini-3-pro-image`. Must match `GET /api/v1/models` exactly. A fal-only model uses the app's own `fal/<name>`. |
 | `name` / `provider` / `description` | Picker display. `provider` must be a `ModelProvider` (`google`, `openai`, `bytedance`, `kwaivgi`, `minimax`, `x-ai`, `alibaba`, `black-forest-labs`, `runway`, `krea`, `heygen`, `qwen`, `recraft`, `microsoft`, `meta`, `sourceful`, `tencent`, `pixverse`, `vidu`, `lightricks`, `luma`, `ideogram`, `sand-ai`, `openrouter`); add the label to `PROVIDER_LABEL` if you add a provider. |
-| `endpoint` | `"chat"` → `chat/completions` with `modalities: ["image","text"]` (result in `choices[0].message.images[0].image_url.url` as a data URL). `"images"` → `images/generations` (result in `data[0].b64_json`). `"native"` → `POST /api/v1/images` with the catalog's own fields; options then come from the live catalog. `"fal"` → not on OpenRouter at all (fal-only, GPT Image 2.6 on APIMart only, or GPT Image 2.6 Economy on kie.ai only). Gemini/GPT-5 image models are `chat`, Krea and `gpt-image-2` are `images`, GPT Image 2.6 Flare, Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7 and everything discovered are `native`. |
+| `endpoint` | `"chat"` → `chat/completions` with `modalities: ["image","text"]` (result in `choices[0].message.images[0].image_url.url` as a data URL). `"images"` → `images/generations` (result in `data[0].b64_json`). `"native"` → `POST /api/v1/images` with the catalog's own fields; options then come from the live catalog. `"fal"` → not on OpenRouter at all (fal-only, GPT Image 2.6 on APIMart only, GPT Image 2.6 Economy on kie.ai only, or GPT Image 1.5 on Replicate only). Gemini/GPT-5 image models are `chat`, Krea and `gpt-image-2` are `images`, GPT Image 2.6 Flare, Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7 and everything discovered are `native`. |
 | `featured` | Shows in the "Featured models" group at the top of the picker. Keep this short. |
 | `badges` | `"new"`, `"pro"`, `"fast"`, `"beta"`. Purely visual. |
 | `caps.textToImage` / `caps.imageToImage` | Whether the model accepts a prompt only / reference images. Rows that can't do the current mode are dimmed in the picker. |
@@ -726,7 +754,8 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | `kie` | How kie.ai serves the model (`KieImageRoute`): its `family` (which builder maps the fields), the createTask `model`, an `editModel` used with references, a `tier`. See [KIE.md](KIE.md#image-fields-buildkieimagepayload). |
 | `apimart` | How APIMart serves the model (`ApimartImageRoute`): its `family` and APIMart's `model` id. See [APIMART.md](APIMART.md#image-fields-buildapimartimagepayload). |
 | `revana` | How Revana serves the model (`RevanaRoute`): Revana's `model` id. See [REVANA.md](REVANA.md). |
-| `offOpenRouter` | Not on OpenRouter: runs only on the providers its routes name (`fal`, `kie`, `apimart`, `revana`), and is never looked up in OpenRouter's catalogs. |
+| `replicate` | How Replicate serves the model (`ReplicateRoute`): the official model's `owner/name`. Its fields and prices are in `REPLICATE_MODELS`. See [REPLICATE.md](REPLICATE.md). |
+| `offOpenRouter` | Not on OpenRouter: runs only on the providers its routes name (`fal`, `kie`, `apimart`, `revana`, `replicate`), and is never looked up in OpenRouter's catalogs. |
 
 ### `VideoModel` fields
 

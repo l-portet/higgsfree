@@ -107,9 +107,9 @@ The model's `fal` route (`FalImageRoute`) says how each option is spelled.
   (`refs: "image_urls"`) or `image_url` with the first one only (`refs: "image_url"`).
 - Aspect ratio, only when it is not `auto` and the model lists it:
   - `aspect: "aspect_ratio"` → `aspect_ratio: "16:9"`.
-  - `aspect: "image_size"` → `image_size`: the model's own `imageSizes` value if it has one (GPT Image
-    1.5: `"1536x1024"`; MAI-Image-2.7: fal's `landscape_3_2` / `portrait_3_2` presets, since its custom sizes
-    must be at least 768 px a side), else fal's preset (`1:1` `square_hd`, `4:3` `landscape_4_3`, `3:4`
+  - `aspect: "image_size"` → `image_size`: the model's own `imageSizes` value if it has one (MAI-Image-2.7:
+    fal's `landscape_3_2` / `portrait_3_2` presets, since its custom sizes must be at least 768 px a side), else
+    fal's preset (`1:1` `square_hd`, `4:3` `landscape_4_3`, `3:4`
     `portrait_4_3`, `16:9` `landscape_16_9`, `9:16` `portrait_16_9`), else an explicit
     `{ width, height }` of about one megapixel in multiples of 64 (`2:3` 832×1216, `3:2` 1216×832, `4:5`
     896×1152, `5:4` 1152×896, `21:9` 1536×640).

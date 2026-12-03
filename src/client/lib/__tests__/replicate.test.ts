@@ -91,6 +91,12 @@ describe("image requests", () => {
     expect(Object.keys(img("openai/gpt-image-2").input)).not.toContain("openai_api_key");
   });
 
+  it("GPT Image 1.5: three ratios, none sent at `auto` (Replicate's default is 1:1), references as a list", () => {
+    expect(img("fal/gpt-image-1.5")).toMatchObject({ model: "openai/gpt-image-1.5" });
+    expect(img("fal/gpt-image-1.5").input).toEqual({ prompt: "a fox" });
+    expect(img("fal/gpt-image-1.5", { aspectRatio: "2:3" }, [FRAME, FRAME]).input).toEqual({ prompt: "a fox", input_images: [FRAME, FRAME], aspect_ratio: "2:3" });
+  });
+
   it("refuses what the model does not take, which sends the run elsewhere", () => {
     expect(() => img("fal/flux-schnell", {}, [FRAME])).toThrow("Takes no reference images");
     expect(() => img("fal/flux-kontext-pro", {}, [FRAME, FRAME])).toThrow("Takes up to 1 reference image");
@@ -205,6 +211,8 @@ describe("prices", () => {
     expect(estimateReplicateImageCost(image("fal/flux-schnell"), { aspectRatio: "16:9", size: "1K" }, 4, false)).toBeCloseTo(0.012);
     expect(estimateReplicateImageCost(image("recraft/crisp-upscale"), { aspectRatio: "auto", size: "1K" }, 1, true)).toBeCloseTo(0.006);
     expect(estimateReplicateImageCost(image("fal/flux-schnell"), { aspectRatio: "16:9", size: "1K" }, 1, true)).toBeUndefined();
+    // GPT Image 1.5 at Replicate's default quality (`auto`), whatever the ratio.
+    expect(estimateReplicateImageCost(image("fal/gpt-image-1.5"), { aspectRatio: "3:2", size: "1K" }, 2, true)).toBeCloseTo(0.272);
   });
 });
 
@@ -218,6 +226,12 @@ describe("routing", () => {
     expect(quoteImage(image("krea/krea-2-medium"), { aspectRatio: "1:1", size: "1K", count: 1, references: 0 }, { openrouter: true, replicate: true })).toMatchObject({ provider: "replicate", reason: "cheaper" });
     // FLUX.1 [schnell]: $0.003 on both, so fal keeps it (the first in the catalog's order).
     expect(quoteImage(image("fal/flux-schnell"), { aspectRatio: "1:1", size: "1K", count: 1, references: 0 }, { fal: true, replicate: true })).toMatchObject({ provider: "fal", reason: "tie" });
+    // GPT Image 1.5 runs on Replicate only since fal delisted it (Dec 2026): a fal key does not run it.
+    const gpt15 = image("fal/gpt-image-1.5");
+    const req15 = { aspectRatio: "1:1" as const, size: "1K" as const, count: 1, references: 0 };
+    expect(quoteImage(gpt15, req15, { openrouter: true, fal: true, replicate: true })).toMatchObject({ quotes: [{ provider: "replicate", noKey: false, usd: 0.136 }], provider: "replicate" });
+    expect(quoteImage(gpt15, req15, { openrouter: true, fal: true })).toMatchObject({ quotes: [{ provider: "replicate", noKey: true }], reason: "none" });
+    expect(quoteImage(gpt15, req15, { openrouter: true, fal: true }).provider).toBeUndefined();
     // GPT Image 2.6 is billed by token everywhere else: its $0.25 route on Replicate is left out, or it would take every run.
     expect(image("openai/gpt-image-2.6-flare").replicate).toBeUndefined();
     expect(image("openai/gpt-image-2.6-sunburst").replicate).toBeUndefined();

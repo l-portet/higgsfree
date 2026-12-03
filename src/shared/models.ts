@@ -507,7 +507,9 @@ export const IMAGE_MODELS: ImageModel[] = [
     estCostUsd: {},
     supportsImageSize: false,
     verified: false,
-    fal: { textToImage: "fal-ai/gpt-image-1.5", edit: "fal-ai/gpt-image-1.5/edit", refs: "image_urls", aspect: "image_size", imageSizes: { "1:1": "1024x1024", "3:2": "1536x1024", "2:3": "1024x1536" } },
+    // fal delisted `fal-ai/gpt-image-1.5` and `…/edit` around 1 Dec 2026 (its catalog answers `not_found`, read 3 Dec 2026),
+    // so only Replicate runs it. The id keeps its `fal/` prefix: earlier runs and each composer's last pick store it, and the
+    // app has no alias for a renamed id. OpenAI shut the model down on 1 Dec 2026; Replicate still listed it on 3 Dec 2026.
     offOpenRouter: true,
     replicate: { model: "openai/gpt-image-1.5" },
   },

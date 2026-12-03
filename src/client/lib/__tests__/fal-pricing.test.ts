@@ -133,10 +133,9 @@ describe("estimateFalImageCost", () => {
   it("per image, by size or by the output size the ratio asks for", () => {
     expect(estimateFalImageCost(image("google/gemini-3-pro-image"), { aspectRatio: "1:1", size: "4K" }, 2, 0)).toBeCloseTo(0.6);
     expect(estimateFalImageCost(image("google/gemini-3.1-flash-image"), { aspectRatio: "16:9", size: "2K" }, 1, 1)).toBeCloseTo(0.12);
-    const gpt15 = image("fal/gpt-image-1.5");
-    expect(estimateFalImageCost(gpt15, { aspectRatio: "1:1", size: "1K" }, 1, 0)).toBeCloseTo(0.133);
-    expect(estimateFalImageCost(gpt15, { aspectRatio: "3:2", size: "1K" }, 1, 0)).toBeCloseTo(0.2);
-    expect(estimateFalImageCost(gpt15, { aspectRatio: "auto", size: "1K" }, 1, 0)).toBeCloseTo(0.133);
+    const gpt2 = image("openai/gpt-image-2");
+    expect(estimateFalImageCost(gpt2, { aspectRatio: "1:1", size: "1K" }, 1, 0)).toBeCloseTo(0.211);
+    expect(estimateFalImageCost(gpt2, { aspectRatio: "3:2", size: "1K" }, 2, 0)).toBeCloseTo(0.33);
     expect(estimateFalImageCost(image("fal/flux-kontext-pro"), { aspectRatio: "auto", size: "1K" }, 3, 1)).toBeCloseTo(0.12);
   });
 

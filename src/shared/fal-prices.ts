@@ -42,8 +42,6 @@ const GPT_IMAGE_2: FalPrice = {
   usd: 0.211,
   byAspect: { auto: 0.145, "1:1": 0.211, "4:3": 0.145, "3:4": 0.145, "3:2": 0.165, "2:3": 0.165, "16:9": 0.158, "9:16": 0.158 },
 };
-// High quality (fal's default): 1024 x 1024 (also the default size) or any other size.
-const GPT_IMAGE_1_5: FalPrice = { unit: "image", usd: 0.2, byAspect: { auto: 0.133, "1:1": 0.133 } };
 // Read 13 Nov 2026: up to 2.61 MP (1K, and fal's 1.5K) or above it (2K). Edits add $0.012 for each reference image.
 const SEEDREAM_5_5: FalPrice = { unit: "image", usd: { "1K": 0.03, "2K": 0.0405 } };
 // Read 18 Nov 2026: $0.063 per "unit" on both endpoints, which is Kling's own price for one image at 2K (fal's default).
@@ -99,8 +97,6 @@ export const FAL_PRICES: Record<string, FalPrice> = {
   // Medium quality (fal's default); the size does not change the price.
   "ideogram/v4.5": { unit: "image", usd: 0.06 },
   "ideogram/v4.5/edit": { unit: "image", usd: 0.06 },
-  "fal-ai/gpt-image-1.5": GPT_IMAGE_1_5,
-  "fal-ai/gpt-image-1.5/edit": GPT_IMAGE_1_5,
   "bytedance/seedream/v5.5/text-to-image": SEEDREAM_5_5,
   "bytedance/seedream/v5.5/edit": { ...SEEDREAM_5_5, inputImageUsd: 0.012 },
   "kling/v4/text-to-image": KLING_IMAGE_V4,
