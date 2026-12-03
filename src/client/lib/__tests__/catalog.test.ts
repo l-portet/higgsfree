@@ -202,11 +202,11 @@ describe("video models (hidden)", () => {
 });
 
 describe("fal routes", () => {
-  it("every fal-only model has a route, and every route covers what the model offers", () => {
+  it("every model off OpenRouter has a route, and every fal route covers what the model offers", () => {
     for (const m of IMAGE_MODELS) {
-      // GPT Image 2.6 is only on APIMart, GPT Image 2.6 Economy only on kie.ai.
+      // GPT Image 2.6 is only on APIMart, GPT Image 2.6 Economy only on kie.ai, GPT Image 1.5 only on Replicate.
       if (m.offOpenRouter) {
-        expect(m.fal ?? m.kie ?? m.apimart, `${m.id} is off OpenRouter without a route`).toBeDefined();
+        expect(m.fal ?? m.kie ?? m.apimart ?? m.revana ?? m.replicate, `${m.id} is off OpenRouter without a route`).toBeDefined();
         expect(m.endpoint).toBe("fal");
       }
       if (!m.fal) continue;
@@ -214,7 +214,7 @@ describe("fal routes", () => {
       if (m.caps.imageToImage) expect(m.fal.edit, `${m.id} edit endpoint`).toBeTruthy();
     }
     for (const m of VIDEO_MODELS.filter((v) => !v.hidden)) {
-      if (m.offOpenRouter) expect(m.fal ?? m.kie ?? m.apimart, `${m.id} is off OpenRouter without a route`).toBeDefined();
+      if (m.offOpenRouter) expect(m.fal ?? m.kie ?? m.apimart ?? m.revana ?? m.bytedance ?? m.replicate, `${m.id} is off OpenRouter without a route`).toBeDefined();
       if (!m.fal) continue;
       if (m.caps.motionControl) {
         expect(m.fal.motionControl, `${m.id} motion-control endpoint`).toBeTruthy();

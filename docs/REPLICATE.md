@@ -146,7 +146,7 @@ Worth knowing:
 | Catalog model | Replicate model |
 | --- | --- |
 | Nano Banana Pro, 2, 2 Lite, 1 | `google/nano-banana-pro`, `-2`, `-2-lite`, `google/nano-banana` |
-| GPT Image 2, GPT Image 1.5 | `openai/gpt-image-2`, `openai/gpt-image-1.5` |
+| GPT Image 2, GPT Image 1.5 (only here) ¹ | `openai/gpt-image-2`, `openai/gpt-image-1.5` |
 | Krea 2 Large, Medium | `krea/krea-2-large`, `krea/krea-2-medium` (text to image) |
 | FLUX.1 Kontext Pro, FLUX 1.1 Pro Ultra, FLUX.1 [dev], [schnell] | `black-forest-labs/flux-kontext-pro`, `flux-1.1-pro-ultra`, `flux-dev`, `flux-schnell` |
 | Qwen Image Edit 2511 | `qwen/qwen-image-edit-2511` |
@@ -163,6 +163,11 @@ Worth knowing:
 | Gemini Omni Flash 1.2 | `google/gemini-omni-1.2-flash` |
 | PixVerse 6, 6 Max | `pixverse/pixverse-v6`, `pixverse/pixverse-v6-max` |
 | FLUX.3 Video, FLUX.3 Video Draft | `black-forest-labs/flux-3` (`draft: true` for the draft) |
+
+¹ fal delisted GPT Image 1.5 around 1 Dec 2026, so Replicate is its only provider (its catalog id is still
+`fal/gpt-image-1.5`). OpenAI shut the model down on 1 Dec 2026; Replicate still listed it on 3 Dec 2026, without a
+notice, but its model calls OpenAI, so a run may now fail. See
+[Replicate-only image models](MODELS.md#replicate-only-image-models).
 
 Not routed, though Replicate has them:
 

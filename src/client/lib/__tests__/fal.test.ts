@@ -37,6 +37,7 @@ describe("provider choice", () => {
     expect(modelProviders(image("minimax/minimax-h3-image"))).toEqual(["openrouter", "fal", "kie", "apimart"]);
     expect(modelProviders(image("fal/kling-image-v4"))).toEqual(["fal", "kie"]);
     expect(modelProviders(image("fal/ideogram-4.6"))).toEqual(["fal"]);
+    expect(modelProviders(image("fal/gpt-image-1.5"))).toEqual(["replicate"]);
     expect(modelProviders(image("microsoft/mai-image-2.7"))).toEqual(["openrouter", "fal"]);
   });
 
@@ -54,6 +55,7 @@ describe("provider choice", () => {
     expect(providerNotice(video("kwaivgi/kling-v3.0-pro"), { openrouter: false, fal: false })).toBe("Kling 3.0 Pro needs an OpenRouter, fal, kie.ai, APIMart or Replicate key. Add one in Settings to use it.");
     expect(providerNotice(video("fal/vidu-q4"), { openrouter: true })).toBe("Vidu Q4 needs a fal, kie.ai, APIMart or Revana key. Add one in Settings to use it.");
     expect(providerNotice(video("bytedance/seedance-1-5-pro"), { openrouter: true, fal: true })).toBe("Seedance 1.5 Pro runs on APIMart. Add an APIMart key in Settings to use it.");
+    expect(providerNotice(image("fal/gpt-image-1.5"), { openrouter: true, fal: true })).toBe("GPT Image 1.5 runs on Replicate. Add a Replicate key in Settings to use it.");
     expect(chooseProvider(video("fal/vidu-q4"), { kie: true }).provider).toBe("kie");
     expect(providerNotice(motion, both)).toBeUndefined();
   });
@@ -67,7 +69,8 @@ describe("buildFalImagePayload", () => {
     });
     expect(buildFalImagePayload(image("fal/z-image-turbo"), { prompt: "p", aspectRatio: "9:16", size: "1K" }, []).input).toEqual({ prompt: "p", image_size: "portrait_16_9" });
     expect(buildFalImagePayload(image("openai/gpt-image-2"), { prompt: "p", aspectRatio: "2:3", size: "1K" }, []).input).toEqual({ prompt: "p", image_size: { width: 832, height: 1216 } });
-    expect(buildFalImagePayload(image("fal/gpt-image-1.5"), { prompt: "p", aspectRatio: "3:2", size: "1K" }, []).input).toEqual({ prompt: "p", image_size: "1536x1024" });
+    // fal delisted GPT Image 1.5 (Dec 2026): it runs on Replicate only.
+    expect(() => buildFalImagePayload(image("fal/gpt-image-1.5"), { prompt: "p", aspectRatio: "3:2", size: "1K" }, [])).toThrow("GPT Image 1.5 is not available on fal");
     expect(buildFalImagePayload(image("fal/flux-dev"), { prompt: "p", aspectRatio: "auto", size: "1K" }, []).input).toEqual({ prompt: "p" });
   });
 
