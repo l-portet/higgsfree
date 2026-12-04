@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
+import { findImageModel, IMAGE_MODELS } from "@shared/models";
+import type { ProviderId } from "@shared/types";
 import { FAQ_ACCOUNT, FAQ_SELF_HOST, GuideLinks, priceRange } from "@/components/content/About";
 import { Faq } from "@/components/content/Faq";
 import { PriceTable } from "@/components/content/PriceTable";
 import { Article, H1, H2, List, Note, P, Strong, TextLink } from "@/components/content/Prose";
 import { Page } from "@/components/layout/Page";
+import { buildImageModel } from "@/lib/catalog";
 import { columnRange, findTable, type ClipTable } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
+import { imagePrices } from "@/lib/image-prices";
 import { PROVIDER_NAME } from "@/lib/providers";
 import { card } from "../meta";
 import { formatPriceDate, loadClipPrices } from "../clip-prices";
+import { loadLiveCatalog } from "../live-catalog";
 
-/** Prerendered once per build (the Seedance prices come from the build's price tables). */
+/** Prerendered once per build (the Seedance prices and the Krea models on OpenRouter come from the build's catalogs). */
 export const dynamic = "force-static";
 
 const PATH = "/krea-alternative";
@@ -50,6 +55,7 @@ const KREA_ROWS = KREA_PLANS.map((p) => ({
   perYearly: perVideo(p.yearly, p.units),
 }));
 const KREA_MONTHLY_LOW = Math.min(...KREA_ROWS.map((r) => r.perMonthly));
+const KREA_MONTHLY_HIGH = Math.max(...KREA_ROWS.map((r) => r.perMonthly));
 const KREA_YEARLY_LOW = Math.min(...KREA_ROWS.map((r) => r.perYearly));
 const KREA_YEARLY_HIGH = Math.max(...KREA_ROWS.map((r) => r.perYearly));
 const BASIC = KREA_ROWS[0];
@@ -67,20 +73,46 @@ function cheapestProviders(table: ClipTable, key: string, min: number): string {
   return names.join(" and ");
 }
 
-/** Where the cheapest per-clip price sits against Krea's per-video figures. Worked out per build, never assumed. */
+/**
+ * Where the cheapest per-clip price sits against Krea's per-video figures. Worked out per build, never assumed: a
+ * price inside either of Krea's ranges gets a neutral sentence, since it beats some plans and not others.
+ */
 function verdict(cheapest: number): string {
   const c = formatUsd(cheapest);
   if (cheapest < KREA_YEARLY_LOW) return `${c} a clip is less than a video costs on any of these Krea plans, even billed yearly.`;
-  if (cheapest < KREA_MONTHLY_LOW)
+  if (cheapest > KREA_YEARLY_HIGH && cheapest < KREA_MONTHLY_LOW)
     return `${c} a clip is less than a video costs on any of these Krea plans billed monthly, and more than billed yearly, where it works out to ${yearlyRange} if you use every unit.`;
-  return `${c} a clip is more than a video costs on these Krea plans, if you use every unit of the month.`;
+  if (cheapest > KREA_MONTHLY_HIGH) return `${c} a clip is more than a video costs on any of these Krea plans, even billed monthly, if you use every unit of the month.`;
+  return `${c} a clip is within the range of Krea's per-video figures, if you use every unit of the month.`;
 }
+
+/** "A, B and C" (or "A, B or C"). */
+const joinList = (xs: string[], last = "and"): string => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} ${last} ${xs.at(-1)}` : (xs[0] ?? ""));
+const KREA_2_LARGE = "krea/krea-2-large";
 
 export default async function KreaAlternativePage() {
   const { tables, pricedAt } = await loadClipPrices();
   const seedance = findTable(tables, "seedance");
   const range = columnRange(seedance, "720");
   const cheapestName = range ? cheapestProviders(seedance, "720", range.min) : "";
+
+  // Krea's own models in the app: the curated ones (Krea 2), and any other Krea model OpenRouter lists, which the
+  // picker shows as untested. OpenRouter is named only when its live catalog lists the model.
+  const live = await loadLiveCatalog();
+  const liveImage = live.image ? new Map(live.image.map((s) => [s.id, s])) : undefined;
+  const kreaModels = IMAGE_MODELS.filter((m) => m.provider === "krea" && !m.caps.upscale);
+  const kreaNames = joinList(kreaModels.map((m) => m.name));
+  const pricesOf = (id: string) => imagePrices(id, "1K").filter((p) => p.provider !== "openrouter" || !liveImage || liveImage.has(id));
+  const kreaPrices = findImageModel(KREA_2_LARGE) ? pricesOf(KREA_2_LARGE) : [];
+  const kreaLow = kreaPrices.length > 0 ? Math.min(...kreaPrices.map((p) => p.usd)) : undefined;
+  // The providers that run every Krea model, so the sentence holds for each one it names.
+  const kreaCommon = kreaModels
+    .map((m) => new Set(pricesOf(m.id).map((p) => p.provider)))
+    .reduce<Set<ProviderId> | undefined>((acc, set) => (acc ? new Set([...acc].filter((p) => set.has(p))) : set), undefined);
+  const kreaKeys = kreaCommon && kreaCommon.size > 0 ? `${joinList([...kreaCommon].map((p) => PROVIDER_NAME[p]), "or")} key` : "provider keys";
+  const kreaDiscovered = [...(liveImage?.values() ?? [])]
+    .filter((s) => s.id.startsWith("krea/") && !findImageModel(s.id))
+    .flatMap((s) => buildImageModel(s)?.name ?? []);
 
   return (
     <Page>
@@ -175,12 +207,12 @@ export default async function KreaAlternativePage() {
             account with that provider.
           </li>
           <li>
-            <Strong>You want Krea&apos;s own tools</Strong>: its Krea 3 image model, real-time generation as you draw, Nodes for chaining models, LoRA training,
-            upscaling up to 22K, and plugins for apps like Photoshop and After Effects. higgsfree has none of these.
+            <Strong>You want Krea&apos;s own tools</Strong>: real-time generation as you draw, Nodes for chaining models, LoRA training, and plugins for apps
+            like Photoshop and After Effects. higgsfree has none of these.
           </li>
           <li>
             <Strong>You generate a lot, every month.</Strong> Billed yearly and used in full, a Krea plan brings a Seedance 2.5 video to {yearlyRange}
-            {range && KREA_YEARLY_LOW < range.min ? ", less than paying per clip" : ""}.
+            {range && KREA_YEARLY_HIGH < range.min ? ", less than paying per clip" : ""}.
           </li>
           <li>
             <Strong>You work in a team.</Strong> Krea&apos;s Business plans share one pool of units across up to 50 members. higgsfree keeps each library in one
@@ -193,6 +225,12 @@ export default async function KreaAlternativePage() {
           <li>
             <Strong>You make a few images or clips a month</Strong>, or your usage swings, and you don&apos;t want a monthly allowance to lapse.
           </li>
+          {kreaLow !== undefined && kreaNames ? (
+            <li>
+              <Strong>You want Krea&apos;s Krea 2 models without a plan.</Strong> {kreaNames} run in the image studio on your own {kreaKeys}, at{" "}
+              {formatUsd(kreaLow)} for a 1K Krea 2 Large image.
+            </li>
+          ) : null}
           <li>
             <Strong>You want to see every provider&apos;s price.</Strong> higgsfree shows what each provider charges for a clip before you generate, and runs it on
             the cheapest one you have a key for.
@@ -232,8 +270,15 @@ export default async function KreaAlternativePage() {
               q: "Can I use Krea's own models in higgsfree?",
               a: (
                 <p>
-                  No. higgsfree runs other companies&apos; models, such as Veo 3.1, Kling 3.0, Seedance 2.5 and Nano Banana Pro, through the providers that sell
-                  them. Krea&apos;s own models and tools are on Krea.
+                  {kreaLow !== undefined && kreaNames
+                    ? `Some of them. ${kreaNames} run in the image studio on your own ${kreaKeys}: a 1K Krea 2 Large image costs ${formatUsd(kreaLow)}.`
+                    : kreaDiscovered.length > 0
+                      ? "Only as untested models."
+                      : "No."}
+                  {kreaDiscovered.length > 0
+                    ? ` With an OpenRouter key, the model picker also lists ${joinList(kreaDiscovered)}, which OpenRouter offers and higgsfree hasn't tested yet.`
+                    : ""}{" "}
+                  Krea&apos;s tools, such as real-time generation, Nodes and LoRA training, aren&apos;t in higgsfree.
                 </p>
               ),
             },
