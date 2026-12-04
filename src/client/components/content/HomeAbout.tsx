@@ -42,6 +42,8 @@ export function HomeAbout({ prices }: { prices: ClipPrices }) {
         {" · "}
         <TextLink href="/higgsfield-alternative">An open-source Higgsfield alternative</TextLink>
         {" · "}
+        <TextLink href="/krea-alternative">A Krea alternative with no monthly plan</TextLink>
+        {" · "}
         <TextLink href="https://github.com/l-portet/higgsfree">Source on GitHub</TextLink>
       </Note>
       <GuideLinks />
