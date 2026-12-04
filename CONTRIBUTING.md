@@ -99,7 +99,9 @@ If you change one, change the type first, then both sides. Keep `src/shared` dep
   MAI-Image-2.7, on OpenRouter and fal), and sizes a
   provider prices only in part (Kling Image 4.0 at 4K on fal, which lists its 2K price only, though kie.ai prices it) carry no estimate rather than a guessed one. An
   estimate that can fall short says so (Ideogram 4.6's `auto` edits on fal, billed at fal's above-2K rate when the source
-  image is larger than 2048 × 2048 in area). Reference videos count where the provider bills them: kie.ai adds their
+  image is larger than 2048 × 2048 in area). When a price depends on an option the provider does not say the default of,
+  the app sends the option rather than guess (FLUX 3.1 Image asks OpenRouter for `quality: "high"`, `nativeQuality`, and
+  is estimated at that rate). Reference videos count where the provider bills them: kie.ai adds their
   length to the clip's for Seedance, Wan 3.0 and Kling 4.0. If you change an estimate, say where the number came from.
 
 ## Adding or updating a model

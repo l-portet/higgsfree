@@ -344,6 +344,34 @@ describe("fal routes", () => {
     expect(m.verified).toBe(false);
   });
 
+  it("FLUX 3.1 Image is on OpenRouter and fal (not kie.ai nor APIMart), at 1K / 2K / 4K with 8 of its 10 references, and is not verified", () => {
+    const m = findImageModel("black-forest-labs/flux-3-1-image");
+    if (!m) throw new Error("catalog changed");
+    expect(m.endpoint).toBe("native");
+    expect(m.offOpenRouter).toBeUndefined();
+    expect(m.provider).toBe("black-forest-labs");
+    expect(m.fal).toEqual({
+      textToImage: "blackforestlabs/flux-3.1/text-to-image",
+      edit: "blackforestlabs/flux-3.1/edit-image",
+      refs: "image_urls",
+      aspect: "aspect_ratio",
+      resolutions: { "1K": "1k", "2K": "2k", "4K": "4k" },
+    });
+    expect(m.kie ?? m.apimart ?? m.revana ?? m.replicate).toBeUndefined();
+    expect(m.sizes).toEqual(["1K", "2K", "4K"]);
+    expect(m.supportsImageSize).toBe(true);
+    expect(m.caps).toEqual({ textToImage: true, imageToImage: true, maxReferenceImages: 8 });
+    expect(m.aspectRatios).toEqual(IMAGE_ASPECT_RATIOS);
+    // OpenRouter's `high` rates (its /endpoints, 4 Dec 2026), which every run there asks for; references are free.
+    expect(m.nativeQuality).toBe("high");
+    expect(estimateImageCost(m, "1K", 1)).toBeCloseTo(0.015);
+    expect(estimateImageCost(m, "2K", 2, 3)).toBeCloseTo(0.06);
+    expect(estimateImageCost(m, "4K", 1)).toBeCloseTo(0.14);
+    expect(m.estCostPerReferenceUsd).toBeUndefined();
+    expect(m.badges).toEqual(["new"]);
+    expect(m.verified).toBe(false);
+  });
+
   it("PixVerse 6 Max has PixVerse 6's fal route on its own endpoints, next to kie.ai, APIMart and Revana, and is not verified", () => {
     const m = findVideoModel("pixverse/pixverse-v6-max");
     const v6 = findVideoModel("fal/pixverse-v6");

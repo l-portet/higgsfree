@@ -48,6 +48,8 @@ const SEEDREAM_5_5: FalPrice = { unit: "image", usd: { "1K": 0.03, "2K": 0.0405 
 // Kling's own list also charges $0.094 at 4K, $0.157 at 8K and $0.003 for each reference image; fal says neither how many
 // units a 4K image takes nor whether it bills references, so 4K has no estimate and references add nothing.
 const KLING_IMAGE_V4: FalPrice = { unit: "image", usd: { "2K": 0.063 } };
+// Read 4 Dec 2026: by `resolution` only, on both endpoints; the ratio and the number of references (up to 10) do not change it.
+const FLUX_3_1_IMAGE: FalPrice = { unit: "image", usd: { "1K": 0.03, "2K": 0.06, "4K": 0.28 } };
 const KLING_V3_PRO: FalPrice = { unit: "second", usd: 0.112, audioUsd: 0.168 };
 const KLING_V3_STANDARD: FalPrice = { unit: "second", usd: 0.084, audioUsd: 0.126 };
 // The US-hosted endpoints (read 22 Oct 2026), 20% above the ones fal stopped listing.
@@ -101,6 +103,8 @@ export const FAL_PRICES: Record<string, FalPrice> = {
   "bytedance/seedream/v5.5/edit": { ...SEEDREAM_5_5, inputImageUsd: 0.012 },
   "kling/v4/text-to-image": KLING_IMAGE_V4,
   "kling/v4/image-to-image": KLING_IMAGE_V4,
+  "blackforestlabs/flux-3.1/text-to-image": FLUX_3_1_IMAGE,
+  "blackforestlabs/flux-3.1/edit-image": FLUX_3_1_IMAGE,
   "fal-ai/qwen-image-edit-2511": { unit: "megapixel", usd: 0.03 },
   "fal-ai/z-image/turbo": { unit: "megapixel", usd: 0.005 },
   "fal-ai/flux/dev": { unit: "megapixel", usd: 0.025 },

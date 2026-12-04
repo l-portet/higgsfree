@@ -175,6 +175,11 @@ export interface ImageModel {
   estCostUsd: Partial<Record<ImageSize, number>>;
   /** Rough USD for each reference image sent, on top of `estCostUsd` (OpenRouter's Seedream 5.5). */
   estCostPerReferenceUsd?: number;
+  /**
+   * `quality` sent with every run on OpenRouter's native images API, when the price depends on it and OpenRouter does not
+   * say which one a request without it gets (FLUX 3.1 Image: `high`). Absent = not sent.
+   */
+  nativeQuality?: "low" | "high";
   /** Whether the size choice is sent (`image_config.image_size` on chat, `resolution` on native). */
   supportsImageSize: boolean;
   /** True when this exact slug + payload shape has been verified end-to-end. */
@@ -302,6 +307,8 @@ export interface FalImageRoute {
   autoSizes?: Partial<Record<ImageSize, string>>;
   /** `resolution: "1K" | "2K" | "4K"` is accepted. */
   resolution?: boolean;
+  /** `resolution` in fal's own spelling, by the app's size (FLUX 3.1 Image's `1k` / `2k` / `4k`); takes the place of `resolution: true`. */
+  resolutions?: Partial<Record<ImageSize, string>>;
   /** Fixed fields sent with every request. */
   extra?: Record<string, string | number | boolean>;
   /**

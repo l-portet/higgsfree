@@ -223,6 +223,30 @@ describe("buildImageModel", () => {
     expect(m?.caps).toEqual(curated.caps);
   });
 
+  it("FLUX 3.1 Image: a curated native model with the catalog's 1K / 2K / 4K, 8 of its 10 references, its price, quality and fal route", () => {
+    const curated = findImageModel("black-forest-labs/flux-3-1-image");
+    if (!curated) throw new Error("catalog changed");
+    const m = buildImageModel(imageSpec("black-forest-labs/flux-3-1-image"), curated);
+    expect(m).toMatchObject({
+      endpoint: "native",
+      name: "FLUX 3.1 Image",
+      provider: "black-forest-labs",
+      badges: ["new"],
+      verified: false,
+      sizes: ["1K", "2K", "4K"],
+      supportsImageSize: true,
+      caps: { textToImage: true, imageToImage: true, maxReferenceImages: 8 },
+      estCostUsd: { "1K": 0.015, "2K": 0.03, "4K": 0.14 },
+      nativeQuality: "high",
+      fal: curated.fal,
+    });
+    expect(m?.discovered).toBeUndefined();
+    expect(m?.kie ?? m?.apimart).toBeUndefined();
+    // The catalog's 1.5K / 2.5K / 3.5K and extra ratios (2:1, 7:5, 5:7, 1:2, 9:21) are dropped; the rest match the curated list.
+    expect(new Set(m?.aspectRatios)).toEqual(new Set(curated.aspectRatios));
+    expect(m?.caps).toEqual(curated.caps);
+  });
+
   it("builds a native model from the catalog: ratios, sizes, reference limits", () => {
     const m = buildImageModel(imageSpec("bytedance-seed/seedream-5-0-pro"));
     expect(m).toMatchObject({

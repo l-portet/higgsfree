@@ -122,7 +122,8 @@ The model's `fal` route (`FalImageRoute`) says how each option is spelled.
   - No `aspect`: never sent.
 - `resolution: "1K" | "2K" | "4K"` only when the route has `resolution: true`, the model has
   `supportsImageSize` and lists the size (Nano Banana Pro, Nano Banana 2; Kling Image 4.0 at 2K / 4K, with
-  fal's default 2K for a size it does not list).
+  fal's default 2K for a size it does not list). A route with `resolutions` sends fal's own spelling for the size
+  instead (FLUX 3.1 Image: `1k` / `2k` / `4k`).
 
 ## Videos
 
@@ -275,7 +276,8 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   test lists their four endpoints as unpriced. MiniMax H3 Image's two endpoints are the same (11 Nov 2026: $2.30 /
   $1.50 / $3.80 per 1M input text / input image / output image tokens), and so are MAI-Image-2.7's (18 Nov 2026: $5 /
   $8 / $34; the page's one figure, $0.034816 for a 1024 × 1024 output before input tokens, is not a per-size price).
-  Seedream 5.5's were read on 13 Nov 2026.
+  Seedream 5.5's were read on 13 Nov 2026, FLUX 3.1 Image's on 4 Dec 2026 (by `resolution` only: $0.03 / $0.06 / $0.28
+  at 1K / 2K / 4K, whatever the ratio or the number of references).
   Ideogram 4.6's (20 Nov 2026) are per image by quality and by size: at medium (fal's default, the app sends no
   `quality`) $0.06 up to 2K (4,194,304 px), $0.12 above it ($0.20 for an edit). Every size the app sends is under 2K.
   Kling Image 4.0's (18 Nov 2026) say "$0.063 per units", Kling's own price for one image at 2K (fal's default),
