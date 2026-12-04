@@ -76,7 +76,10 @@ export function buildFalImagePayload(model: ImageModel, req: FalImageParams, ref
       if (size) input.image_size = size;
     }
   }
-  if (route.resolution && model.supportsImageSize && model.sizes.includes(req.size)) input.resolution = req.size;
+  if (model.supportsImageSize && model.sizes.includes(req.size)) {
+    const resolution = route.resolutions ? route.resolutions[req.size] : route.resolution ? req.size : undefined;
+    if (resolution) input.resolution = resolution;
+  }
   return { endpoint, input };
 }
 

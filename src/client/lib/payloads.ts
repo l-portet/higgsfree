@@ -32,7 +32,7 @@ export interface NativeImageBody {
   prompt: string;
   aspect_ratio?: ImageAspectRatio;
   resolution?: ImageSize;
-  /** Models whose catalog entry lists `quality` (GPT Image); only the prompt editor's preview sends it. */
+  /** Models whose catalog entry lists `quality`: the prompt editor's preview (GPT Image), and a curated `nativeQuality` (FLUX 3.1 Image). */
   quality?: "auto" | "low" | "medium" | "high" | "xhigh" | "max";
   input_references?: { type: "image_url"; image_url: { url: string } }[];
 }
@@ -82,6 +82,7 @@ export function buildImagePayload(model: ImageModel, req: ImageRequestParams, re
     const body: NativeImageBody = { model: model.id, prompt: req.prompt };
     if (req.aspectRatio !== "auto" && model.aspectRatios.includes(req.aspectRatio)) body.aspect_ratio = req.aspectRatio;
     if (model.supportsImageSize && model.sizes.includes(req.size)) body.resolution = req.size;
+    if (model.nativeQuality) body.quality = model.nativeQuality;
     if (referenceDataUrls.length > 0) body.input_references = referenceDataUrls.map((url) => ({ type: "image_url", image_url: { url } }));
     return { endpoint: "native", body };
   }

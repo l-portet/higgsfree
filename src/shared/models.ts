@@ -331,6 +331,40 @@ export const IMAGE_MODELS: ImageModel[] = [
   },
   {
     kind: "image",
+    id: "black-forest-labs/flux-3-1-image",
+    name: "FLUX 3.1 Image",
+    provider: "black-forest-labs",
+    description: "Black Forest Labs' newest image model, up to 4K, sharp text and edits from up to 10 images",
+    // OpenRouter's native images API: the live catalog replaces the ratios, sizes and reference count below.
+    endpoint: "native",
+    featured: false,
+    badges: ["new"],
+    // OpenRouter and fal's edit schema (`maxItems: 10`) take 10 references; the app sends 8 at most.
+    caps: { textToImage: true, imageToImage: true, maxReferenceImages: 8 },
+    // Every ratio the app has, on OpenRouter and fal (read 4 Dec 2026). Both also list 2:1, 1:2, 7:5 and 5:7, and OpenRouter
+    // 9:21, which the app has no option for.
+    aspectRatios: ALL_IMAGE_AR,
+    // OpenRouter also takes 1.5K, 2.5K and 3.5K, which `ImageSize` cannot say; fal takes 1K, 2K and 4K only.
+    sizes: ["1K", "2K", "4K"],
+    // OpenRouter (its /endpoints, 4 Dec 2026) prices an image by `quality` and `resolution` and does not say which quality a
+    // request without one gets, so runs there ask for `high`: $0.015 at 1K, $0.03 at 2K, $0.14 at 4K, references free.
+    // `low` ($0.0075 / $0.02 / $0.055) is not offered. fal is priced from `FAL_PRICES`.
+    estCostUsd: { "1K": 0.015, "2K": 0.03, "4K": 0.14 },
+    nativeQuality: "high",
+    supportsImageSize: true,
+    verified: false,
+    // fal spells the resolution `1k` / `2k` / `4k`. `auto` sends no ratio: fal's default without references, the first
+    // reference's ratio with them. The /fast endpoints (a separate speed tier) are not wired.
+    fal: {
+      textToImage: "blackforestlabs/flux-3.1/text-to-image",
+      edit: "blackforestlabs/flux-3.1/edit-image",
+      refs: "image_urls",
+      aspect: "aspect_ratio",
+      resolutions: { "1K": "1k", "2K": "2k", "4K": "4k" },
+    },
+  },
+  {
+    kind: "image",
     id: "krea/krea-2-large",
     name: "Krea 2 Large",
     provider: "krea",

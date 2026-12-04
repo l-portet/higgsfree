@@ -40,6 +40,7 @@ describe("provider choice", () => {
     expect(modelProviders(image("fal/ideogram-4.6"))).toEqual(["fal"]);
     expect(modelProviders(image("fal/gpt-image-1.5"))).toEqual(["replicate"]);
     expect(modelProviders(image("microsoft/mai-image-2.7"))).toEqual(["openrouter", "fal"]);
+    expect(modelProviders(image("black-forest-labs/flux-3-1-image"))).toEqual(["openrouter", "fal"]);
   });
 
   it("before prices: the first provider of the model with a key", () => {
@@ -181,6 +182,35 @@ describe("buildFalImagePayload", () => {
       provider: "openrouter",
       reason: "unpriced",
     });
+    expect(quoteImage(m, req, { fal: true })).toMatchObject({ provider: "fal", reason: "one-ready" });
+  });
+
+  it("FLUX 3.1 Image: `aspect_ratio` as is, none for `auto`, and `resolution` in fal's lowercase `1k` / `2k` / `4k`", () => {
+    const m = image("black-forest-labs/flux-3-1-image");
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "16:9", size: "1K" }, [])).toEqual({
+      endpoint: "blackforestlabs/flux-3.1/text-to-image",
+      input: { prompt: "p", aspect_ratio: "16:9", resolution: "1k" },
+    });
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "21:9", size: "4K" }, []).input).toEqual({ prompt: "p", aspect_ratio: "21:9", resolution: "4k" });
+    // `auto`: fal's own default without references, the first reference's ratio with them.
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "auto", size: "2K" }, []).input).toEqual({ prompt: "p", resolution: "2k" });
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "auto", size: "2K" }, ["data:a", "data:b"])).toEqual({
+      endpoint: "blackforestlabs/flux-3.1/edit-image",
+      input: { prompt: "p", image_urls: ["data:a", "data:b"], resolution: "2k" },
+    });
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "4:5", size: "4K" }, ["data:a"]).input).toEqual({ prompt: "p", image_urls: ["data:a"], aspect_ratio: "4:5", resolution: "4k" });
+    // fal's enums (read 4 Dec 2026): every ratio the app offers is one of them.
+    const ratios = ["21:9", "2:1", "16:9", "3:2", "7:5", "4:3", "5:4", "1:1", "4:5", "3:4", "5:7", "2:3", "9:16", "1:2"];
+    for (const ar of m.aspectRatios.filter((a) => a !== "auto")) expect(ratios, ar).toContain(ar);
+  });
+
+  it("FLUX 3.1 Image: OpenRouter's `high` rate is half fal's, so it runs on OpenRouter with both keys", () => {
+    const m = image("black-forest-labs/flux-3-1-image");
+    const req = { aspectRatio: "16:9" as const, size: "2K" as const, count: 1, references: 3 };
+    const q = quoteImage(m, req, { openrouter: true, fal: true });
+    expect(q).toMatchObject({ provider: "openrouter", reason: "cheaper" });
+    expect(q.quotes.find((x) => x.provider === "openrouter")?.usd).toBeCloseTo(0.03);
+    expect(q.quotes.find((x) => x.provider === "fal")?.usd).toBeCloseTo(0.06);
     expect(quoteImage(m, req, { fal: true })).toMatchObject({ provider: "fal", reason: "one-ready" });
   });
 

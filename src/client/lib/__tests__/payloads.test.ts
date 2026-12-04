@@ -79,6 +79,38 @@ describe("buildImagePayload (images endpoint)", () => {
   });
 });
 
+describe("buildImagePayload (native endpoint)", () => {
+  const flux31 = must(findImageModel("black-forest-labs/flux-3-1-image"), "flux-3-1-image");
+  const seedream = must(findImageModel("bytedance-seed/seedream-5-5"), "seedream-5-5");
+
+  it("FLUX 3.1 Image asks for `quality: high`, the rate its estimate uses, with the ratio, resolution and references", () => {
+    expect(buildImagePayload(flux31, { prompt: "p", aspectRatio: "16:9", size: "4K" }, [DATA_A, DATA_B])).toEqual({
+      endpoint: "native",
+      body: {
+        model: "black-forest-labs/flux-3-1-image",
+        prompt: "p",
+        aspect_ratio: "16:9",
+        resolution: "4K",
+        quality: "high",
+        input_references: [
+          { type: "image_url", image_url: { url: DATA_A } },
+          { type: "image_url", image_url: { url: DATA_B } },
+        ],
+      },
+    });
+    expect(buildImagePayload(flux31, { prompt: "p", aspectRatio: "auto", size: "1K" }, []).body).toEqual({
+      model: "black-forest-labs/flux-3-1-image",
+      prompt: "p",
+      resolution: "1K",
+      quality: "high",
+    });
+  });
+
+  it("a native model without `nativeQuality` sends none", () => {
+    expect(buildImagePayload(seedream, { prompt: "p", aspectRatio: "1:1", size: "2K" }, []).body).not.toHaveProperty("quality");
+  });
+});
+
 describe("buildVideoPayload", () => {
   const seedance = must(findVideoModel("bytedance/seedance-2.5"), "seedance-2.5");
   const hailuo = must(findVideoModel("minimax/hailuo-3"), "hailuo-3");

@@ -163,6 +163,14 @@ describe("estimateFalImageCost", () => {
     expect(estimateFalImageCost(m, { aspectRatio: "21:9", size: "1K" }, 2, 1)).toBeCloseTo(0.12);
   });
 
+  it("FLUX 3.1 Image: by resolution only, whatever the ratio or the number of references", () => {
+    const m = image("black-forest-labs/flux-3-1-image");
+    expect(estimateFalImageCost(m, { aspectRatio: "1:1", size: "1K" }, 1, 0)).toBeCloseTo(0.03);
+    expect(estimateFalImageCost(m, { aspectRatio: "21:9", size: "2K" }, 2, 0)).toBeCloseTo(0.12);
+    expect(estimateFalImageCost(m, { aspectRatio: "auto", size: "4K" }, 1, 0)).toBeCloseTo(0.28);
+    expect(estimateFalImageCost(m, { aspectRatio: "auto", size: "4K" }, 1, 8)).toBeCloseTo(0.28);
+  });
+
   it("per started megapixel of 1024 x 1024", () => {
     const dev = image("fal/flux-dev");
     expect(estimateFalImageCost(dev, { aspectRatio: "1:1", size: "1K" }, 4, 0)).toBeCloseTo(0.1);
