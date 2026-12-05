@@ -4,6 +4,7 @@ import { GuideLinks, SameNameNote } from "@/components/content/About";
 import { Page } from "@/components/layout/Page";
 import { columnRange, findTable } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
+import { HIGGSFIELD_PLANS, HIGGSFIELD_SOURCE_DATE } from "@/lib/higgsfield";
 import { card } from "../meta";
 import { loadClipPrices } from "../clip-prices";
 
@@ -20,17 +21,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/higgsfield-alternative" },
   ...card({ url: "/higgsfield-alternative", title: `${TITLE} · higgsfree`, description: DESCRIPTION }),
 };
-
-/**
- * Higgsfield's US plans, from higgsfield.ai/pricing (its `pricing.md`, "Last updated: 2026-12-02"), read
- * 2 December 2026. Higgsfield reprices often: re-read the page before changing anything here.
- */
-const HIGGSFIELD_SOURCE_DATE = "2 December 2026";
-const HIGGSFIELD_PLANS = [
-  { plan: "Starter", price: "$19/mo", credits: 270, monthly: 19 },
-  { plan: "Plus", price: "$59/mo ($45/mo billed annually)", credits: 1200, monthly: 59, annual: 45 },
-  { plan: "Ultra", price: "$129/mo ($90/mo billed annually)", credits: 3000, monthly: 129, annual: 90 },
-];
 
 const perCredit = (usd: number, credits: number): string => `about ${formatUsd(usd / credits)}`;
 
