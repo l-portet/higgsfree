@@ -21,6 +21,14 @@ export const HIGGSFIELD_PLANS: readonly HiggsfieldPlan[] = [
   { plan: "Ultra", price: "$129/mo ($90/mo billed annually)", credits: 3000, monthly: 129, annual: 90 },
 ];
 
+/** Seedance 2.5 starts at this plan; Starter only has Seedance 2.0 Fast and 2.0 Mini (same page, same date). */
+export const HIGGSFIELD_SEEDANCE_PLAN = "Plus";
+export const HIGGSFIELD_SEEDANCE_NOTE = "Not on Starter (Seedance 2.0 Fast and 2.0 Mini only); all Seedance models from Plus";
+
+export function higgsfieldPlan(name: string): HiggsfieldPlan | undefined {
+  return HIGGSFIELD_PLANS.find((p) => p.plan === name);
+}
+
 /** "$19 to $129 a month": the monthly-billed range across the plans. */
 export function higgsfieldMonthlyRange(): string {
   const prices = HIGGSFIELD_PLANS.map((p) => p.monthly);

@@ -4,7 +4,7 @@ import { GuideLinks, SameNameNote } from "@/components/content/About";
 import { Page } from "@/components/layout/Page";
 import { columnRange, findTable } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
-import { HIGGSFIELD_PLANS, HIGGSFIELD_SOURCE_DATE } from "@/lib/higgsfield";
+import { HIGGSFIELD_PLANS, HIGGSFIELD_SEEDANCE_NOTE, HIGGSFIELD_SEEDANCE_PLAN, HIGGSFIELD_SOURCE_DATE, higgsfieldPlan } from "@/lib/higgsfield";
 import { card } from "../meta";
 import { loadClipPrices } from "../clip-prices";
 
@@ -23,6 +23,11 @@ export const metadata: Metadata = {
 };
 
 const perCredit = (usd: number, credits: number): string => `about ${formatUsd(usd / credits)}`;
+
+const seedancePlan = higgsfieldPlan(HIGGSFIELD_SEEDANCE_PLAN);
+const seedancePlanRow = seedancePlan
+  ? `${HIGGSFIELD_SEEDANCE_NOTE}, $${seedancePlan.monthly}/mo${seedancePlan.annual ? ` or $${seedancePlan.annual}/mo billed annually` : ""}`
+  : HIGGSFIELD_SEEDANCE_NOTE;
 
 const ROWS: { label: string; higgsfree: string; higgsfield: string }[] = [
   {
@@ -82,7 +87,7 @@ export default async function HiggsfieldAlternativePage() {
               </tr>
             </thead>
             <tbody>
-              {[...ROWS.slice(0, 2), { label: "Seedance 2.5", higgsfree: seedanceRow, higgsfield: "Not on Starter (Seedance 2.0 Fast and 2.0 Mini only); all Seedance models from Plus, $59/mo or $45/mo billed annually" }, ...ROWS.slice(2)].map((r) => (
+              {[...ROWS.slice(0, 2), { label: "Seedance 2.5", higgsfree: seedanceRow, higgsfield: seedancePlanRow }, ...ROWS.slice(2)].map((r) => (
                 <tr key={r.label} className="border-b border-border align-top last:border-b-0">
                   <th scope="row" className="px-4 py-3 text-body font-medium text-fg">
                     {r.label}
