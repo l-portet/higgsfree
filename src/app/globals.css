@@ -319,26 +319,6 @@ html[data-accent-sweep] ::after {
   }
 }
 
-/* The welcome dialog's money: dots running down a pipe (`flow-down`) or out of a leak (`flow-side`), in
-   currentColor. `--flow-dot` sizes them, `--flow-gap` spaces them (12px or 24px); both gaps move at the same speed. The global
-   reduced-motion rule stops them, and the still frame reads the same. */
-@utility flow-down {
-  background-image: radial-gradient(circle at 50% 50%, currentColor 0 var(--flow-dot, 2.5px), transparent calc(var(--flow-dot, 2.5px) + 0.5px));
-  background-size: 100% var(--flow-gap, 12px);
-  animation: flow-down 1.4s linear infinite;
-}
-@utility flow-side {
-  background-image: radial-gradient(circle at 50% 50%, currentColor 0 var(--flow-dot, 2.5px), transparent calc(var(--flow-dot, 2.5px) + 0.5px));
-  background-size: var(--flow-gap, 12px) 100%;
-  animation: flow-side 1.4s linear infinite;
-}
-@keyframes flow-down {
-  to { background-position: 0 24px; }
-}
-@keyframes flow-side {
-  to { background-position: 24px 0; }
-}
-
 /* See `reveal` above. */
 @utility animate-reveal {
   mask-image: radial-gradient(circle at 50% 50%, #000 calc(var(--reveal) - 26%), transparent var(--reveal));
