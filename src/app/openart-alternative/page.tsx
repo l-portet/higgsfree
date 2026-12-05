@@ -166,9 +166,9 @@ export default async function OpenArtAlternativePage() {
         <P>
           How many credits a generation takes depends on the model, the length and the resolution. OpenArt shows the number in its form before you generate;
           its pricing page doesn&apos;t list it per model, and its help center gives {VIDEO_CREDITS.low} to {VIDEO_CREDITS.high} or more credits for a video as a rough guide.
-          At that rate a video works out to {videoCost(STARTER.perMonthly, VIDEO_CREDITS.low)} to {videoCost(STARTER.perMonthly, VIDEO_CREDITS.high)} on{" "}
-          {STARTER.plan} billed monthly, and {videoCost(WONDER.perYearly, VIDEO_CREDITS.low)} to {videoCost(WONDER.perYearly, VIDEO_CREDITS.high)} on{" "}
-          {WONDER.plan} billed yearly, if the whole month&apos;s credits get used.
+          At that rate a video works out to {videoCost(STARTER.perMonthly, VIDEO_CREDITS.low)} to {videoCost(STARTER.perMonthly, VIDEO_CREDITS.high)} or
+          more on {STARTER.plan} billed monthly, and {videoCost(WONDER.perYearly, VIDEO_CREDITS.low)} to {videoCost(WONDER.perYearly, VIDEO_CREDITS.high)} or
+          more on {WONDER.plan} billed yearly, if the whole month&apos;s credits get used.
         </P>
 
         <H2>Credits that don&apos;t roll over</H2>
