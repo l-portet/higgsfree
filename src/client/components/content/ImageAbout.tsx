@@ -71,6 +71,8 @@ export function ImageAbout() {
         {" · "}
         <TextLink href="/krea-alternative">A Krea alternative with no monthly plan</TextLink>
         {" · "}
+        <TextLink href="/openart-alternative">An OpenArt alternative without a subscription</TextLink>
+        {" · "}
         <TextLink href="https://github.com/l-portet/higgsfree">Source on GitHub</TextLink>
       </Note>
       <GuideLinks />
