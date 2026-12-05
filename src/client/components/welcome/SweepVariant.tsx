@@ -151,7 +151,7 @@ export function SweepVariant({ n }: VariantProps) {
               touch();
               go(side === "us" ? "them" : "us");
             }}
-            className="grid size-7 place-items-center rounded-full border border-white/[0.08] bg-black/40 text-fg-subtle transition-colors hover:text-fg"
+            className="hidden size-7 place-items-center rounded-full sm:grid border border-white/[0.08] bg-black/40 text-fg-subtle transition-colors hover:text-fg"
           >
             <RotateCcw size={13} />
           </button>
