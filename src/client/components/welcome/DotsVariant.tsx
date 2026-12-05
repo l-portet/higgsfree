@@ -137,7 +137,7 @@ export function DotsVariant({ n }: VariantProps) {
           tone="them"
           head="Higgsfield"
           big={n ? `${n.plan.credits.toLocaleString("en-US")} credits for $${n.plan.monthly}/mo` : "Credits for a monthly fee"}
-          line="One dot per credit. How many a clip takes isn't published."
+          line={`${n && n.plan.credits === COLS * ROWS ? "One dot per credit." : "The plan's credits, as dots."} How many a clip takes isn't published.`}
         >
           <Matrix cells={question} base={0.22} tone="them" scan />
         </Panel>

@@ -1,10 +1,17 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { HIGGSFIELD_SEEDANCE_PLAN, higgsfieldPlan } from "@/lib/higgsfield";
 
 export type Side = "them" | "us";
 
+const gate = higgsfieldPlan(HIGGSFIELD_SEEDANCE_PLAN);
+
 /** What each side does, in a handful of words. Higgsfield's lines restate lib/higgsfield.ts; none carries a figure it doesn't source. */
-export const DARK_PATTERNS = ["Seedance 2.5 starts at the $59 plan", "Prices in credits, not dollars", "Unused credits expire each cycle"] as const;
+export const DARK_PATTERNS = [
+  gate ? `Seedance 2.5 starts at the $${gate.monthly} plan` : "Seedance 2.5 needs a pricier plan",
+  "Prices in credits, not dollars",
+  "Unused credits expire each cycle",
+] as const;
 export const OUR_WAY = ["No plan: you pay per clip", "Dollar prices, shown before you generate", "Nothing expires"] as const;
 
 /** True when the visitor asked for less motion: the variants then land on their end state at once. */

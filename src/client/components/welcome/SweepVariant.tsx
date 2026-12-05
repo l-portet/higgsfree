@@ -140,7 +140,7 @@ export function SweepVariant({ n }: VariantProps) {
   return (
     <>
       <DialogTitle>How higgsfree works</DialogTitle>
-      <DialogDescription>The same AI models. Higgsfield sits in the middle; higgsfree doesn&apos;t.</DialogDescription>
+      <DialogDescription>The same AI models. Higgsfield puts a plan between you and them; higgsfree doesn&apos;t.</DialogDescription>
 
       <div className={cn("relative mt-5 overflow-hidden rounded-card border border-white/[0.07] bg-[#0b0b0d]", DOT_GRID)}>
         <div className="absolute right-3 top-3 z-30 flex items-center gap-1.5">

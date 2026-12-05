@@ -160,7 +160,7 @@ export function LanesVariant({ n }: VariantProps) {
         <div className="flex flex-col gap-1.5">
           <span className="text-label text-accent">higgsfree</span>
           <Chip tone="us" className="self-start">
-            Your key, straight to the provider
+            You pay the provider directly
           </Chip>
           <Chip tone="us" className="self-start">
             {n ? `Seedance 2.5 at ${usd(n.clipOpenRouter)} a clip, the list price` : "The provider's list price, per clip"}
