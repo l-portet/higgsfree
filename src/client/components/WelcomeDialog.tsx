@@ -134,7 +134,7 @@ export function WelcomeDialog() {
               <Edge label="per clip, at the provider's list price" tone="us" grow />
               <Node icon="/welcome/icon-model.webp" title="AI model" sub="via OpenRouter, fal and others" tone="us" />
             </div>
-            <Points tone="us" items={["No plan, nothing expires", "Top up any amount", "See the price before you generate"]} />
+            <Points tone="us" items={["No plan, no monthly reset", "Top up any amount", "See the price before you generate"]} />
           </Column>
         </div>
 
