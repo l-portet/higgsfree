@@ -22,6 +22,7 @@ import { ChartVariant } from "./welcome/ChartVariant";
 import { StacksVariant } from "./welcome/StacksVariant";
 import { TanksVariant } from "./welcome/TanksVariant";
 import { RateVariant } from "./welcome/RateVariant";
+import { SimpleVariant } from "./welcome/SimpleVariant";
 
 /** Set once the welcome was dismissed in any way: it never shows again in this browser. */
 const SEEN = `${STORAGE_PREFIX}welcomeSeen`;
@@ -45,8 +46,9 @@ interface Variant {
   note?: string;
 }
 
-/** Design candidates, picked with `?welcome=a` … `?welcome=j` (which also forces the dialog open). */
+/** Design candidates, picked with `?welcome=k`, `?welcome=a` … `?welcome=j` (which also forces the dialog open). K comes first: the default. */
 const VARIANTS = {
+  k: { name: "Simple", Body: SimpleVariant, width: "max-w-[720px]" },
   a: { name: "Sweep", Body: SweepVariant, width: "max-w-[720px]" },
   b: { name: "Bento", Body: BentoVariant, width: "max-w-[760px]" },
   c: { name: "Dots", Body: DotsVariant, width: "max-w-[720px]" },
@@ -126,7 +128,7 @@ export function WelcomeDialog() {
   // Mounted client-only (see Shell), so the URL and storage can be read on the first render.
   const [variant, setVariant] = useState<VariantId>(() => {
     const picked = readJson<string>(PICKED, "");
-    return forcedVariant() ?? (isVariant(picked) ? picked : "a");
+    return forcedVariant() ?? (isVariant(picked) ? picked : "k");
   });
 
   const eligible = settings !== null && !PROVIDER_IDS.some((p) => settings.keys[p]) && pathname !== null && APP_VIEWS.has(pathname);
