@@ -12,7 +12,7 @@ export const DARK_PATTERNS = [
   "Prices in credits, not dollars",
   "Unused credits expire each cycle",
 ] as const;
-export const OUR_WAY = ["No plan: you pay per clip", "Dollar prices, shown before you generate", "Nothing expires"] as const;
+export const OUR_WAY = ["No plan: you pay per clip", "Dollar prices, shown before you generate", "No monthly reset"] as const;
 
 /** True when the visitor asked for less motion: the variants then land on their end state at once. */
 export function useReducedMotion(): boolean {
@@ -121,6 +121,20 @@ export function Badge({ n, className }: { n: number; className?: string }) {
     <span className={cn("grid size-4 shrink-0 place-items-center rounded-full bg-danger text-[10px] font-bold leading-none text-[#1a0606] tabular-nums", className)}>
       {n}
     </span>
+  );
+}
+
+/** The "Dark patterns" line under a picture; `numbered` ties each chip to a badge drawn on it. */
+export function DarkPatternsRow({ numbered, className }: { numbered?: boolean; className?: string }) {
+  return (
+    <div className={cn("mt-3 flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2", className)}>
+      <span className="text-label text-danger">Dark patterns</span>
+      {DARK_PATTERNS.map((d, i) => (
+        <Chip key={d} tone="them" n={numbered ? i + 1 : undefined} className="self-start">
+          {d}
+        </Chip>
+      ))}
+    </div>
   );
 }
 

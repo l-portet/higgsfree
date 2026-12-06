@@ -366,6 +366,58 @@ html[data-accent-sweep] ::after {
   0%, 100% { transform: translate(0, 0) scale(1); }
   50% { transform: translate(8%, -6%) scale(1.15); }
 }
+/* A light running along a ribbon (F) and a line drawing itself in (G); both on `pathLength="1"`-free paths. */
+@keyframes welcome-dash {
+  to { stroke-dashoffset: -120; }
+}
+@keyframes welcome-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+/* I: one loop is a month and a bit. Both balances go down as clips are made; at the month's end (66%) Higgsfield's
+   remainder drains and the plan refills it, while the provider balance stays where it was until a top-up. */
+@keyframes welcome-tank-them {
+  0%, 6% { transform: scaleY(1); }
+  14%, 20% { transform: scaleY(0.84); }
+  28%, 34% { transform: scaleY(0.68); }
+  42%, 48% { transform: scaleY(0.54); }
+  56%, 62% { transform: scaleY(0.42); }
+  72%, 78% { transform: scaleY(0); }
+  88%, 100% { transform: scaleY(1); }
+}
+@keyframes welcome-tank-us {
+  0%, 6% { transform: scaleY(0.72); }
+  14%, 20% { transform: scaleY(0.66); }
+  28%, 34% { transform: scaleY(0.6); }
+  42%, 48% { transform: scaleY(0.54); }
+  56%, 86% { transform: scaleY(0.48); }
+  94%, 100% { transform: scaleY(0.72); }
+}
+/* The tags under a tank share one slot: each fades out before the next fades in. */
+@keyframes welcome-spill {
+  0%, 62% { opacity: 0; }
+  66%, 77% { opacity: 1; }
+  80%, 100% { opacity: 0; }
+}
+@keyframes welcome-keep {
+  0%, 62% { opacity: 0; }
+  66%, 85% { opacity: 1; }
+  88%, 100% { opacity: 0; }
+}
+@keyframes welcome-tag-refill {
+  0%, 81% { opacity: 0; }
+  85%, 96% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes welcome-tag-topup {
+  0%, 88% { opacity: 0; }
+  92%, 98% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes welcome-playhead {
+  from { left: 0%; }
+  to { left: 100%; }
+}
 
 /* See `reveal` above. */
 @utility animate-reveal {

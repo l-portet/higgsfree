@@ -16,6 +16,11 @@ import { BentoVariant } from "./welcome/BentoVariant";
 import { DotsVariant } from "./welcome/DotsVariant";
 import { LanesVariant } from "./welcome/LanesVariant";
 import { CardsVariant } from "./welcome/CardsVariant";
+import { FlowVariant } from "./welcome/FlowVariant";
+import { ChartVariant } from "./welcome/ChartVariant";
+import { StacksVariant } from "./welcome/StacksVariant";
+import { TanksVariant } from "./welcome/TanksVariant";
+import { RateVariant } from "./welcome/RateVariant";
 
 /** Set once the welcome was dismissed in any way: it never shows again in this browser. */
 const SEEN = `${STORAGE_PREFIX}welcomeSeen`;
@@ -37,13 +42,18 @@ interface Variant {
   note?: string;
 }
 
-/** Design candidates, picked with `?welcome=a` … `?welcome=e` (which also forces the dialog open). */
+/** Design candidates, picked with `?welcome=a` … `?welcome=j` (which also forces the dialog open). */
 const VARIANTS = {
   a: { name: "Sweep", Body: SweepVariant, width: "max-w-[720px]" },
   b: { name: "Bento", Body: BentoVariant, width: "max-w-[760px]" },
   c: { name: "Dots", Body: DotsVariant, width: "max-w-[720px]" },
   d: { name: "Lanes", Body: LanesVariant, width: "max-w-[760px]", note: "Illustration, not to scale." },
   e: { name: "Cards", Body: CardsVariant, width: "max-w-[720px]" },
+  f: { name: "Flow", Body: FlowVariant, width: "max-w-[720px]" },
+  g: { name: "Chart", Body: ChartVariant, width: "max-w-[720px]" },
+  h: { name: "Stacks", Body: StacksVariant, width: "max-w-[720px]" },
+  i: { name: "Tanks", Body: TanksVariant, width: "max-w-[720px]", note: "Illustration: how much you use is up to you." },
+  j: { name: "Rate", Body: RateVariant, width: "max-w-[720px]" },
 } satisfies Record<string, Variant>;
 type VariantId = keyof typeof VARIANTS;
 
