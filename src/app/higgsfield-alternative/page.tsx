@@ -4,14 +4,22 @@ import { GuideLinks, SameNameNote } from "@/components/content/About";
 import { Page } from "@/components/layout/Page";
 import { columnRange, findTable } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
-import { HIGGSFIELD_PLANS, HIGGSFIELD_SEEDANCE_NOTE, HIGGSFIELD_SEEDANCE_PLAN, HIGGSFIELD_SOURCE_DATE, higgsfieldPlan } from "@/lib/higgsfield";
+import {
+  HIGGSFIELD_FREE_PLAN,
+  HIGGSFIELD_PLANS,
+  HIGGSFIELD_SEEDANCE_NOTE,
+  HIGGSFIELD_SEEDANCE_PLAN,
+  HIGGSFIELD_SOURCE_DATE,
+  HIGGSFIELD_ULTRA_SIZES,
+  higgsfieldPlan,
+} from "@/lib/higgsfield";
 import { card } from "../meta";
 import { loadClipPrices } from "../clip-prices";
 
 /** Prerendered once per build (the Seedance range comes from the build's price tables). */
 export const dynamic = "force-static";
 
-const TITLE = "An open-source Higgsfield alternative that runs on your own API keys";
+const TITLE = "A free, open-source Higgsfield alternative that runs on your own API keys";
 const DESCRIPTION =
   "higgsfree is a free, open-source AI image and video studio. It runs Veo 3.1, Kling 3.0, Seedance 2.5 and Nano Banana Pro on your own OpenRouter or fal key, billed per clip at the provider's price. Independent; not affiliated with Higgsfield.";
 
@@ -22,20 +30,28 @@ export const metadata: Metadata = {
   ...card({ url: "/higgsfield-alternative", title: `${TITLE} · higgsfree`, description: DESCRIPTION }),
 };
 
-const perCredit = (usd: number, credits: number): string => `about ${formatUsd(usd / credits)}`;
+/** To a tenth of a cent: a credit costs a few cents, and whole cents would round $0.015 and $0.025 alike. */
+const perCredit = (usd: number, credits: number): string =>
+  `$${(usd / credits).toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: 3 })}`;
+
+const starter = HIGGSFIELD_PLANS[0]!;
 
 const seedancePlan = higgsfieldPlan(HIGGSFIELD_SEEDANCE_PLAN);
 const seedancePlanRow = seedancePlan
-  ? `${HIGGSFIELD_SEEDANCE_NOTE}, $${seedancePlan.monthly}/mo${seedancePlan.annual ? ` or $${seedancePlan.annual}/mo billed annually` : ""}`
+  ? `${HIGGSFIELD_SEEDANCE_NOTE}, $${seedancePlan.monthly}/mo${seedancePlan.annual ? ` or $${seedancePlan.annual}/mo billed yearly` : ""}`
   : HIGGSFIELD_SEEDANCE_NOTE;
 
 const ROWS: { label: string; higgsfree: string; higgsfield: string }[] = [
   {
     label: "How you pay",
     higgsfree: "Per clip, to the provider (OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance or Replicate), at its list price. higgsfree charges nothing.",
-    higgsfield: "A monthly or annual plan with a credit allowance; each generation spends credits",
+    higgsfield: "A monthly or yearly plan with a credit allowance; each generation spends credits",
   },
-  { label: "Cheapest way in", higgsfree: "$0: add a provider key and top up its balance by any amount", higgsfield: "Starter, $19/mo for 270 credits" },
+  {
+    label: "Cheapest way in",
+    higgsfree: "$0: add a provider key and top up its balance by any amount",
+    higgsfield: `A Free plan with no monthly credits and selected models only; paid plans from ${starter.plan}, $${starter.monthly}/mo for ${starter.credits} credits`,
+  },
   {
     label: "Unused credit",
     higgsfree: "Stays in your provider balance, under that provider's terms",
@@ -44,7 +60,7 @@ const ROWS: { label: string; higgsfree: string; higgsfield: string }[] = [
   {
     label: "Unlimited generations",
     higgsfree: "No",
-    higgsfield: "On selected models with paid plans, on higgsfield.ai only (not through its MCP or CLI)",
+    higgsfield: "On selected models with paid plans, on higgsfield.ai only (not in its MCP, CLI, Canvas or Supercomputer)",
   },
   { label: "Own models and tools", higgsfree: "No: higgsfree runs other companies' models", higgsfield: "Yes: Soul, Cinema, Genjutsu and more" },
   { label: "Account", higgsfree: "None. Your keys stay in your browser.", higgsfield: "Required" },
@@ -101,8 +117,25 @@ export default async function HiggsfieldAlternativePage() {
         </div>
         <Note>
           Higgsfield figures are from <TextLink href="https://higgsfield.ai/pricing">higgsfield.ai/pricing</TextLink>, US prices, read {HIGGSFIELD_SOURCE_DATE};
-          they differ by country. higgsfree&apos;s per-clip prices are on <TextLink href="/pay-per-clip">what one AI video clip costs</TextLink>.
+          they differ by country. Yearly prices are paid up front, and Higgsfield shows them as offers below the list price. higgsfree&apos;s per-clip prices
+          are on <TextLink href="/pay-per-clip">what one AI video clip costs</TextLink>.
         </Note>
+
+        <H2>Is Higgsfield free?</H2>
+        <P className="mt-4">
+          Higgsfield has {HIGGSFIELD_FREE_PLAN}. Its paid plans add monthly credits and more models, from {starter.plan} at ${starter.monthly} a month
+          {seedancePlan
+            ? `; Seedance 2.5 starts at ${seedancePlan.plan}, $${seedancePlan.monthly} a month${seedancePlan.annual ? ` or $${seedancePlan.annual} a month billed yearly` : ""}`
+            : ""}
+          .
+        </P>
+        <P>
+          higgsfree is free and open source, with no plans. What you pay is the provider whose key you use, per clip
+          {seedance
+            ? `: a 5-second 720p Seedance 2.5 clip with sound costs ${formatUsd(seedance.min)} to ${formatUsd(seedance.max)}, depending on the provider`
+            : ""}
+          .
+        </P>
 
         <H2>What a credit costs on Higgsfield</H2>
         <div className="mt-4 overflow-x-auto rounded-card border border-border bg-panel">
@@ -124,8 +157,8 @@ export default async function HiggsfieldAlternativePage() {
               </tr>
             </thead>
             <tbody>
-              {HIGGSFIELD_PLANS.map((p) => (
-                <tr key={p.plan} className="border-b border-border last:border-b-0">
+              {[...HIGGSFIELD_PLANS, ...HIGGSFIELD_ULTRA_SIZES].map((p) => (
+                <tr key={`${p.plan}-${p.credits}`} className="border-b border-border last:border-b-0">
                   <th scope="row" className="px-4 py-2.5 text-body font-medium text-fg">
                     {p.plan}
                   </th>
@@ -133,7 +166,7 @@ export default async function HiggsfieldAlternativePage() {
                   <td className="px-4 py-2.5 text-right text-body text-fg-muted tabular-nums">{p.credits.toLocaleString("en-US")}</td>
                   <td className="px-4 py-2.5 text-right text-body text-fg-muted tabular-nums">
                     {perCredit(p.monthly, p.credits)}
-                    {p.annual ? ` (${formatUsd(p.annual / p.credits)} annually)` : ""}
+                    {p.annual ? ` (${perCredit(p.annual, p.credits)} yearly)` : ""}
                   </td>
                 </tr>
               ))}
@@ -168,7 +201,8 @@ export default async function HiggsfieldAlternativePage() {
             <Strong>You make a few clips a month</Strong>, or your usage swings, and you don&apos;t want credits expiring.
           </li>
           <li>
-            <Strong>You want Seedance 2.5 without a $59 plan</Strong>, or another model Higgsfield&apos;s lower tiers lock.
+            <Strong>You want Seedance 2.5 without a {seedancePlan ? `$${seedancePlan.monthly}/mo ` : ""}plan</Strong>, or another model Higgsfield&apos;s lower
+            tiers lock.
           </li>
           <li>
             <Strong>You already have an OpenRouter or fal key</Strong> and want a real interface on top of it.
