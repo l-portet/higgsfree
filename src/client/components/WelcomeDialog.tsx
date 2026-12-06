@@ -23,6 +23,7 @@ import { StacksVariant } from "./welcome/StacksVariant";
 import { TanksVariant } from "./welcome/TanksVariant";
 import { RateVariant } from "./welcome/RateVariant";
 import { SimpleVariant } from "./welcome/SimpleVariant";
+import { LanesSimpleVariant, SplitVariant, SpotlightVariant } from "./welcome/SimpleTakes";
 
 /** Set once the welcome was dismissed in any way: it never shows again in this browser. */
 const SEEN = `${STORAGE_PREFIX}welcomeSeen`;
@@ -46,9 +47,12 @@ interface Variant {
   note?: string;
 }
 
-/** Design candidates, picked with `?welcome=k`, `?welcome=a` … `?welcome=j` (which also forces the dialog open). K comes first: the default. */
+/** Design candidates, picked with `?welcome=k` … `?welcome=n`, `?welcome=a` … `?welcome=j` (which also forces the dialog open). K comes first: the default. */
 const VARIANTS = {
   k: { name: "Simple", Body: SimpleVariant, width: "max-w-[720px]" },
+  l: { name: "Split", Body: SplitVariant, width: "max-w-[760px]" },
+  m: { name: "Lanes 2", Body: LanesSimpleVariant, width: "max-w-[760px]" },
+  n: { name: "Spotlight", Body: SpotlightVariant, width: "max-w-[780px]" },
   a: { name: "Sweep", Body: SweepVariant, width: "max-w-[720px]" },
   b: { name: "Bento", Body: BentoVariant, width: "max-w-[760px]" },
   c: { name: "Dots", Body: DotsVariant, width: "max-w-[720px]" },

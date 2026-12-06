@@ -7,13 +7,31 @@ import type { VariantProps } from "../WelcomeDialog";
 import { Orb, type Side } from "./parts";
 
 /** The catalog's size, counted like the README and the About sections: upscalers and hidden entries aside. */
-const MODELS = IMAGE_MODELS.filter((m) => !m.caps.upscale).length + VIDEO_MODELS.filter((m) => !m.caps.upscale && !m.hidden).length;
+export const MODELS = IMAGE_MODELS.filter((m) => !m.caps.upscale).length + VIDEO_MODELS.filter((m) => !m.caps.upscale && !m.hidden).length;
 
-function Tile({ children, tone }: { children: ReactNode; tone: Side | "neutral" }) {
+/** The same three lines on every take of K, so they differ in looks only. */
+export const THEM_POINTS: ReactNode[] = [
+  <>&ldquo;Unlimited&rdquo; only on some models, some for 7 days</>,
+  "A plan to pay every month",
+  "Credits you don't use expire each cycle",
+];
+export const US_POINTS: ReactNode[] = [
+  "The provider's price: you bring your own keys",
+  `${MODELS} image and video models`,
+  "Free and open source. Our internal tool, published because we liked the domain",
+];
+
+export const planLabel = (n: VariantProps["n"]): string => {
+  const prices = n?.plans.map((p) => p.monthly) ?? [];
+  return prices.length ? `$${Math.min(...prices)}–${Math.max(...prices)} plan` : "Monthly plan";
+};
+
+export function Tile({ children, tone, className }: { children: ReactNode; tone: Side | "neutral"; className?: string }) {
   return (
     <span
       className={cn(
         "grid size-11 shrink-0 place-items-center rounded-[13px] border",
+        className,
         tone === "them" && "border-danger/30 bg-danger/[0.08] text-[#fca5a5]",
         tone === "us" && "border-accent/35 bg-accent/[0.1] text-accent",
         tone === "neutral" && "border-white/10 bg-white/[0.04] text-fg-muted",
@@ -24,7 +42,7 @@ function Tile({ children, tone }: { children: ReactNode; tone: Side | "neutral" 
   );
 }
 
-function Node({ icon, label }: { icon: ReactNode; label: string }) {
+export function Node({ icon, label }: { icon: ReactNode; label: string }) {
   return (
     <div className="flex w-16 shrink-0 flex-col items-center gap-1.5 text-center">
       {icon}
@@ -34,9 +52,9 @@ function Node({ icon, label }: { icon: ReactNode; label: string }) {
 }
 
 /** A link between two nodes, level with their icons. higgsfree's carries a light running along it. */
-function Line({ tone }: { tone: Side }) {
+export function Line({ tone, className }: { tone: Side; className?: string }) {
   return (
-    <span aria-hidden="true" className="relative mt-[21px] h-0.5 min-w-4 flex-1 self-start overflow-hidden rounded-full">
+    <span aria-hidden="true" className={cn("relative mt-[21px] h-0.5 min-w-4 flex-1 self-start overflow-hidden rounded-full", className)}>
       <span className={cn("absolute inset-0", tone === "them" ? "bg-white/15" : "bg-accent/40")} />
       {tone === "us" ? (
         <span className="absolute inset-0 animate-[welcome-flow-x_1.6s_linear_infinite] bg-[linear-gradient(90deg,transparent,#eafff1,transparent)] bg-[length:40%_100%] bg-no-repeat" />
@@ -45,9 +63,9 @@ function Line({ tone }: { tone: Side }) {
   );
 }
 
-function Point({ tone, children }: { tone: Side; children: ReactNode }) {
+export function Point({ tone, children, className }: { tone: Side; children: ReactNode; className?: string }) {
   return (
-    <li className="flex gap-2 text-[13px] leading-5 text-fg">
+    <li className={cn("flex gap-2 text-[13px] leading-5 text-fg", className)}>
       <span className={cn("mt-0.5 grid size-4 shrink-0 place-items-center rounded-full", tone === "them" ? "bg-danger/15 text-danger" : "bg-accent/15 text-accent")}>
         {tone === "them" ? <X size={10} strokeWidth={3.5} /> : <Check size={10} strokeWidth={3.5} />}
       </span>
@@ -74,8 +92,7 @@ function Card({ side, children, diagram }: { side: Side; children: ReactNode; di
 
 /** K: the plainest version. Two cards: who stands between you and the model, and three lines each. */
 export function SimpleVariant({ n }: VariantProps) {
-  const prices = n?.plans.map((p) => p.monthly) ?? [];
-  const plan = prices.length ? `$${Math.min(...prices)}–${Math.max(...prices)} plan` : "Monthly plan";
+  const plan = planLabel(n);
   return (
     <>
       <DialogTitle>How higgsfree works</DialogTitle>
@@ -94,9 +111,11 @@ export function SimpleVariant({ n }: VariantProps) {
             </>
           }
         >
-          <Point tone="them">&ldquo;Unlimited&rdquo; only on some models, some for 7 days</Point>
-          <Point tone="them">A plan to pay every month</Point>
-          <Point tone="them">Credits you don&apos;t use expire each cycle</Point>
+          {THEM_POINTS.map((p, i) => (
+            <Point key={i} tone="them">
+              {p}
+            </Point>
+          ))}
         </Card>
 
         <Card
@@ -109,9 +128,11 @@ export function SimpleVariant({ n }: VariantProps) {
             </>
           }
         >
-          <Point tone="us">The provider&apos;s price: you bring your own keys</Point>
-          <Point tone="us">{MODELS} image and video models</Point>
-          <Point tone="us">Free and open source. Our internal tool, published because we liked the domain</Point>
+          {US_POINTS.map((p, i) => (
+            <Point key={i} tone="us">
+              {p}
+            </Point>
+          ))}
         </Card>
       </div>
     </>
