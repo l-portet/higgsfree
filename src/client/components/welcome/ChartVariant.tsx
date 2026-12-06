@@ -140,7 +140,7 @@ export function ChartVariant({ n }: VariantProps) {
             <div className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#fca5a5]">Higgsfield</div>
             <div className="flex items-baseline gap-1 text-[22px] font-semibold leading-7 text-fg tabular-nums">
               ${fee}
-              <span className="text-[12px] font-normal leading-7 text-fg-subtle">or more</span>
+              <span className="text-[12px] font-normal leading-none text-fg-subtle">or more</span>
             </div>
           </div>
         </div>
