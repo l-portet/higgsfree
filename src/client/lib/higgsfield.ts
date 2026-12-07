@@ -1,9 +1,17 @@
 /**
- * Higgsfield's US plans, from higgsfield.ai/pricing (its `pricing.md`, "Last updated: 2026-12-06"), read
- * 6 December 2026. Higgsfield reprices often: re-read the page before changing anything here. Shown on
- * /higgsfield-alternative and in the welcome dialog.
+ * Higgsfield's US plans, from higgsfield.ai/pricing (its `pricing.md`, "Last updated: 2026-12-07"; the same plans and
+ * prices as on 6 December), read 7 December 2026. Higgsfield reprices often: re-read the page before changing anything
+ * here. Shown on /higgsfield-alternative and in the welcome dialog.
  */
-export const HIGGSFIELD_SOURCE_DATE = "6 December 2026";
+export const HIGGSFIELD_SOURCE_DATE = "7 December 2026";
+
+/**
+ * Higgsfield's Terms of Use ("Last updated: October 23, 2026"), read 7 December 2026: the cancelling and refund
+ * section of /higgsfield-alternative paraphrases its sections 9.3 (refunds), 9.6 (add-on credits), 10.3 and 10.4
+ * (cancelling and its effect).
+ */
+export const HIGGSFIELD_TERMS_URL = "https://higgsfield.ai/terms-of-use-agreement";
+export const HIGGSFIELD_TERMS_DATE = "23 October 2026";
 
 export interface HiggsfieldPlan {
   plan: string;

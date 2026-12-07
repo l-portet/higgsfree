@@ -10,6 +10,8 @@ import {
   HIGGSFIELD_SEEDANCE_NOTE,
   HIGGSFIELD_SEEDANCE_PLAN,
   HIGGSFIELD_SOURCE_DATE,
+  HIGGSFIELD_TERMS_DATE,
+  HIGGSFIELD_TERMS_URL,
   HIGGSFIELD_ULTRA_SIZES,
   higgsfieldPlan,
 } from "@/lib/higgsfield";
@@ -136,6 +138,44 @@ export default async function HiggsfieldAlternativePage() {
             : ""}
           .
         </P>
+
+        <H2>How to cancel a Higgsfield subscription</H2>
+        <P className="mt-4">
+          If you bought your plan from Higgsfield directly, its terms say you cancel on the Payment Setting page of your account, or by emailing
+          support@higgsfield.ai from the email address on the account.
+        </P>
+        <List>
+          <li>
+            Plans renew on their own at the end of each term, so cancel before the renewal date to avoid the next charge. Higgsfield sends a reminder before
+            a yearly plan renews.
+          </li>
+          <li>
+            After you cancel, the plan stays usable until the end of the term you paid for, then stops. The rest of that term isn&apos;t refunded, unless the
+            law where you live requires it.
+          </li>
+          <li>
+            The terms allow a refund within 7 days of your first purchase if no credits have been used (or as your local law allows), less a service fee of up
+            to 6% where the law permits. Renewals aren&apos;t refunded. Consumers in the EEA and the UK have a right of withdrawal, covered in a separate
+            section of the terms.
+          </li>
+          <li>
+            Subscription credits don&apos;t carry over: what&apos;s left expires at the end of each credit cycle. Extra credit packs last 90 days from
+            purchase.
+          </li>
+          <li>Unlimited generations, the 365-day Unlimited offer included, stop when the plan ends.</li>
+          <li>Cancelling doesn&apos;t delete your account or the work in it.</li>
+        </List>
+        <P>
+          If you&apos;re leaving because credits expire before you use them, higgsfree has nothing to cancel. You pay the provider for each clip you make
+          {seedance
+            ? ` (${formatUsd(seedance.min)} to ${formatUsd(seedance.max)} for a 5-second 720p Seedance 2.5 clip with sound, depending on the provider)`
+            : ""}
+          , and what you don&apos;t spend stays in your provider balance, under that provider&apos;s terms.
+        </P>
+        <Note>
+          From Higgsfield&apos;s <TextLink href={HIGGSFIELD_TERMS_URL}>Terms of Use</TextLink> (last updated {HIGGSFIELD_TERMS_DATE}) and its{" "}
+          <TextLink href="https://higgsfield.ai/pricing">pricing page</TextLink>, read {HIGGSFIELD_SOURCE_DATE}. Not legal advice; the terms decide.
+        </Note>
 
         <H2>What a credit costs on Higgsfield</H2>
         <div className="mt-4 overflow-x-auto rounded-card border border-border bg-panel">
