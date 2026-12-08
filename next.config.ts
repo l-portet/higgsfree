@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
       }
     : {}),
   poweredByHeader: false,
+  // People (and AI answers) guess /pricing; the prices live on /pay-per-clip. Here rather than in vercel.json so the
+  // standalone server redirects too.
+  redirects: async () => [{ source: "/pricing", destination: "/pay-per-clip", permanent: true }],
   // Generated media are blob: object urls; next/image is not used.
   images: { unoptimized: true },
   // Inlined at build time (the About card).
