@@ -164,7 +164,7 @@ There is no page chrome: the app is four views under one floating nav, with one 
   to that mode. The model chip is the only chip for it: in Edit and Upscale a 14 px `fg-subtle` glyph of the mode
   follows the name (the bar itself says the rest: Upscale's drop zone, Edit's "Say what to change"). A model can be
   in two modes: an image model that takes a source image creates and edits; a video model that takes reference
-  videos (Seedance 2.x, Wan 3.0 / Prime, Kling 4.0) creates and edits from a reference. Motion control is in Create,
+  videos (Seedance 2.x, HappyWan, Wan 3.0 / Prime, Kling 4.0) creates and edits from a reference. Motion control is in Create,
   in its own picker group. Animate switches to Create, Edit video to Edit, Upscale to Upscale.
 - Composer chips: [⟨provider mark⟩ Nano Banana Pro ˅] [▭ 1:1] [◇ 1K] [− 1/4 +]. `+` adds
   reference images (up to the largest count any model takes; the picker dims models that cannot take what is
