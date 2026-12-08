@@ -60,6 +60,7 @@ const VIDEO_LIMITS: Record<KieVideoRoute["family"], { durations?: number[]; aspe
   seedance: { durations: range(4, 30), aspects: ["1:1", "4:3", "3:4", "16:9", "9:16", "21:9"], resolutions: { "480p": "480p", "720p": "720p", "1080p": "1080p", "4K": "4k" } },
   "minimax-h3": { durations: range(4, 15), aspects: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolutions: { "768p": "768P", "2K": "2K" } },
   wan3: { durations: range(2, 30), aspects: ["16:9", "4:3", "1:1", "3:4", "9:16"], resolutions: { "480p": "480P", "720p": "720P", "1080p": "1080P" } },
+  happywan: { durations: range(2, 45), aspects: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolutions: { "480p": "480P", "720p": "720P", "1080p": "1080P" } },
   wan27: { durations: range(2, 15), aspects: ["16:9", "9:16", "1:1", "4:3", "3:4"], resolutions: { "720p": "720p", "1080p": "1080p" } },
   grok: { durations: range(6, 30), aspects: ["2:3", "3:2", "1:1", "16:9", "9:16"], resolutions: { "480p": "480p", "720p": "720p", "1080p": "1080p" } },
   grok15: { durations: range(1, 15), aspects: ["1:1", "16:9", "9:16", "3:2", "2:3"], resolutions: { "480p": "480p", "720p": "720p", "1080p": "1080p" } },
@@ -83,12 +84,14 @@ function durationsLabel(list: number[]): string {
 /** Families whose clips always have sound: a run with the sound off goes elsewhere. */
 const ALWAYS_SOUND = new Set<KieVideoRoute["family"]>(["veo", "minimax-h3"]);
 /** Families that take style references. */
-const TAKES_REFERENCES = new Set<KieVideoRoute["family"]>(["seedance", "wan3", "kling4", "gemini-omni12"]);
+const TAKES_REFERENCES = new Set<KieVideoRoute["family"]>(["seedance", "wan3", "happywan", "kling4", "gemini-omni12"]);
 /** How many reference videos and audio clips each family takes (the rest take none). Seedance 2.5 takes more than 2.0. */
 function mediaLimits(route: KieVideoRoute): { videos: number; audios: number } {
   switch (route.family) {
     case "wan3":
       return { videos: 5, audios: 5 };
+    case "happywan":
+      return { videos: 10, audios: 10 };
     case "seedance":
       return route.model === "bytedance/seedance-2-5" ? { videos: 10, audios: 10 } : { videos: 3, audios: 3 };
     case "kling4":
@@ -206,6 +209,24 @@ export function buildKieVideoPayload(model: VideoModel, req: KieVideoParams, med
         throw badRequest(`Takes 30 s of reference video and clip together: make the clip ${Math.max(2, Math.floor(30 - media.referenceVideoSec))} s or shorter`);
       }
       break;
+    case "happywan": {
+      // One model for every mode, like Wan 3.0, with 2–45 s clips, 21:9 and a last frame. The prompt may be left out
+      // with a frame or a reference. With any reference the task is named `reference`: on kie's default (`auto`) the
+      // model may take a reference video for one to edit, which ignores `duration`. 45 s of reference video plus a
+      // 45 s clip stay within kie's 90 s. `-1` (the model picks the length), `output_format` and `return_last_frame`
+      // are not sent.
+      const anyRefs = refs.length > 0 || refVideos.length > 0 || refAudios.length > 0;
+      if (!prompt && !frames && !anyRefs) throw badRequest("Needs a prompt");
+      if (prompt) input.prompt = prompt;
+      Object.assign(input, { resolution: kieResolution, duration: params.duration, aspect_ratio: aspect ?? "adaptive", audio: sound(true) });
+      if (first) input.first_frame_url = first;
+      if (last) input.last_frame_url = last;
+      if (refs.length) input.reference_image_urls = refs;
+      if (refVideos.length) input.reference_video_urls = refVideos;
+      if (refAudios.length) input.reference_audio_urls = refAudios;
+      if (anyRefs) input.reference_task_type = "reference";
+      break;
+    }
     case "wan27":
       if (!prompt) throw badRequest("Needs a prompt");
       Object.assign(input, { prompt, resolution: kieResolution, duration: params.duration });

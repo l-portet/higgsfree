@@ -24,6 +24,10 @@ export const APIMART_PRICES: Record<string, ListPrice> = {
   "MiniMax-Hailuo-2.3": { unit: "second", amount: { "768p": 0.0488, "1080p": 0.072 } },
   "wan3.0-video": { unit: "second", amount: { "480p": 0.03288, "720p": 0.06575, "1080p": 0.1315 } },
   "wan3.0-video-prime": { unit: "second", amount: { "480p": 0.05143, "720p": 0.10286, "1080p": 0.20571 } },
+  // HappyWan (read 8 Dec 2026, the catalog and `api.apimart.ai/api/pricing/model?model=happywan`): Gold is 85.7% of the
+  // list price ($0.05 / $0.10 / $0.20). Reference images and audio are free; reference videos, which the app does not
+  // send here, are billed at the same rate.
+  "happywan": { unit: "second", amount: { "480p": 0.04286, "720p": 0.08571, "1080p": 0.17143 } },
   "wan2.7": { unit: "second", amount: { "720p": 0.0664, "1080p": 0.1096 } },
   "wan2.6": { unit: "second", amount: { "720p": 0.05, "1080p": 0.084 } },
   // std renders 720p, pro 1080p.

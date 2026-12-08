@@ -54,9 +54,14 @@ rates. These are the cheapest route's prices; when Revana falls back to a dearer
 
 ## Models
 
-36 catalog models have a `revana` route (`revana: { model }` in `models.ts`): Nano Banana Pro, 2, 2 Lite and 1,
+37 catalog models have a `revana` route (`revana: { model }` in `models.ts`): Nano Banana Pro, 2, 2 Lite and 1,
 GPT Image 2, FLUX.1 Kontext Pro, Z-Image Turbo, Recraft Crisp Upscale; Seedance 2.5, 2.0, 2.0 Fast and 2.0 Mini,
 MiniMax H3 and H3 Max, Hailuo 2.3, Kling 3.0 Standard, 3.0 Turbo, 4.0 and O1, FLUX.3 Video, Grok Imagine Video and
-1.5, Wan 3.0, 3.0 Prime, 2.7, 2.6 and 2.7 Edit, Veo 3.1, Fast and Lite, HappyHorse 1.0 and 1.1, Gemini Omni Flash
+1.5, HappyWan, Wan 3.0, 3.0 Prime, 2.7, 2.6 and 2.7 Edit, Veo 3.1, Fast and Lite, HappyHorse 1.0 and 1.1, Gemini Omni Flash
 1.1, PixVerse 6 and 6 Max, Vidu Q4. Kling 3.0 Pro is not routed (Revana's one Kling 3.0 renders Standard's 720p),
 nor motion control (Revana's input for it is not documented).
+
+HappyWan's entry (Revana's `wan-4-preview`, "HappyWan (Wan 4)", `live: true`) was added to the bundle by hand on 8 Dec
+2026 from the same list, without refreshing the others: 2–45 s at 480p / 720p / 1080p, every ratio the app has plus
+`adaptive`, both frames and up to 50 reference images, at $0.037 / $0.073 / $0.146 a second. Its reference audio and
+source video (`audio_urls`, `video_url`) are not sent: reference videos and audio run on kie.ai.

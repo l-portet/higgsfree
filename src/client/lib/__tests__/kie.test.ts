@@ -165,6 +165,40 @@ describe("buildKieVideoPayload", () => {
     expect(() => buildKieVideoPayload(video("alibaba/wan-2.7"), { prompt: "p", duration: 5 }, { referenceVideos: ["https://v"] })).toThrow("Takes no reference video");
   });
 
+  it("HappyWan: one model for every mode, 2–45 s, 21:9 and a last frame, the reference task named whenever a reference is sent", () => {
+    const m = video("alibaba/happywan");
+    expect(buildKieVideoPayload(m, { prompt: "p", duration: 45, aspectRatio: "21:9", resolution: "720p", audio: false }, {})).toEqual({
+      model: "happywan/video",
+      input: { prompt: "p", resolution: "720P", duration: 45, aspect_ratio: "21:9", audio: false },
+      priceKey: "happywan/video",
+      params: { duration: 45, resolution: "720p", aspectRatio: "21:9", audio: false },
+    });
+    // Frames: `adaptive` (the clip follows them), no task named, and the prompt may be left out.
+    expect(buildKieVideoPayload(m, { prompt: " ", duration: 5, aspectRatio: "16:9" }, { firstFrame: "https://f", lastFrame: "https://l" }).input).toEqual({
+      resolution: "1080P",
+      duration: 5,
+      aspect_ratio: "adaptive",
+      audio: true,
+      first_frame_url: "https://f",
+      last_frame_url: "https://l",
+    });
+    // References: images, videos and audio, up to 10 videos and 10 audio clips, as the `reference` task.
+    const media = { references: ["https://i"], referenceVideos: ["https://v"], referenceAudios: ["https://a"], referenceVideoSec: 45 };
+    expect(buildKieVideoPayload(m, { prompt: "Image1 sings Audio1", duration: 45 }, media).input).toMatchObject({
+      reference_image_urls: ["https://i"],
+      reference_video_urls: ["https://v"],
+      reference_audio_urls: ["https://a"],
+      reference_task_type: "reference",
+      duration: 45,
+    });
+    expect(buildKieVideoPayload(m, { prompt: "", duration: 5 }, { referenceAudios: Array(10).fill("https://a") }).input).toMatchObject({ reference_task_type: "reference" });
+    expect(() => buildKieVideoPayload(m, { prompt: "p", duration: 5 }, { referenceVideos: Array(11).fill("https://v") })).toThrow("up to 10 reference videos");
+    expect(() => buildKieVideoPayload(m, { prompt: "p", duration: 5 }, { referenceAudios: Array(11).fill("https://a") })).toThrow("up to 10 reference audio clips");
+    expect(() => buildKieVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "https://f", references: ["https://i"] })).toThrow("not both");
+    expect(() => buildKieVideoPayload(m, { prompt: "p", duration: 5 }, { lastFrame: "https://l" })).toThrow("needs a first frame");
+    expect(() => buildKieVideoPayload(m, { prompt: "", duration: 5 }, {})).toThrow("Needs a prompt");
+  });
+
   it("prices a run with reference videos on the output plus their length, at the video-input rate", () => {
     // Seedance 2.0 720p: 25 credits a second with a video input, on 5 + 10 s.
     expect(estimateKieVideoCost(video("bytedance/seedance-2.0"), { prompt: "a fox", duration: 5, resolution: "720p", referenceVideos: true, referenceVideoSec: 10 })).toBeCloseTo(25 * 15 * 0.005);
@@ -332,6 +366,15 @@ describe("kie prices", () => {
     expect(estimateKieVideoCost(video("x-ai/grok-imagine-video-1.5"), { prompt: "p", duration: 5, resolution: "1080p" })).toBeUndefined(); // no price listed
     expect(estimateKieImageCost(image("google/gemini-3-pro-image"), { aspectRatio: "1:1", size: "4K" }, 2, 1)).toBeCloseTo(0.24);
     expect(estimateKieImageCost(image("openai/gpt-image-2"), { aspectRatio: "1:1", size: "1K" }, 1, 1)).toBeCloseTo(0.03);
+  });
+
+  it("HappyWan: 10, 20 or 40 credits a second in every mode, reference videos billed at the same rate on top", () => {
+    const m = video("alibaba/happywan");
+    expect(estimateKieVideoCost(m, { prompt: "p", duration: 5, resolution: "1080p" })).toBeCloseTo(1);
+    expect(estimateKieVideoCost(m, { prompt: "p", duration: 45, resolution: "480p", audio: false })).toBeCloseTo(10 * 45 * 0.005);
+    expect(estimateKieVideoCost(m, { prompt: "p", duration: 5, resolution: "720p", firstFrame: true, lastFrame: true })).toBeCloseTo(0.5);
+    expect(estimateKieVideoCost(m, { prompt: "p", duration: 10, resolution: "720p", referenceVideos: true, referenceVideoSec: 8 })).toBeCloseTo(20 * 18 * 0.005);
+    expect(estimateKieVideoCost(m, { prompt: "p", duration: 10, resolution: "720p", references: true, referenceAudios: true })).toBeCloseTo(1);
   });
 
   it.each(["flare", "sunburst"])("GPT Image 2.6 %s has no estimate, with or without references, rather than GPT Image 2's", (tier) => {

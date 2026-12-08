@@ -16,7 +16,7 @@ The tables below are the curated catalog as OpenRouter listed it on 14 Oct 2026;
 [Live catalog and discovered models](#live-catalog-and-discovered-models) for what changes at
 runtime. Models that run on fal, only there or as well, are listed under [fal models](#fal-models).
 
-Curated today: 28 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 51 video models, of which 49 are offered
+Curated today: 28 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 52 video models, of which 50 are offered
 (20 fal-only, 2 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 49 are [video editors](#video-editing)) and 2
 are hidden.
 
@@ -160,6 +160,7 @@ picker's: featured first, following Higgsfield's lineup where OpenRouter has the
 | **FLUX.3 Video** ¹ | `black-forest-labs/flux-3-video` | ✓ | ✓ | ✓ | ✓ | ? | 720p / 1080p (default 1080p) | 5–20 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 | 720p $0.17 · 1080p $0.29 | – |
 | **Grok Imagine 1.5 Lite** <sub>NEW</sub> <sub>FAST</sub> | `x-ai/grok-imagine-video-1.5-lite` | ✓ | ✓ | – | – | ? | 480p / 720p / 1080p (default 720p) | 1–15 (default 5) | 16:9, 3:2, 4:3, 1:1, 3:4, 2:3, 9:16 | 480p $0.02 · 720p $0.03 · 1080p $0.14 | – |
 | **Grok Imagine 1.5** | `x-ai/grok-imagine-video-1.5` | ✓ | ✓ | – | – | ? | 480p / 720p / 1080p (default 480p) | 1–15 (default 6) | 16:9, 3:2, 4:3, 1:1, 3:4, 2:3, 9:16 | 480p $0.08 · 720p $0.14 · 1080p $0.25 | ✓ |
+| **HappyWan** <sub>NEW</sub> | `alibaba/happywan` | ✓ | ✓ | ✓ | ✓ | ? | 480p / 720p / 1080p (default 1080p) | 2–45 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 | 480p $0.05 · 720p $0.1 · 1080p $0.2 | – |
 | **Wan 3.0** | `alibaba/wan-3.0` | ✓ | ✓ | – | ✓ | ? | 480p / 720p / 1080p (default 1080p) | 2–30 (default 5) | 16:9, 4:3, 1:1, 3:4, 9:16 | 480p $0.05 · 720p $0.1 · 1080p $0.2 | – |
 | **Veo 3.1** <sub>PRO</sub> | `google/veo-3.1` | ✓ | ✓ | ✓ | ✓ | ? | 720p / 1080p / 4K (default 1080p) | 4, 6, 8 (default 8) | 16:9, 9:16 | 720p $0.4 · 1080p $0.4 · 4K $0.6 | ✓ |
 | **Veo 3.1 Fast** <sub>FAST</sub> | `google/veo-3.1-fast` | ✓ | ✓ | ✓ | ✓ | ? | 720p / 1080p / 4K (default 1080p) | 4, 6, 8 (default 8) | 16:9, 9:16 | 720p $0.1 · 1080p $0.12 · 4K $0.3 | – |
@@ -180,8 +181,15 @@ text-to-video again in Oct 2026, so it is offered; a rejection shows the provide
 
 Wan 3.0 Prime is the fast-mode Wan 3.0 per OpenRouter's description, priced above Wan 3.0.
 
-**Reference videos and audio** (`caps.mediaReferences`): Wan 3.0 and Wan 3.0 Prime (5 videos and 5 audio clips,
-15 s of each), Seedance 2.0, 2.0 Fast and 2.0 Mini (3 and 3, 15 s), Seedance 2.5 (10 and 10, 30 s) and Kling 4.0
+HappyWan (Alibaba, released 7 Dec 2026, read 8 Dec 2026) is the all-in-one model after Wan 3.0: text to video, a
+first frame, a last frame or both, and references, 2–45 s, on OpenRouter, fal, kie.ai, APIMart and Revana at the same
+list price ($0.05 / $0.10 / $0.20 a second; APIMart and Revana sell it for less, fal at half price through 13 Dec 2026).
+OpenRouter also lists its `edit` and `extend` tasks (`reference_task_type` passes through) and bills reference video
+seconds (`input_video_seconds_*`, at the output rate); the app sends neither. HappyWan Prime, its faster tier, is not
+in the catalog yet. Not on Replicate (not among `replicate.com/alibaba`'s models on 8 Dec 2026).
+
+**Reference videos and audio** (`caps.mediaReferences`): HappyWan (10 videos and 10 audio clips, 45 s of each),
+Wan 3.0 and Wan 3.0 Prime (5 videos and 5 audio clips, 15 s of each), Seedance 2.0, 2.0 Fast and 2.0 Mini (3 and 3, 15 s), Seedance 2.5 (10 and 10, 30 s) and Kling 4.0
 (5 videos, 30 s, no audio) take MP4 / MOV / WebM clips and MP3 / WAV audio besides reference images, never with
 frames. They run on kie.ai only (docs/KIE.md): OpenRouter's `input_references` lists `video_url` and `audio_url`
 parts but documents no inline data, and the app uploads only images to APIMart (it has video and audio uploads since
@@ -469,7 +477,7 @@ what each run cost.
 | Kling 3.0 Pro / Standard | `kling-3.0/video` (`pro` / `std`) | Nano Banana 2 | `nano-banana-2` |
 | Seedance 2.5, 2.0, 2.0 Fast, 2.0 Mini | `bytedance/seedance-2-5`, `-2`, `-2-fast`, `-2-mini` | Nano Banana 2 Lite | `nano-banana-2-lite` |
 | MiniMax H3 | `minimax-h3/text-to-video` / `image-to-video` | Nano Banana | `google/nano-banana` (`-edit`) |
-| Wan 3.0, Wan 3.0 Prime | `wan/3-0-video`, `wan/3-0-video-prime` | GPT Image 2 | `gpt-image-2-text-to-image` / `-image-to-image` |
+| HappyWan, Wan 3.0, Wan 3.0 Prime | `happywan/video`, `wan/3-0-video`, `wan/3-0-video-prime` | GPT Image 2 | `gpt-image-2-text-to-image` / `-image-to-image` |
 | Wan 2.7 | `wan/2-7-text-to-video` / `image-to-video` | FLUX.1 Kontext Pro | `flux1-kontext` (`flux-kontext-pro`) |
 | Grok Imagine Video, Grok Imagine 1.5 | `grok-imagine/…`, `grok-imagine-video-1-5-preview` | Z-Image Turbo | `z-image` |
 | Gemini Omni Flash 1.1, 1.2 | `google/gemini-omni-flash-1-1`, `google/gemini-omni-flash-1-2` | GPT Image 2.6 Flare ¹ | `gpt-image-2-6/flare-text-to-image` / `flare-image-to-image` |
@@ -486,7 +494,7 @@ since the models' sizes follow OpenRouter's catalog. Not verified end to end.
 
 ### Revana
 
-With a Revana key, 36 of these models also run on Revana ([REVANA.md](REVANA.md)), at the prices of its public
+With a Revana key, 37 of these models also run on Revana ([REVANA.md](REVANA.md)), at the prices of its public
 list (`REVANA_MODELS`), and a run goes there whenever it is the cheapest. Revana records what each run cost.
 
 ### Replicate
@@ -527,7 +535,7 @@ run cost. It takes no video input, so editing and motion control never go there.
 | Veo 3.1 / Fast / Lite (8 s) | `veo3.1-quality`, `veo3.1-fast`, `veo3.1-lite` | Nano Banana Pro | `gemini-3-pro-image-preview` |
 | Seedance 2.5, 2.0, 2.0 Fast, 2.0 Mini, 1.5 Pro (only here) | `seedance-2.5`, `seedance-2.0`, `-fast`, `-mini`, `seedance-1-5-pro` | Nano Banana 2 | `gemini-3.1-flash-image-preview` |
 | MiniMax H3, H3 Max, Hailuo 2.3 | `MiniMax-H3`, `MiniMax-H3-Max`, `MiniMax-Hailuo-2.3` | Nano Banana 2 Lite | `gemini-3.1-flash-lite-image-ext` |
-| Wan 3.0, Prime, 2.7, 2.6 | `wan3.0-video`, `wan3.0-video-prime`, `wan2.7`, `wan2.6` | Nano Banana | `gemini-2.5-flash-image-preview` |
+| HappyWan, Wan 3.0, Prime, 2.7, 2.6 | `happywan`, `wan3.0-video`, `wan3.0-video-prime`, `wan2.7`, `wan2.6` | Nano Banana | `gemini-2.5-flash-image-preview` |
 | Kling 4.0, Kling 3.0 Pro / Standard, Kling O1 | `kling-v4`, `kling-v3` (`pro` / `std`), `kling-video-o1` | GPT Image 2, 2.6 (only here), 2.6 Flare, 2.6 Sunburst | `gpt-image-2`, `gpt-image-2.6`, `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst` |
 | PixVerse 6, PixVerse 6 Max, Vidu Q4 | `pixverse-v6`, `pixverse-v6-max`, `viduq4-preview` | FLUX.1 Kontext Pro | `flux-kontext-pro` |
 | Gemini Omni Flash 1.1, 1.2, FLUX.3 Video | `gemini-omni-1.1-flash-ext`, `gemini-omni-1.2-flash`, `flux-3-video` | Z-Image Turbo | `z-image-turbo` |
@@ -593,6 +601,12 @@ fal's fields. Style references are never sent to fal.
   `aspect_ratio` for text-to-video, `resolution: "2K"`, `end_image_url`. The audio toggle is not sent.
 - **MiniMax H3 Max**: `minimax/h3-max/text-to-video` · `…/image-to-video`; as H3, with `resolution`
   `"480P"` / `"768P"` and `prompt_expansion_mode: "balanced"`.
+- **HappyWan**: `alibaba/happy-wan/text-to-video` · `…/image-to-video` (both `active`, read 8 Dec 2026); `duration`
+  as a number (2–45), `aspect_ratio` for text-to-video only (fal's `adaptive` follows the frames), `resolution`
+  480p / 720p / 1080p, `start_image_url`, `end_image_url`, `audio`. `enable_safety_checker` is left at fal's default.
+  $0.05 / $0.10 / $0.20 a second at 480p / 720p / 1080p on both, sound and frames included; fal's launch offer halves
+  it until 14 Dec 2026, 00:00 UTC (`promo`). `…/reference-to-video` is not used, since fal never gets style
+  references, nor are `…/edit-video` and `…/extend-video`.
 
 Kling 3.0 Pro and Standard left OpenRouter in Dec 2026 ([Off OpenRouter, on other
 providers](#off-openrouter-on-other-providers)) and keep their fal routes:
