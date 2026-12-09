@@ -92,8 +92,8 @@ export default async function FalPage() {
             you give it an expiry date or limit it to a list of models when you create it.
           </li>
           <li>
-            <Strong>Which kind.</Strong> fal&apos;s <code className="text-mono">API</code> preset is enough: it submits model requests and uploads files, which
-            is all higgsfree does with it. Older keys with the legacy API scope work too.
+            <Strong>Which kind.</Strong> fal&apos;s <code className="text-mono">API</code> preset is enough to run every model here: it submits model requests
+            and uploads files. Older keys with the legacy API scope work too.
           </li>
           <li>
             <Strong>Your balance.</Strong> higgsfree shows your fal balance next to the key when the key may read billing. When it can&apos;t, every model still
