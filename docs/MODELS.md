@@ -16,7 +16,7 @@ The tables below are the curated catalog as OpenRouter listed it on 14 Oct 2026;
 [Live catalog and discovered models](#live-catalog-and-discovered-models) for what changes at
 runtime. Models that run on fal, only there or as well, are listed under [fal models](#fal-models).
 
-Curated today: 28 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 53 video models, of which 51 are offered
+Curated today: 29 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 53 video models, of which 51 are offered
 (20 fal-only, 2 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 51 are [video editors](#video-editing)) and 2
 are hidden.
 
@@ -43,6 +43,7 @@ OpenRouter's image catalog lists. "all 11" aspect ratios = `auto`, 1:1, 3:4, 4:3
 | Model | OpenRouter slug | Endpoint | t2i | i2i (max refs) | Sizes | Aspect ratios | Est. cost / image | Verified |
 |---|---|---|:-:|:-:|---|---|---|:-:|
 | **Nano Banana Pro** <sub>PRO</sub> | `google/gemini-3-pro-image` | `chat` | ✓ | ✓ (6) | 1K / 2K / 4K | all 11 | 1K $0.134 · 2K $0.134 · 4K $0.24 | ✓ |
+| **Nano Banana 3** <sub>NEW</sub> | `google/gemini-nano-banana-3` | `native` | ✓ | ✓ (8) | 1K / 2K / 4K | all 11 | 1K $0.0336 · 2K $0.0504 · 4K $0.1134 ⁶ | – |
 | **Nano Banana 2** <sub>NEW</sub> | `google/gemini-3.1-flash-image` | `chat` | ✓ | ✓ (6) | 1K / 2K | all 11 | 1K $0.045 · 2K $0.045 | – |
 | **Nano Banana 2 Lite** <sub>FAST</sub> | `google/gemini-3.1-flash-lite-image` | `chat` | ✓ | ✓ (4) | 1K * | all 11 | 1K $0.02 | – |
 | **Nano Banana** <sub>FAST</sub> | `google/gemini-2.5-flash-image` | `chat` | ✓ | ✓ (4) | 1K * | all 11 | 1K $0.039 | ✓ |
@@ -123,6 +124,25 @@ say which quality a request without one gets, so every run there asks for `high`
 that rate; `low` is not offered. `output_format` and the `safety_tolerance`, `grounding`, `bounding_boxes` and `mask`
 passthroughs are left at their defaults. fal's /fast endpoints (a separate speed tier) are not wired. Not on kie.ai nor
 APIMart (4 Dec 2026).
+
+⁶ Google's Nano Banana 3 (released 8 Dec 2026, after Nano Banana 2.1, which stays a discovered model), text to image
+and edits from up to 14 references, on OpenRouter, fal ([models on both](#models-on-both)), [APIMart](#apimart),
+[Revana](#revana) and [Replicate](#replicate). Also a curated `native` model: the values here are OpenRouter's catalog
+on 9 Dec 2026 (`resolution` 1K / 2K / 4K; 14 references, which the app caps at 8; `n` 1). OpenRouter also lists ratios
+the app has no option for (1:4, 4:1, 1:8, 8:1), and no `auto`, so the app's `auto` sends no ratio. OpenRouter bills it
+in tokens at Google's own rate (its `/endpoints`, 9 Dec 2026: $30 per 1M output image tokens, on Google Vertex and AI
+Studio), and Google's pricing page gives the per-image equivalent: 1,120 / 1,680 / 3,780 tokens, so $0.0336 / $0.0504 /
+$0.1134 at 1K / 2K / 4K, which is the estimate. It counts the image only: OpenRouter's images `/endpoints` lists no
+other rate, but Google bills input ($1.50 per 1M, text and images) and thinking ($7.50 per 1M) on top, as OpenRouter's
+chat listing does, so a run, above all one with reference images, can cost more than its estimate. fal
+bills it in tokens too ($1.764 / $8.823 / $35.294 per 1M input / output text and thinking / output image tokens), and
+so does APIMart (Gold $1.20 / $6 / $24; its per-size figures are only the hold taken while a task runs), so neither has
+an estimate. Revana prices it per image ($0.03 / $0.035 / $0.042) and Replicate at Google's rates, so with a Revana key
+it runs there; without one, OpenRouter and Replicate tie and OpenRouter runs it. Not wired: 8K (fal, APIMart and
+Replicate make it), `thinking_level` (left at each provider's default: `medium` on fal and APIMart, `high` on
+Replicate), `background` (transparent output), search grounding, fal's mask, video and PDF inputs, and fal's utility
+endpoints (`/upsample`, `/svg-layering`, `/segment`, `/layer-decomposition`, `/dense-perception`, `/video-to-image`).
+Not on kie.ai (9 Dec 2026: not in its docs index nor its price list).
 
 Every other image model OpenRouter lists (Nano Banana 2.1, Seedream 5, FLUX.3, Qwen Image 3,
 GPT Image 2.5, Recraft, MAI Image and more; about 45 on 14 Oct 2026) is offered as a discovered
@@ -251,7 +271,7 @@ verified yet. GPT Image 1.5 keeps its `fal/gpt-image-1.5` id though fal no longe
 Runs on fal, fal-only or not, are estimated from fal's list prices per endpoint (`FAL_PRICES` in
 `src/shared/fal-prices.ts`, read from each endpoint's page on 15 Oct 2026), not the catalog's
 OpenRouter prices: a model both offer can cost quite differently (Seedance 2.5 is about two and a half
-times OpenRouter's rate on fal, FLUX 3.1 Image twice OpenRouter's `high` rate). GPT Image 2.6 Flare and Sunburst, MiniMax H3 Image and MAI-Image-2.7 have no fal
+times OpenRouter's rate on fal, FLUX 3.1 Image twice OpenRouter's `high` rate). GPT Image 2.6 Flare and Sunburst, MiniMax H3 Image, MAI-Image-2.7 and Nano Banana 3 have no fal
 price: fal bills them in tokens and gives no per-size figure for them. Seedream 5.5's edits also bill each reference image. Kling
 Image 4.0 has a fal price at 2K only, so a 4K run on fal has no estimate (kie.ai prices both sizes). Ideogram 4.6 is priced at fal's default medium quality, up
 to 2K; an `auto` edit of a larger source costs more than its estimate. fal reports no cost with a result, so runs on fal record none.
@@ -502,12 +522,12 @@ since the models' sizes follow OpenRouter's catalog. Not verified end to end.
 
 ### Revana
 
-With a Revana key, 38 of these models also run on Revana ([REVANA.md](REVANA.md)), at the prices of its public
+With a Revana key, 39 of these models also run on Revana ([REVANA.md](REVANA.md)), at the prices of its public
 list (`REVANA_MODELS`), and a run goes there whenever it is the cheapest. Revana records what each run cost.
 
 ### Replicate
 
-With a Replicate key, 38 of these models also run on Replicate as official models ([REPLICATE.md](REPLICATE.md)), at
+With a Replicate key, 39 of these models also run on Replicate as official models ([REPLICATE.md](REPLICATE.md)), at
 the list prices on its model pages (`REPLICATE_MODELS`), and a run goes there whenever it is the cheapest. GPT Image
 1.5 runs only there ([Replicate-only image models](#replicate-only-image-models)). That is
 rare: most of its prices equal OpenRouter's or fal's, which win the tie, and Kling 3.0 costs twice as much there.
@@ -549,6 +569,7 @@ run cost. It takes no video input, so editing and motion control never go there.
 | Gemini Omni Flash 1.1, 1.2, FLUX.3 Video | `gemini-omni-1.1-flash-ext`, `gemini-omni-1.2-flash`, `flux-3-video` | Z-Image Turbo | `z-image-turbo` |
 | MAGI-2 (only here) | `magi-2` | Seedream 5.5 | `seedream-5-5` |
 | | | MiniMax H3 Image | `minimax-h3-image` |
+| | | Nano Banana 3 | `gemini-nano-banana-3` |
 
 ### Models on both
 
@@ -562,6 +583,12 @@ fal's fields. Style references are never sent to fal.
 
 - **Nano Banana Pro**: `fal-ai/nano-banana-pro` · `fal-ai/nano-banana-pro/edit`; `image_urls`,
   `aspect_ratio`, `resolution` 1K / 2K / 4K.
+- **Nano Banana 3**: `google/nano-banana-3` · `google/nano-banana-3/edit` (both `active`, released 8 Dec 2026, read
+  9 Dec 2026); `image_urls` (the schema gives no limit), `aspect_ratio` (every ratio the app has; `auto` sends none,
+  fal's default being `auto`), `resolution` 1K / 2K / 4K (8K is not offered). `thinking_level` (`medium`), `background`,
+  `output_format` (`png`), `safety_tolerance` (4), search grounding, `mask_url`, `video_url` and `pdf_url` are left at
+  fal's defaults. No price: fal bills it in tokens ($1.764 / $8.823 / $35.294 per 1M input / output text and thinking /
+  output image tokens) and gives no per-image figure.
 - **Nano Banana 2**: `fal-ai/nano-banana-2` · `fal-ai/nano-banana-2/edit`; `image_urls`,
   `aspect_ratio`, `resolution` 1K / 2K.
 - **GPT Image 2**: `openai/gpt-image-2` · `openai/gpt-image-2/edit`; `image_urls`, `image_size`
@@ -728,7 +755,7 @@ and `minimum_cents_per_generation` as `minCostUsd`). Every other listed model is
 
 **Image.** Curated models keep their verified routes and options (`chat` and `images` do not take
 the catalog's fields one to one), and stay listed as they are when OpenRouter stops listing them. A
-curated `native` model (GPT Image 2.6 Flare, Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7, FLUX 3.1 Image) is the exception: it takes the catalog's options as a
+curated `native` model (GPT Image 2.6 Flare, Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7, FLUX 3.1 Image, Nano Banana 3) is the exception: it takes the catalog's options as a
 discovered model does, keeps its name, badges, description and its other providers' routes, and leaves the
 picker if OpenRouter stops listing it. Every other model in `/api/v1/images/models` is discovered and
 served through the native `POST /api/v1/images` with `aspect_ratio`, `resolution` and
@@ -801,7 +828,7 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | `kind` | Always `"image"`. |
 | `id` | OpenRouter slug, e.g. `google/gemini-3-pro-image`. Must match `GET /api/v1/models` exactly. A fal-only model uses the app's own `fal/<name>`. |
 | `name` / `provider` / `description` | Picker display. `provider` must be a `ModelProvider` (`google`, `openai`, `bytedance`, `kwaivgi`, `minimax`, `x-ai`, `alibaba`, `black-forest-labs`, `runway`, `krea`, `heygen`, `qwen`, `recraft`, `microsoft`, `meta`, `sourceful`, `tencent`, `pixverse`, `vidu`, `lightricks`, `luma`, `ideogram`, `sand-ai`, `openrouter`); add the label to `PROVIDER_LABEL` if you add a provider. |
-| `endpoint` | `"chat"` → `chat/completions` with `modalities: ["image","text"]` (result in `choices[0].message.images[0].image_url.url` as a data URL). `"images"` → `images/generations` (result in `data[0].b64_json`). `"native"` → `POST /api/v1/images` with the catalog's own fields; options then come from the live catalog. `"fal"` → not on OpenRouter at all (fal-only, GPT Image 2.6 on APIMart only, GPT Image 2.6 Economy on kie.ai only, or GPT Image 1.5 on Replicate only). Gemini/GPT-5 image models are `chat`, Krea and `gpt-image-2` are `images`, GPT Image 2.6 Flare, Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7, FLUX 3.1 Image and everything discovered are `native`. |
+| `endpoint` | `"chat"` → `chat/completions` with `modalities: ["image","text"]` (result in `choices[0].message.images[0].image_url.url` as a data URL). `"images"` → `images/generations` (result in `data[0].b64_json`). `"native"` → `POST /api/v1/images` with the catalog's own fields; options then come from the live catalog. `"fal"` → not on OpenRouter at all (fal-only, GPT Image 2.6 on APIMart only, GPT Image 2.6 Economy on kie.ai only, or GPT Image 1.5 on Replicate only). Gemini/GPT-5 image models are `chat`, Krea and `gpt-image-2` are `images`, GPT Image 2.6 Flare, Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7, FLUX 3.1 Image, Nano Banana 3 and everything discovered are `native`. |
 | `featured` | Shows in the "Featured models" group at the top of the picker. Keep this short. |
 | `badges` | `"new"`, `"pro"`, `"fast"`, `"beta"`. Purely visual. |
 | `caps.textToImage` / `caps.imageToImage` | Whether the model accepts a prompt only / reference images. Rows that can't do the current mode are dimmed in the picker. |

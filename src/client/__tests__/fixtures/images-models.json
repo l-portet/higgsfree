@@ -273,6 +273,62 @@
   {
    "architecture": {
     "input_modalities": [
+     "image",
+     "text"
+    ],
+    "output_modalities": [
+     "image",
+     "text"
+    ]
+   },
+   "created": 1796749366,
+   "description": "Nano Banana 3 (Gemini Nano Banana 3) is Google's image generation and editing mo",
+   "id": "google/gemini-nano-banana-3",
+   "name": "Google: Nano Banana 3",
+   "supported_parameters": {
+    "aspect_ratio": {
+     "type": "enum",
+     "values": [
+      "1:1",
+      "1:4",
+      "1:8",
+      "2:3",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:4",
+      "8:1",
+      "9:16",
+      "16:9",
+      "21:9"
+     ]
+    },
+    "input_references": {
+     "max": 14,
+     "min": 0,
+     "type": "range"
+    },
+    "n": {
+     "max": 1,
+     "min": 1,
+     "type": "range"
+    },
+    "resolution": {
+     "type": "enum",
+     "values": [
+      "1K",
+      "2K",
+      "4K"
+     ]
+    }
+   },
+   "supports_streaming": false
+  },
+  {
+   "architecture": {
+    "input_modalities": [
      "text",
      "image"
     ],

@@ -96,6 +96,22 @@ describe("prices", () => {
     expect(q.quotes.find((x) => x.provider === "revana")?.usd).toBeCloseTo(0.16);
     expect(buildRevanaImagePayload(image("fal/z-image-turbo"), { prompt: "p", aspectRatio: "auto", size: "1K" }, []).input).toEqual({ prompt: "p", resolution: "1K" });
   });
+
+  it("Nano Banana 3 (`nano-banana-3`): references as `image_urls`, `resolution`, the ratio unless `auto`, per image by size", () => {
+    const m = image("google/gemini-nano-banana-3");
+    expect(buildRevanaImagePayload(m, { prompt: "p", aspectRatio: "21:9", size: "4K" }, ["https://r", "https://s"])).toMatchObject({
+      model: "nano-banana-3",
+      input: { prompt: "p", image_urls: ["https://r", "https://s"], resolution: "4K", aspect_ratio: "21:9" },
+      priceKey: "4K",
+    });
+    expect(buildRevanaImagePayload(m, { prompt: "p", aspectRatio: "auto", size: "1K" }, []).input).toEqual({ prompt: "p", resolution: "1K" });
+    for (const aspectRatio of m.aspectRatios) for (const size of m.sizes) expect(() => buildRevanaImagePayload(m, { prompt: "p", aspectRatio, size }, [])).not.toThrow();
+    const usd = (size: "1K" | "2K" | "4K", count: number) =>
+      quoteImage(m, { aspectRatio: "1:1", size, count, references: 1 }, { revana: true }).quotes.find((x) => x.provider === "revana")?.usd;
+    expect(usd("1K", 1)).toBeCloseTo(0.03, 4);
+    expect(usd("2K", 2)).toBeCloseTo(0.07, 4);
+    expect(usd("4K", 1)).toBeCloseTo(0.042, 4);
+  });
 });
 
 describe("routing", () => {

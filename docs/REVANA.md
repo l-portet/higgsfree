@@ -54,7 +54,7 @@ rates. These are the cheapest route's prices; when Revana falls back to a dearer
 
 ## Models
 
-38 catalog models have a `revana` route (`revana: { model }` in `models.ts`): Nano Banana Pro, 2, 2 Lite and 1,
+39 catalog models have a `revana` route (`revana: { model }` in `models.ts`): Nano Banana Pro, 3, 2, 2 Lite and 1,
 GPT Image 2, FLUX.1 Kontext Pro, Z-Image Turbo, Recraft Crisp Upscale; Seedance 2.5, 2.0, 2.0 Fast and 2.0 Mini,
 MiniMax H3 and H3 Max, Hailuo 2.3, Kling 3.0 Standard, 3.0 Turbo, 4.0 and O1, FLUX.3 Video, Grok Imagine Video and
 1.5, HappyWan and HappyWan Prime, Wan 3.0, 3.0 Prime, 2.7, 2.6 and 2.7 Edit, Veo 3.1, Fast and Lite, HappyHorse 1.0 and 1.1, Gemini Omni Flash
@@ -71,3 +71,8 @@ and limits (2–45 s, frames, 50 reference images; no reference audio on Revana)
 above its list price elsewhere ($0.068 / $0.14 / $0.28), so it is never the cheapest: a run goes here only when no
 other provider with a key takes it. Revana's list now gives HappyWan (`wan-4-preview`) clips of 4–45 s; its bundled
 entry, from 8 Dec 2026, still says 2–45 s.
+
+Nano Banana 3's entry (Revana's `nano-banana-3`, `live: true`) was added the same way on 9 Dec 2026: text to image and
+edits from up to 14 reference images (`image_urls`; the app sends 8 at most), 1K / 2K / 4K, every ratio the app has
+plus 1:4, 4:1, 1:8 and 8:1, at $0.03 / $0.035 / $0.042 an image. That is below every other provider's price, so with a
+Revana key it runs there.

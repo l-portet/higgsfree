@@ -372,6 +372,34 @@ describe("fal routes", () => {
     expect(m.verified).toBe(false);
   });
 
+  it("Nano Banana 3 is on OpenRouter, fal, APIMart, Revana and Replicate (not kie.ai), at 1K / 2K / 4K with 8 of its 14 references, and is not verified", () => {
+    const m = findImageModel("google/gemini-nano-banana-3");
+    if (!m) throw new Error("catalog changed");
+    expect(m.endpoint).toBe("native");
+    expect(m.offOpenRouter).toBeUndefined();
+    expect(m.provider).toBe("google");
+    expect(m.fal).toEqual({ textToImage: "google/nano-banana-3", edit: "google/nano-banana-3/edit", refs: "image_urls", aspect: "aspect_ratio", resolution: true });
+    expect(m.apimart).toEqual({ family: "gemini", model: "gemini-nano-banana-3" });
+    expect(m.revana).toEqual({ model: "nano-banana-3" });
+    expect(m.replicate).toEqual({ model: "google/nano-banana-3" });
+    expect(m.kie).toBeUndefined();
+    expect(m.sizes).toEqual(["1K", "2K", "4K"]);
+    expect(m.supportsImageSize).toBe(true);
+    expect(m.caps).toEqual({ textToImage: true, imageToImage: true, maxReferenceImages: 8 });
+    expect(m.aspectRatios).toEqual(IMAGE_ASPECT_RATIOS);
+    // Google's per-image equivalent of OpenRouter's $30 per 1M output image tokens (9 Dec 2026); image output only.
+    expect(estimateImageCost(m, "1K", 1)).toBeCloseTo(0.0336, 4);
+    expect(estimateImageCost(m, "2K", 2, 3)).toBeCloseTo(0.1008, 4);
+    expect(estimateImageCost(m, "4K", 1)).toBeCloseTo(0.1134, 4);
+    expect(m.estCostPerReferenceUsd).toBeUndefined();
+    expect(m.nativeQuality).toBeUndefined();
+    expect(m.badges).toEqual(["new"]);
+    expect(m.featured).toBe(false);
+    expect(m.verified).toBe(false);
+    // The default image model stays Nano Banana Pro.
+    expect(DEFAULT_IMAGE_MODEL).toBe("google/gemini-3-pro-image");
+  });
+
   it("PixVerse 6 Max has PixVerse 6's fal route on its own endpoints, next to kie.ai, APIMart and Revana, and is not verified", () => {
     const m = findVideoModel("pixverse/pixverse-v6-max");
     const v6 = findVideoModel("fal/pixverse-v6");

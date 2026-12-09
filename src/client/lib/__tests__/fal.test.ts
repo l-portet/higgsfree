@@ -41,6 +41,7 @@ describe("provider choice", () => {
     expect(modelProviders(image("fal/gpt-image-1.5"))).toEqual(["replicate"]);
     expect(modelProviders(image("microsoft/mai-image-2.7"))).toEqual(["openrouter", "fal"]);
     expect(modelProviders(image("black-forest-labs/flux-3-1-image"))).toEqual(["openrouter", "fal"]);
+    expect(modelProviders(image("google/gemini-nano-banana-3"))).toEqual(["openrouter", "fal", "apimart", "revana", "replicate"]);
     expect(modelProviders(video("alibaba/happywan"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana"]);
     expect(modelProviders(video("alibaba/happywan-prime"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana", "replicate"]);
   });
@@ -214,6 +215,40 @@ describe("buildFalImagePayload", () => {
     expect(q.quotes.find((x) => x.provider === "openrouter")?.usd).toBeCloseTo(0.03);
     expect(q.quotes.find((x) => x.provider === "fal")?.usd).toBeCloseTo(0.06);
     expect(quoteImage(m, req, { fal: true })).toMatchObject({ provider: "fal", reason: "one-ready" });
+  });
+
+  it("Nano Banana 3: `aspect_ratio` as is, none for `auto`, `resolution` 1K / 2K / 4K, references as `image_urls` on /edit", () => {
+    const m = image("google/gemini-nano-banana-3");
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "16:9", size: "2K" }, [])).toEqual({
+      endpoint: "google/nano-banana-3",
+      input: { prompt: "p", aspect_ratio: "16:9", resolution: "2K" },
+    });
+    // `auto`: fal's own default (`auto`, the model picks).
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "auto", size: "4K" }, []).input).toEqual({ prompt: "p", resolution: "4K" });
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "21:9", size: "1K" }, ["data:a", "data:b"])).toEqual({
+      endpoint: "google/nano-banana-3/edit",
+      input: { prompt: "p", image_urls: ["data:a", "data:b"], aspect_ratio: "21:9", resolution: "1K" },
+    });
+    // fal's enum (read 9 Dec 2026): every ratio the app offers is one of them.
+    const ratios = ["auto", "21:9", "16:9", "3:2", "4:3", "5:4", "1:1", "4:5", "3:4", "2:3", "9:16", "4:1", "1:4", "8:1", "1:8"];
+    for (const ar of m.aspectRatios) expect(ratios, ar).toContain(ar);
+  });
+
+  it("Nano Banana 3: Revana is the cheapest with every key; Replicate ties OpenRouter; fal and APIMart have no price", () => {
+    const m = image("google/gemini-nano-banana-3");
+    const all = { openrouter: true, fal: true, apimart: true, revana: true, replicate: true };
+    const usd = (q: ReturnType<typeof quoteImage>, p: string) => q.quotes.find((x) => x.provider === p)?.usd;
+    const at4k = quoteImage(m, { aspectRatio: "16:9", size: "4K", count: 1, references: 2 }, all);
+    expect(at4k).toMatchObject({ provider: "revana", reason: "cheaper" });
+    expect(usd(at4k, "revana")).toBeCloseTo(0.042, 4);
+    expect(usd(at4k, "openrouter")).toBeCloseTo(0.1134, 4);
+    expect(usd(at4k, "replicate")).toBeCloseTo(0.1134, 4);
+    expect(usd(at4k, "fal")).toBeUndefined();
+    expect(usd(at4k, "apimart")).toBeUndefined();
+    // Without Revana: Google's rate on OpenRouter and Replicate, a tie that goes to OpenRouter (first in the catalog's order).
+    expect(quoteImage(m, { aspectRatio: "1:1", size: "1K", count: 1, references: 0 }, { ...all, revana: false })).toMatchObject({ provider: "openrouter", reason: "tie" });
+    // Only the token-billed ones: the first of them, unpriced.
+    expect(quoteImage(m, { aspectRatio: "1:1", size: "2K", count: 1, references: 0 }, { fal: true, apimart: true })).toMatchObject({ provider: "fal", reason: "unpriced" });
   });
 
   it("Ideogram 4.6: a preset or an explicit ~1 MP `image_size`, none for `auto`, the image to edit as `image_url`", () => {

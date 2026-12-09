@@ -84,6 +84,9 @@ const PIXVERSE_DURATIONS = [5, 8, 10, 15];
 export const REPLICATE_MODELS: Record<string, ReplicateModelInfo> = {
   // ---------- images ----------
   "google/nano-banana-pro": { kind: "image", refs: { field: "image_input", list: true, max: 14 }, aspect: { values: GEMINI_RATIOS }, sizes: { "1K": "1K", "2K": "2K", "4K": "4K" }, usd: { "1K": 0.15, "2K": 0.15, "4K": 0.3 } },
+  // Nano Banana 3 (official, read 9 Dec 2026): Google's own per-image rates. Its schema gives no reference limit, and
+  // `thinking_level` is left at Replicate's default (`high`); the price is per output image whatever the level.
+  "google/nano-banana-3": { kind: "image", refs: { field: "image_input", list: true }, aspect: { values: GEMINI_RATIOS }, sizes: { "1K": "1K", "2K": "2K", "4K": "4K" }, usd: { "1K": 0.0336, "2K": 0.0504, "4K": 0.1134 } },
   "google/nano-banana-2": { kind: "image", refs: { field: "image_input", list: true, max: 14 }, aspect: { values: GEMINI_RATIOS }, sizes: { "1K": "1K", "2K": "2K", "4K": "4K" }, usd: { "1K": 0.067, "2K": 0.101, "4K": 0.151 } },
   "google/nano-banana-2-lite": { kind: "image", refs: { field: "image_input", list: true, max: 14 }, aspect: { values: GEMINI_RATIOS }, usd: 0.034 },
   "google/nano-banana": { kind: "image", refs: { field: "image_input", list: true }, aspect: { values: GEMINI_RATIOS }, usd: 0.039 },

@@ -114,7 +114,7 @@ upload page's example shows `{ url }` objects).
 
 | Family | Models | Fields |
 |---|---|---|
-| `gemini` | Nano Banana Pro, 2, 2 Lite, Nano Banana → `gemini-3-pro-image-preview`, `gemini-3.1-flash-image-preview`, `gemini-3.1-flash-lite-image-ext`, `gemini-2.5-flash-image-preview` | `size` (the ratio, `auto` allowed), `resolution` 1K / 2K / 4K, up to 14 references |
+| `gemini` | Nano Banana Pro, 3, 2, 2 Lite, Nano Banana → `gemini-3-pro-image-preview`, `gemini-nano-banana-3`, `gemini-3.1-flash-image-preview`, `gemini-3.1-flash-lite-image-ext`, `gemini-2.5-flash-image-preview` | `size` (the ratio, `auto` allowed), `resolution` 1K / 2K / 4K, up to 14 references |
 | `gpt-image-2` | GPT Image 2, 2.6, 2.6 Flare, 2.6 Sunburst → `gpt-image-2`, `gpt-image-2.6`, `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst` | `size`, `resolution` `1k` / `2k` / `4k`, up to 15 references (2.6, 2.6 Flare and 2.6 Sunburst take 16; the app sends 8 at most) |
 | `flux-kontext` | FLUX.1 Kontext Pro → `flux-kontext-pro` | `size`, `output_format: "png"`, up to 4 references |
 | `z-image` | Z-Image Turbo → `z-image-turbo` | `size` (`auto` becomes 1:1), `resolution: "1K"`, `prompt_extend: false` (it doubles the price) |
@@ -164,6 +164,17 @@ holds while the task runs (`precharge_hold`). So it has no estimate rather than 
 it as unpriced, and with a kie.ai key the run goes to kie, which has a price. The Highspeed variant
 (`minimax-h3-image-highspeed`) is not wired.
 
+Nano Banana 3 (`gemini-nano-banana-3`, Google's official route; docs and pricing API read 9 Dec 2026) runs on APIMart,
+OpenRouter, fal, Revana and Replicate. Its fields are the `gemini` family's: `size` (the ratio, or `auto`, its default:
+the model picks from the prompt and references), `resolution` `1K` / `2K` / `4K` (8K too, not offered; 1K by
+default), up to 14 `image_urls` (20 MB each). Not sent, so APIMart's defaults apply: `thinking_level` (`medium`),
+`background` (`auto`), `nsfw_check` (`false`) and `webhook`. APIMart bills it by the tokens used (Gold $1.20 / $6 /
+$24 per 1M input / output text and thinking / output image tokens; 1,120 / 1,680 / 3,780 output tokens an image at 1K
+/ 2K / 4K, and 1,120 input tokens a reference). Its per-size figures ($0.02688 / $0.04032 / $0.09072 at Gold) are the
+hold taken while the task runs (`precharge_hold`), adjusted to the real usage afterwards, so it has no estimate
+rather than a guessed one and the price test lists it as unpriced. Any other key for it takes the run first: Revana,
+OpenRouter and Replicate have a price, and fal comes before APIMart in the catalog's order.
+
 ## Cost estimates
 
 `APIMART_PRICES` (`src/shared/apimart-prices.ts`) has APIMart's price in USD for every model a route sends to,
@@ -186,7 +197,8 @@ input fee, so reference images add nothing. It is MAGI-2's only provider since k
 
 The exceptions are Gemini Omni Flash 1.2 (`gemini-omni-1.2-flash`) and GPT Image 2.6 (`gpt-image-2.6`), which
 neither the catalog nor their model pages priced on 30 Oct 2026, and GPT Image 2.6 Flare (`gpt-image-2.6-flare`) and Sunburst (`gpt-image-2.6-sunburst`),
-which the catalog bills in tokens only (5 Nov 2026), as it does MiniMax H3 Image (`minimax-h3-image`, 13 Nov 2026):
+which the catalog bills in tokens only (5 Nov 2026), as it does MiniMax H3 Image (`minimax-h3-image`, 13 Nov 2026) and
+Nano Banana 3 (`gemini-nano-banana-3`, 9 Dec 2026):
 they have no estimate rather than a guessed one, and the test lists them as unpriced. Seedance 1.5 Pro (`seedance-1-5-pro`), on APIMart only since OpenRouter retired it, keeps
 its 20 Oct price: the catalog no longer lists it (12 Nov 2026), though its doc page still does.
 
@@ -209,4 +221,6 @@ its 20 Oct price: the catalog no longer lists it (12 Nov 2026), though its doc p
   and Sunburst in tokens; the recorded cost is still right.
 - **MiniMax H3 Image has no price to show.** APIMart bills it in tokens, so with a kie.ai key it goes to kie, and
   otherwise to the first of OpenRouter, fal and APIMart with a key (unless picked); the recorded cost is still right.
+- **Nano Banana 3 has no price to show.** APIMart bills it in tokens, so it runs here only when no other provider
+  of it has a key (or when picked); the recorded cost is still right.
 - **Seedream 5.5 does text to image and edits only.** Transparent backgrounds and layer decomposition are not wired.
