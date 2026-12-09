@@ -76,6 +76,31 @@ export default async function FalPage() {
           </P>
         ) : null}
 
+        <H2>What is FAL_KEY?</H2>
+        <P>
+          <code className="text-mono">FAL_KEY</code> is the environment variable fal&apos;s own code libraries read your API key from. fal&apos;s quick start
+          sets it with <code className="text-mono">{'export FAL_KEY="your key"'}</code> before calling a model from Python or JavaScript, and every request
+          then carries the key in one header: <code className="text-mono">{"Authorization: Key <your key>"}</code>.
+        </P>
+        <P>
+          higgsfree takes the same key without the variable: there is nothing to install or export. Paste the key under fal in <Strong>Add key</Strong>. It
+          stays in this browser and goes out in that same header, only to fal&apos;s own hosts (fal.run, queue.fal.run, rest.fal.ai and api.fal.ai).
+        </P>
+        <List>
+          <li>
+            <Strong>Where to get one.</Strong> Create a key at <TextLink href="https://fal.ai/dashboard/keys">fal.ai/dashboard/keys</TextLink>. fal also lets
+            you give it an expiry date or limit it to a list of models when you create it.
+          </li>
+          <li>
+            <Strong>Which kind.</Strong> fal&apos;s <code className="text-mono">API</code> preset is enough: it submits model requests and uploads files, which
+            is all higgsfree does with it. Older keys with the legacy API scope work too.
+          </li>
+          <li>
+            <Strong>Your balance.</Strong> higgsfree shows your fal balance next to the key when the key may read billing. When it can&apos;t, every model still
+            runs; higgsfree says the key can&apos;t read the balance instead of showing it.
+          </li>
+        </List>
+
         <H2>Video models on a fal key</H2>
         <ModelTable head={["Model", "Example clip", "On fal"]} rows={videos.map((r) => ({ key: r.id, cells: [r.name, clipText(r.clip), priceText(r.usd)] }))} />
         <Note>
@@ -122,6 +147,15 @@ export default async function FalPage() {
                 <p>
                   Add your fal key in higgsfree, open the video studio, pick Kling 3.0 or Kling 4.0, add the photo as the first frame, describe the motion and
                   press Generate.{std ? ` ${clipPhrase(std.clip, "Kling 3.0 Standard").replace(/^a/, "A")} costs ${priceText(std.usd)} on fal.` : ""}
+                </p>
+              ),
+            },
+            {
+              q: "Do I need to set FAL_KEY to use higgsfree?",
+              a: (
+                <p>
+                  No. FAL_KEY is the variable fal&apos;s code libraries read; higgsfree has no variable to set. Paste the same key under fal in Add key and it&apos;s
+                  kept in your browser.
                 </p>
               ),
             },

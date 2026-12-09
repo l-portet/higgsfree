@@ -83,8 +83,8 @@ export const SITE_PAGES: SitePage[] = [
   {
     path: "/fal",
     title: "Use your fal API key without writing code",
-    blurb: "Paste a fal key and run fal's image and video models, motion control and video editors from a normal interface.",
-    updated: "2026-12-03",
+    blurb: "Paste a fal key (the key fal's code libraries read as FAL_KEY) and run fal's image and video models, motion control and video editors from a normal interface.",
+    updated: "2026-12-09",
     changeFrequency: "weekly",
     priority: 0.6,
     guide: true,
