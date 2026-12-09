@@ -183,6 +183,14 @@ export const REPLICATE_MODELS: Record<string, ReplicateModelInfo> = {
     aspect: { field: "aspect_ratio", values: WAN_RATIOS },
     price: { unit: "second", usd: { "480p": 0.068, "720p": 0.14, "1080p": 0.28 } },
   },
+  // HappyWan Prime (read 9 Dec 2026): `task_type` stays on `auto` (reference images alone can only be the `reference`
+  // task; `edit` and `extend` need a video). Reference videos and audio, billed at 60% of the rate, are not sent.
+  "alibaba/happywan-prime": {
+    kind: "video", firstFrame: "first_frame_image", lastFrame: "last_frame_image", references: { field: "reference_images", max: 50 },
+    duration: { values: { min: 2, max: 45 } }, resolution: { field: "resolution", values: { "480p": "480p", ...HD } },
+    aspect: { field: "aspect_ratio", values: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"] }, audio: "generate_audio",
+    price: { unit: "second", usd: { "480p": 0.068, "720p": 0.14, "1080p": 0.28 } },
+  },
   // Veo 3.1: one rate at 720p and 1080p, doubled by sound; references on 8 s clips only.
   "google/veo-3.1": {
     kind: "video", firstFrame: "image", lastFrame: "last_frame", references: { field: "reference_images", max: 3, onlySec: 8 },

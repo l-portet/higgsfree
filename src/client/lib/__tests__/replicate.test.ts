@@ -30,7 +30,7 @@ const vid = (id: string, req: Partial<Parameters<typeof buildReplicateVideoPaylo
 describe("routes", () => {
   it("every Replicate route names an official model in the bundled list, of the same kind", () => {
     const routed = [...IMAGE_MODELS, ...VIDEO_MODELS].filter((m) => m.replicate);
-    expect(routed).toHaveLength(37);
+    expect(routed).toHaveLength(38);
     for (const m of routed) {
       const route = m.replicate;
       if (!route) continue;
@@ -155,6 +155,24 @@ describe("video requests", () => {
     expect(() => vid("alibaba/happyhorse-1.1", { resolution: "720p" }, { firstFrame: FRAME, lastFrame: FRAME })).toThrow("Takes no last frame");
   });
 
+  it("HappyWan Prime: both frames, up to 50 references, 2–45 s with 21:9, `generate_audio`; `task_type` left on `auto`", () => {
+    expect(vid("alibaba/happywan-prime", { duration: 45, resolution: "480p", aspectRatio: "21:9", audio: false })).toEqual({
+      model: "alibaba/happywan-prime",
+      input: { prompt: "a fox runs", duration: 45, resolution: "480p", aspect_ratio: "21:9", generate_audio: false },
+      info: REPLICATE_MODELS["alibaba/happywan-prime"],
+      params: { duration: 45, resolution: "480p", aspectRatio: "21:9", audio: false },
+    });
+    // Frames set the shape: no ratio sent (Replicate's default is `adaptive`).
+    expect(vid("alibaba/happywan-prime", { aspectRatio: "16:9" }, { firstFrame: FRAME, lastFrame: FRAME }).input).toEqual({
+      prompt: "a fox runs", duration: 5, resolution: "1080p", generate_audio: true, first_frame_image: FRAME, last_frame_image: FRAME,
+    });
+    const refs = vid("alibaba/happywan-prime", { aspectRatio: "9:16" }, { references: Array(50).fill(FRAME) }).input;
+    expect(refs).toMatchObject({ reference_images: Array(50).fill(FRAME), aspect_ratio: "9:16" });
+    expect(Object.keys(refs)).not.toContain("task_type");
+    expect(() => vid("alibaba/happywan-prime", {}, { references: Array(51).fill(FRAME) })).toThrow("Takes up to 50 reference images");
+    expect(() => vid("alibaba/happywan-prime", {}, { referenceVideos: ["https://v"] })).toThrow("Takes no video from here");
+  });
+
   it("spells each model's resolution and ratio its way", () => {
     expect(vid("minimax/hailuo-3", { resolution: "2K", aspectRatio: "4:3" }).input).toMatchObject({ resolution: "2K", ratio: "4:3" });
     expect(vid("minimax/hailuo-3", { resolution: "2K" }, { firstFrame: FRAME, lastFrame: FRAME }).input).toMatchObject({ first_frame_image: FRAME, last_frame_image: FRAME, ratio: "adaptive" });
@@ -203,6 +221,9 @@ describe("prices", () => {
     expect(estimateReplicateVideoCost(video("minimax/hailuo-2.3"), { prompt: "p", duration: 10, resolution: "1080p" })).toBeUndefined();
     expect(estimateReplicateVideoCost(video("alibaba/wan-3.0"), { duration: 5, resolution: "480p" })).toBeCloseTo(0.175);
     expect(estimateReplicateVideoCost(video("alibaba/wan-3.0"), { prompt: "", duration: 5, resolution: "480p" })).toBeUndefined();
+    // HappyWan Prime: $0.068 / $0.14 / $0.28 a second, sound or not.
+    expect(estimateReplicateVideoCost(video("alibaba/happywan-prime"), { prompt: "p", duration: 5, resolution: "1080p" })).toBeCloseTo(1.4);
+    expect(estimateReplicateVideoCost(video("alibaba/happywan-prime"), { prompt: "p", duration: 45, resolution: "480p", audio: false })).toBeCloseTo(3.06);
   });
 
   it("per image, by size where the model has sizes", () => {

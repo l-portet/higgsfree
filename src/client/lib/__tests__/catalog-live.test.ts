@@ -47,6 +47,7 @@ describe("perSecondUsd", () => {
     expect(perSecondUsd(videoSpec("black-forest-labs/flux-3-video").pricing, "1080p")).toBe(0.29); // cents
     expect(perSecondUsd(WAN_2_6_SKUS, "720p")).toBe(0.08); // text-to-video reference
     expect(perSecondUsd(videoSpec("alibaba/happywan").pricing, "1080p")).toBe(0.2); // not its `input_video_seconds_*` rate
+    expect(perSecondUsd(videoSpec("alibaba/happywan-prime").pricing, "1080p")).toBe(0.28); // not its lower `input_video_seconds_*` rate (0.168)
     // Seedance is priced per video token: 1280×720×24/1024 tokens a second at 720p.
     expect(perSecondUsd(videoSpec("bytedance/seedance-2.5").pricing, "720p")).toBeCloseTo(0.2311, 4);
     expect(perSecondUsd(videoSpec("bytedance/seedance-2.0").pricing, "4K")).toBeCloseTo(0.7776, 4);
@@ -75,6 +76,17 @@ describe("buildVideoModel", () => {
     expect(m.estCostPerSecUsd).toEqual({ "480p": 0.05, "720p": 0.1, "1080p": 0.2 });
     expect(m.estCostPerSecNoAudioUsd).toBeUndefined();
     expect(m.kie && m.apimart && m.fal && m.revana).toBeTruthy();
+  });
+
+  it("HappyWan Prime: OpenRouter's options match the curated ones, priced on the output alone", () => {
+    const curated = findVideoModel("alibaba/happywan-prime");
+    const m = buildVideoModel(videoSpec("alibaba/happywan-prime"), curated);
+    expect(m).toMatchObject({ durations: curated?.durations, defaultDuration: 5, defaultResolution: "1080p", resolutions: ["480p", "720p", "1080p"] });
+    expect(m.aspectRatios).toEqual(curated?.aspectRatios);
+    expect(m.caps).toEqual(curated?.caps);
+    expect(m.estCostPerSecUsd).toEqual({ "480p": 0.068, "720p": 0.14, "1080p": 0.28 });
+    expect(m.estCostPerSecNoAudioUsd).toBeUndefined();
+    expect(m.kie && m.apimart && m.fal && m.revana && m.replicate).toBeTruthy();
   });
 
   it("keeps a no-audio price only where it is lower than the price with audio", () => {

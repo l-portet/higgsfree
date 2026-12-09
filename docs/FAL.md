@@ -166,7 +166,7 @@ is stored in the record's `params`.
 - `duration` is snapped to the catalog's values (`snapDuration`), then written as the route says:
   `"number"` → `5`, `"string"` → `"5"`, `"seconds"` → `"5s"`. No `duration` on the route: not sent.
 - Frames are data URLs. The first frame goes in `imageField` (`image_url` by default, `start_image_url`
-  for Kling 3.0 Pro and Standard, and HappyWan), the last frame in `end_image_url`, only with `endImage: true`
+  for Kling 3.0 Pro and Standard, and HappyWan and Prime), the last frame in `end_image_url`, only with `endImage: true`
   (otherwise a 400). On the `firstLastFrameToVideo` endpoint they are `start_image_url` and
   `end_image_url`. `endImageMaxSec` caps the clip with a last frame (10 s on Gemini Omni Flash 1.2): a
   longer one is a 400 before anything is created.
@@ -176,7 +176,7 @@ is stored in the record's `params`.
   `resolutions` (`480p` → `"480P"` on MiniMax H3 Max, `4K` → `"4k"` on Gemini Omni Flash, `2K` / `4K` →
   `"1440p"` / `"2160p"` on LTX 2.3). No map, or a resolution the map does not list: not sent.
 - Audio: only for a model with `caps.audio`, a route `audio` field and a value the user set, as
-  `generate_audio`, `generate_audio_switch` (PixVerse) or `audio` (HappyWan). MiniMax H3 has audio but no field on fal, so
+  `generate_audio`, `generate_audio_switch` (PixVerse) or `audio` (HappyWan and Prime). MiniMax H3 has audio but no field on fal, so
   the toggle is not sent there.
 - Style references are not sent to fal. A run that has them is a 400 before anything is created ("… on
   fal does not take style references. Remove them, or add an OpenRouter key in Settings."; off OpenRouter,
@@ -279,7 +279,7 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   Seedream 5.5's were read on 13 Nov 2026, FLUX 3.1 Image's on 4 Dec 2026 (by `resolution` only: $0.03 / $0.06 / $0.28
   at 1K / 2K / 4K, whatever the ratio or the number of references), HappyWan's on 8 Dec 2026 ($0.05 / $0.10 / $0.20 a
   second at 480p / 720p / 1080p on text-to-video and image-to-video, sound and frames included, and half that until
-  14 Dec 2026, 00:00 UTC).
+  14 Dec 2026, 00:00 UTC), HappyWan Prime's on 9 Dec 2026 ($0.068 / $0.14 / $0.28 a second, the same offer).
   Ideogram 4.6's (20 Nov 2026) are per image by quality and by size: at medium (fal's default, the app sends no
   `quality`) $0.06 up to 2K (4,194,304 px), $0.12 above it ($0.20 for an edit). Every size the app sends is under 2K.
   Kling Image 4.0's (18 Nov 2026) say "$0.063 per units", Kling's own price for one image at 2K (fal's default),
@@ -287,7 +287,7 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   $0.094 at 4K and $0.003 for each reference image; fal does not say whether it passes either on). fal's
   pricing API needs a key and gives one unit price per endpoint, without the tiers below, so the app does not read it.
 - A price is per second of video (one rate, or one per resolution; a higher one with audio on, as on
-  Kling and PixVerse; a promotional rate up to a date, as on Vidu Q4, FLUX.3 Max and HappyWan), per image (by size, or by the
+  Kling and PixVerse; a promotional rate up to a date, as on Vidu Q4, FLUX.3 Max, HappyWan and HappyWan Prime), per image (by size, or by the
   output size the ratio asks for, as on GPT Image; plus each reference image, as on Seedream 5.5's edits:
   `inputImageUsd`), or per started megapixel of 1024 x 1024 (FLUX.1
   [dev] and [schnell], Z-Image, Qwen).

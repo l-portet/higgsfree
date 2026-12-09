@@ -199,6 +199,22 @@ describe("buildKieVideoPayload", () => {
     expect(() => buildKieVideoPayload(m, { prompt: "", duration: 5 }, {})).toThrow("Needs a prompt");
   });
 
+  it("HappyWan Prime: HappyWan's fields, on `happywan/video-prime`", () => {
+    const m = video("alibaba/happywan-prime");
+    expect(buildKieVideoPayload(m, { prompt: "p", duration: 45, aspectRatio: "21:9", resolution: "480p", audio: false }, {})).toEqual({
+      model: "happywan/video-prime",
+      input: { prompt: "p", resolution: "480P", duration: 45, aspect_ratio: "21:9", audio: false },
+      priceKey: "happywan/video-prime",
+      params: { duration: 45, resolution: "480p", aspectRatio: "21:9", audio: false },
+    });
+    expect(buildKieVideoPayload(m, { prompt: "", duration: 5 }, { firstFrame: "https://f", lastFrame: "https://l" }).input).toEqual({
+      resolution: "1080P", duration: 5, aspect_ratio: "adaptive", audio: true, first_frame_url: "https://f", last_frame_url: "https://l",
+    });
+    const media = { references: ["https://i"], referenceVideos: Array(10).fill("https://v"), referenceAudios: ["https://a"], referenceVideoSec: 45 };
+    expect(buildKieVideoPayload(m, { prompt: "Video1", duration: 45 }, media).input).toMatchObject({ reference_video_urls: media.referenceVideos, reference_task_type: "reference" });
+    expect(() => buildKieVideoPayload(m, { prompt: "p", duration: 5 }, { referenceVideos: Array(11).fill("https://v") })).toThrow("up to 10 reference videos");
+  });
+
   it("prices a run with reference videos on the output plus their length, at the video-input rate", () => {
     // Seedance 2.0 720p: 25 credits a second with a video input, on 5 + 10 s.
     expect(estimateKieVideoCost(video("bytedance/seedance-2.0"), { prompt: "a fox", duration: 5, resolution: "720p", referenceVideos: true, referenceVideoSec: 10 })).toBeCloseTo(25 * 15 * 0.005);
@@ -375,6 +391,19 @@ describe("kie prices", () => {
     expect(estimateKieVideoCost(m, { prompt: "p", duration: 5, resolution: "720p", firstFrame: true, lastFrame: true })).toBeCloseTo(0.5);
     expect(estimateKieVideoCost(m, { prompt: "p", duration: 10, resolution: "720p", referenceVideos: true, referenceVideoSec: 8 })).toBeCloseTo(20 * 18 * 0.005);
     expect(estimateKieVideoCost(m, { prompt: "p", duration: 10, resolution: "720p", references: true, referenceAudios: true })).toBeCloseTo(1);
+  });
+
+  it("HappyWan Prime: 13.6, 28 or 56 credits a second, reference videos on top at their own lower rate", () => {
+    const m = video("alibaba/happywan-prime");
+    expect(estimateKieVideoCost(m, { prompt: "p", duration: 5, resolution: "1080p" })).toBeCloseTo(1.4);
+    expect(estimateKieVideoCost(m, { prompt: "p", duration: 45, resolution: "480p", audio: false })).toBeCloseTo(13.6 * 45 * 0.005);
+    expect(estimateKieVideoCost(m, { prompt: "p", duration: 5, resolution: "720p", firstFrame: true, lastFrame: true })).toBeCloseTo(0.7);
+    // 10 s out at 28 credits, 8 s of reference video at 16.8: 414.4 credits (not 18 s at either rate).
+    expect(estimateKieVideoCost(m, { prompt: "p", duration: 10, resolution: "720p", referenceVideos: true, referenceVideoSec: 8 })).toBeCloseTo(414.4 * 0.005);
+    expect(estimateKieVideoCost(m, { prompt: "p", duration: 5, resolution: "1080p", referenceVideos: true, referenceVideoSec: 10 })).toBeCloseTo((56 * 5 + 33.6 * 10) * 0.005);
+    // The reference videos' length not known yet: no estimate.
+    expect(estimateKieVideoCost(m, { prompt: "p", duration: 10, resolution: "720p", referenceVideos: true })).toBeUndefined();
+    expect(estimateKieVideoCost(m, { prompt: "p", duration: 10, resolution: "720p", references: true, referenceAudios: true })).toBeCloseTo(1.4);
   });
 
   it.each(["flare", "sunburst"])("GPT Image 2.6 %s has no estimate, with or without references, rather than GPT Image 2's", (tier) => {
