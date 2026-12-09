@@ -59,6 +59,7 @@ family cannot take throws a 400 whose message is what the price tooltip shows ("
 | `seedance` | Seedance 2.5, 2.0, 2.0 Fast, 2.0 Mini → `bytedance/seedance-2-5`, `-2`, `-2-fast`, `-2-mini` | `first_frame_url`, `last_frame_url`, `reference_image_urls`, `generate_audio`, `resolution`, `duration`, `aspect_ratio` (`adaptive` when none is sent) | frames and references together, a prompt under 3 characters, 9:21 |
 | `minimax-h3` | MiniMax H3 → `minimax-h3/text-to-video` / `image-to-video` | `aspect_ratio` (text-to-video), `first_frame_url`, `last_frame_url`, `resolution` `768P` / `2K`, `duration` 4–15 | sound off, an empty prompt |
 | `wan3` | Wan 3.0, Prime → `wan/3-0-video`, `wan/3-0-video-prime` | `first_frame_url`, `last_frame_url`, `reference_image_urls`, `resolution` `480P`–`1080P`, `aspect_ratio` (`adaptive`), `audio`, `duration` 2–30 | frames and references together |
+| `happywan` | HappyWan → `happywan/video` | `prompt` (left out when empty), `first_frame_url`, `last_frame_url`, `reference_image_urls` (≤ 50), `reference_task_type: "reference"` (with any reference), `resolution` `480P`–`1080P`, `aspect_ratio` (21:9 too; `adaptive` when none is sent), `audio`, `duration` 2–45 | frames and references together, no prompt and no media |
 | `wan27` | Wan 2.7 → `wan/2-7-text-to-video` / `image-to-video` | `ratio` (text-to-video), `first_frame_url`, `last_frame_url`, `resolution`, `duration` 2–15 | an empty prompt |
 | `grok` | Grok Imagine Video → `grok-imagine/text-to-video` / `image-to-video` | `aspect_ratio`, `mode: "normal"`, `duration` (a string with a frame), `resolution`, `image_urls` [first] | clips under 6 s, 4:3 / 3:4, a last frame |
 | `grok15` | Grok Imagine 1.5 → `grok-imagine-video-1-5-preview` | `image_urls` [first], `aspect_ratio` (`auto`), `resolution`, `duration` 1–15 | a last frame; 1080p has no listed price, so it is never picked over a priced provider |
@@ -68,8 +69,14 @@ family cannot take throws a 400 whose message is what the price tooltip shows ("
 | `vidu` | Vidu Q4 → `vidu-q4/image-to-video` | `image_url`, `duration` 3–16, `resolution` (`2k`, `4k`), `audio` | no first frame, a last frame |
 | `wan27-edit` | Wan 2.7 Edit → `wan/2-7-videoedit` | `video_url` (stream upload), `resolution` | |
 
-Every family also refuses style references unless it takes them (Seedance, Wan 3.0, Kling 4.0, Gemini Omni Flash 1.2), and a
-last frame without a first one.
+Every family also refuses style references unless it takes them (Seedance, Wan 3.0, HappyWan, Kling 4.0, Gemini Omni Flash
+1.2), and a last frame without a first one.
+
+HappyWan (read 8 Dec 2026, `docs.kie.ai/market/happywan/video.md`) is one model for every mode, like Wan 3.0, with
+2–45 s clips and 21:9. Its `reference_task_type` defaults to `auto`, which may read a reference video as one to edit
+(whose clip ignores `duration`), so any run with a reference names the `reference` task; text and frame runs leave it
+out. Not sent: `duration: -1` (the model picks the length), the `edit` and `extend` tasks, `output_format` and
+`return_last_frame`. 10, 20 or 40 credits a second at 480p / 720p / 1080p, in every mode and with or without sound.
 
 Gemini Omni Flash 1.2 (read 10 Nov 2026) takes one of four modes per request: text or reference images, a first frame,
 a first and a last frame, or a video edit (`video_list`). Unlike 1.1 its `duration` is a number, 3–15 s, and 3–10 s with
@@ -87,10 +94,11 @@ MAGI-2 ran here from 26 Nov 2026 until kie delisted it on 29 Nov 2026 (its `magi
 | Family | Videos | Audio | Notes |
 |---|---|---|---|
 | `wan3` | `reference_video_urls`, ≤ 5, 1–15 s each, 15 s in all, MP4 / MOV ≤ 100 MB | `reference_audio_urls`, ≤ 5, 15 s in all, MP3 / WAV ≤ 15 MB | audio alone is fine; reference videos + `duration` ≤ 30 s; billed on output + reference-video seconds at the usual rate |
+| `happywan` | `reference_video_urls`, ≤ 10, 2–45 s each, 45 s in all, MP4 / MOV ≤ 100 MB | `reference_audio_urls`, ≤ 10, 2–45 s each, 45 s in all, MP3 / WAV ≤ 15 MB | sent as the `reference` task; reference videos + `duration` ≤ 90 s (always so within 45 + 45); billed on output + reference-video seconds at the usual rate |
 | `seedance` | `reference_video_urls`, ≤ 3 (2.5: ≤ 10), 2–15 s each, 15 s in all (2.5: 30 s), ≤ 50 MB (2.5: 200 MB) | `reference_audio_urls`, same counts and totals, ≤ 15 MB | audio needs an image or a video with it (not on 2.5); billed on output + reference-video seconds at the lower "with video input" rate |
 | `kling4` | `video_urls` on `reference-to-video`, ≤ 5, 2–30 s each | none (kie only takes a voice to copy, `voices[]`) | billed like Seedance, at the "with video input" rate (output + input seconds, assumed from the other providers' docs) |
 
-The prompt can name them: `Image1`, `Video1`, `Audio1` (Wan 3.0), `@Image1`, `@Video1`, `@Audio1` (Seedance),
+The prompt can name them: `Image1`, `Video1`, `Audio1` (Wan 3.0, HappyWan), `@Image1`, `@Video1`, `@Audio1` (Seedance),
 `@image_1`, `@video_1` (Kling 4.0).
 
 ## Image fields (`buildKieImagePayload`)
@@ -153,7 +161,7 @@ picked in the composer: picked onto kie, a FLUX.1 Kontext run at 3:2 still goes 
 
 `KIE_PRICES` (`src/shared/kie-prices.ts`) has kie's list price in credits ($0.005 each) for every model a
 route sends to, read from kie's pricing page (`kie.ai/pricing`, backed by the public
-`POST api.kie.ai/client/v1/model-pricing/page`) on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, GPT Image 2.6 Economy on 6 Nov, Gemini Omni Flash 1.2 on 10 Nov, Seedream 5.5 on 11 Nov, MiniMax H3 Image on 12 Nov, Kling Image 4.0 on 20 Nov); a test checks every route is priced and
+`POST api.kie.ai/client/v1/model-pricing/page`) on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, GPT Image 2.6 Economy on 6 Nov, Gemini Omni Flash 1.2 on 10 Nov, Seedream 5.5 on 11 Nov, MiniMax H3 Image on 12 Nov, Kling Image 4.0 on 20 Nov, HappyWan on 8 Dec); a test checks every route is priced and
 every price is used. A price is per second (one rate or per resolution, a higher one with sound for Kling 3.0
 and PixVerse), per clip (Veo, whatever its length: not verified for 4 and 6 s; Gemini Omni Flash 1.1, by length),
 or per image (by size; Seedream 5.5's, MiniMax H3 Image's and Kling Image 4.0's edits also bill each reference image). `estimateKieVideoCost` / `estimateKieImageCost` build the payload the run would send

@@ -112,6 +112,17 @@ describe("estimateFalVideoCost", () => {
     expect(estimateFalVideoCost(flux, { duration: 10, resolution: "1080p" }, new Date("2026-11-08T00:00:00Z"))).toBeCloseTo(2.9);
   });
 
+  it("HappyWan: $0.05 / $0.10 / $0.20 a second on both endpoints, sound included, half that through 13 Dec 2026", () => {
+    const m = video("alibaba/happywan");
+    const promo = new Date("2026-12-13T23:59:00Z");
+    const after = new Date("2026-12-14T00:00:00Z");
+    expect(estimateFalVideoCost(m, { duration: 5, resolution: "1080p" }, promo)).toBeCloseTo(0.5);
+    expect(estimateFalVideoCost(m, { duration: 5, resolution: "1080p" }, after)).toBeCloseTo(1);
+    expect(estimateFalVideoCost(m, { duration: 45, resolution: "480p", audio: false }, after)).toBeCloseTo(2.25);
+    expect(estimateFalVideoCost(m, { duration: 10, resolution: "720p", audio: true, firstFrame: true, lastFrame: true }, after)).toBeCloseTo(1);
+    expect(estimateFalVideoCost(m, { duration: 10, resolution: "720p", firstFrame: true }, promo)).toBeCloseTo(0.5);
+  });
+
   it("motion control: by the reference video's length, none while it is unknown", () => {
     const motion = video("fal/kling-v3-pro-motion-control");
     expect(estimateFalVideoCost(motion, { duration: 0, videoSec: 7.5 })).toBeCloseTo(1.26);

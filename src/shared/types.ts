@@ -344,7 +344,7 @@ export interface FalVideoRoute {
   /** App resolution → fal's value. Absent = never sent. */
   resolutions?: Partial<Record<VideoResolution, string>>;
   /** Field that toggles the audio track. */
-  audio?: "generate_audio" | "generate_audio_switch";
+  audio?: "generate_audio" | "generate_audio_switch" | "audio";
   /** An upscaler on `edit` (the video as `video_url`, no prompt): the scale as `upscale_factor`, or the target resolution as `target_resolution` or `resolution`. */
   upscale?: "upscale_factor" | "target_resolution" | "resolution";
   /** An upscaler's creative mode: another endpoint (`edit`), or a 0/1 field on the same one (`field`). */
@@ -368,7 +368,7 @@ export interface KieVideoRoute {
 }
 
 export type KieVideoFamily =
-  | "veo" | "kling3" | "kling4" | "seedance" | "minimax-h3" | "wan3" | "wan27" | "grok" | "grok15" | "gemini-omni" | "gemini-omni12" | "pixverse" | "vidu" | "wan27-edit" | "topaz-video-upscale";
+  | "veo" | "kling3" | "kling4" | "seedance" | "minimax-h3" | "wan3" | "happywan" | "wan27" | "grok" | "grok15" | "gemini-omni" | "gemini-omni12" | "pixverse" | "vidu" | "wan27-edit" | "topaz-video-upscale";
 
 export interface KieImageRoute {
   family: KieImageFamily;
@@ -421,7 +421,7 @@ export interface ApimartVideoRoute {
 }
 
 export type ApimartVideoFamily =
-  | "veo" | "seedance" | "seedance15" | "minimax-h3" | "hailuo23" | "wan3" | "wan27" | "wan26" | "kling" | "kling4" | "pixverse" | "pixverse-max" | "gemini-omni" | "gemini-omni12" | "flux3" | "vidu" | "magi2";
+  | "veo" | "seedance" | "seedance15" | "minimax-h3" | "hailuo23" | "wan3" | "happywan" | "wan27" | "wan26" | "kling" | "kling4" | "pixverse" | "pixverse-max" | "gemini-omni" | "gemini-omni12" | "flux3" | "vidu" | "magi2";
 
 export interface ApimartImageRoute {
   family: ApimartImageFamily;

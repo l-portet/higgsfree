@@ -381,6 +381,19 @@ describe("fal routes", () => {
     expect(m?.verified).toBe(false);
   });
 
+  it("HappyWan is on OpenRouter, fal, kie.ai, APIMart and Revana (not Replicate), 2–45 s with a last frame, and is not verified", () => {
+    const m = findVideoModel("alibaba/happywan");
+    expect(m).toMatchObject({ name: "HappyWan", provider: "alibaba", verified: false, durations: { min: 2, max: 45 }, defaultResolution: "1080p" });
+    expect(m?.estCostPerSecUsd).toEqual({ "480p": 0.05, "720p": 0.1, "1080p": 0.2 });
+    expect(m?.caps).toEqual({ textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, mediaReferences: { videos: 10, audios: 10, maxSec: 45 } });
+    expect(m?.aspectRatios).toEqual(["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]);
+    expect(m?.fal).toMatchObject({ textToVideo: "alibaba/happy-wan/text-to-video", imageToVideo: "alibaba/happy-wan/image-to-video", imageField: "start_image_url", endImage: true, audio: "audio" });
+    expect(m?.kie).toEqual({ family: "happywan", model: "happywan/video" });
+    expect(m?.apimart).toEqual({ family: "happywan", model: "happywan" });
+    expect(m?.revana).toEqual({ model: "wan-4-preview" });
+    expect(m?.offOpenRouter ?? m?.replicate ?? m?.bytedance).toBeUndefined();
+  });
+
   it("MAGI-2 is on APIMart only, since kie.ai delisted it, needs a prompt with frames too, and is not verified", () => {
     const m = findVideoModel("sand-ai/magi-2");
     expect(m?.apimart).toEqual({ family: "magi2", model: "magi-2" });

@@ -177,6 +177,45 @@ describe("buildApimartVideoPayload", () => {
     expect(() => buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { referenceAudios: ["https://s"] })).toThrow("Takes no uploaded video or audio");
   });
 
+  it("HappyWan: one model for every mode, 2–45 s with 21:9, frames as `image_urls`, references with the task named twice", () => {
+    const m = video("alibaba/happywan");
+    expect(buildApimartVideoPayload(m, { prompt: "p", duration: 45, aspectRatio: "21:9", resolution: "480p", audio: false }, {})).toEqual({
+      kind: "videos",
+      body: { model: "happywan", prompt: "p", resolution: "480P", aspect_ratio: "21:9", duration: 45, audio: false },
+      priceKey: "happywan",
+      params: { duration: 45, resolution: "480p", aspectRatio: "21:9", audio: false },
+    });
+    // Frames: first then last in `image_urls`, `adaptive`, the task left on `auto`, and the prompt may be left out.
+    expect(buildApimartVideoPayload(m, { prompt: "", duration: 5, aspectRatio: "16:9" }, { firstFrame: "https://a", lastFrame: "https://b" }).body).toEqual({
+      model: "happywan",
+      prompt: "",
+      resolution: "1080P",
+      aspect_ratio: "adaptive",
+      duration: 5,
+      audio: true,
+      image_urls: ["https://a", "https://b"],
+    });
+    expect(buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "https://a" }).body).toMatchObject({ image_urls: ["https://a"] });
+    // Reference images: `image_urls` with both `generation_type` and `omni_reference_task_type` set to `reference`, and the ratio.
+    expect(buildApimartVideoPayload(m, { prompt: "p", duration: 10, aspectRatio: "9:16" }, { references: ["https://r1", "https://r2"] }).body).toEqual({
+      model: "happywan",
+      prompt: "p",
+      resolution: "1080P",
+      aspect_ratio: "9:16",
+      duration: 10,
+      audio: true,
+      image_urls: ["https://r1", "https://r2"],
+      generation_type: "reference",
+      omni_reference_task_type: "reference",
+    });
+    for (const aspectRatio of m.aspectRatios) expect(() => buildApimartVideoPayload(m, { prompt: "p", duration: 5, aspectRatio }, {})).not.toThrow();
+    expect(() => buildApimartVideoPayload(m, { prompt: " ", duration: 5 }, {})).toThrow("Needs a prompt");
+    expect(() => buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { lastFrame: "https://b" })).toThrow("needs a first frame");
+    expect(() => buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "https://a", references: ["https://r"] })).toThrow("Takes frames or style references, not both");
+    // Reference videos and audio run on kie.ai: the app uploads only images to APIMart.
+    expect(() => buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { referenceVideos: ["https://v"] })).toThrow("Takes no uploaded video or audio");
+  });
+
   it("maps the other families' own field names", () => {
     expect(buildApimartVideoPayload(video("minimax/hailuo-3"), { prompt: "p", duration: 6 }, { firstFrame: "https://a" }).body).toEqual({
       model: "MiniMax-H3",
@@ -343,6 +382,12 @@ describe("APIMart prices", () => {
     expect(estimateApimartVideoCost(magi, { prompt: "p", duration: 5, firstFrame: true, lastFrame: true })).toBeCloseTo(0.4);
     expect(estimateApimartVideoCost(magi, { prompt: "p", duration: 5, references: true })).toBeCloseTo(0.4);
     expect(estimateApimartVideoCost(magi, { prompt: "p", duration: 5, referenceVideos: true })).toBeUndefined();
+    // HappyWan: Gold is 85.7% of the $0.05 / $0.10 / $0.20 list price, in every mode, with or without sound.
+    const happywan = video("alibaba/happywan");
+    expect(estimateApimartVideoCost(happywan, { prompt: "p", duration: 5 })).toBeCloseTo(0.85715);
+    expect(estimateApimartVideoCost(happywan, { prompt: "p", duration: 45, resolution: "480p", audio: false })).toBeCloseTo(1.9287);
+    expect(estimateApimartVideoCost(happywan, { prompt: "p", duration: 10, resolution: "720p", references: true })).toBeCloseTo(0.8571);
+    expect(estimateApimartVideoCost(happywan, { prompt: "p", duration: 5, referenceAudios: true })).toBeUndefined();
     expect(estimateApimartImageCost(image("google/gemini-3-pro-image"), { aspectRatio: "1:1", size: "2K" }, 4, 0)).toBeCloseTo(0.12);
     // A model with no reference fee costs the same with references.
     expect(estimateApimartImageCost(image("google/gemini-3-pro-image"), { aspectRatio: "1:1", size: "2K" }, 4, 3)).toBeCloseTo(0.12);

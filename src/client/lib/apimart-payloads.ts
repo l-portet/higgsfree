@@ -51,6 +51,7 @@ const VIDEO_LIMITS: Record<ApimartVideoRoute["family"], { durations: number[]; a
   "minimax-h3": { durations: range(4, 15), aspects: RATIOS, resolutions: { "480p": "480P", "768p": "768P", "1080p": "1080P", "2K": "2K" } },
   hailuo23: { durations: [6, 10], resolutions: { "768p": "768p", "1080p": "1080p" } },
   wan3: { durations: range(2, 30), aspects: ["16:9", "4:3", "1:1", "3:4", "9:16"], resolutions: { "480p": "480P", "720p": "720P", "1080p": "1080P" } },
+  happywan: { durations: range(2, 45), aspects: RATIOS, resolutions: { "480p": "480P", "720p": "720P", "1080p": "1080P" } },
   wan27: { durations: range(2, 15), aspects: ["16:9", "9:16", "1:1", "4:3", "3:4"], resolutions: { "720p": "720P", "1080p": "1080P" } },
   wan26: { durations: [5, 10, 15], aspects: ["16:9", "9:16", "1:1", "4:3", "3:4"], resolutions: { "720p": "720p", "1080p": "1080p" } },
   kling: { durations: range(3, 15), aspects: ["16:9", "9:16", "1:1"] },
@@ -79,9 +80,9 @@ function durationsLabel(list: number[]): string {
 /** Families whose clips always have sound: a run with the sound off goes elsewhere. */
 const ALWAYS_SOUND = new Set<ApimartVideoRoute["family"]>(["veo", "minimax-h3"]);
 /** Families that take style references (as `reference_image` roles; Gemini Omni Flash 1.2 as `image_urls`). */
-const TAKES_REFERENCES = new Set<ApimartVideoRoute["family"]>(["seedance", "wan3", "kling4", "gemini-omni12", "magi2"]);
+const TAKES_REFERENCES = new Set<ApimartVideoRoute["family"]>(["seedance", "wan3", "happywan", "kling4", "gemini-omni12", "magi2"]);
 /** Families that take a last frame with the first. */
-const TAKES_LAST = new Set<ApimartVideoRoute["family"]>(["veo", "seedance", "seedance15", "minimax-h3", "wan3", "wan27", "kling", "kling4", "pixverse", "gemini-omni12", "magi2"]);
+const TAKES_LAST = new Set<ApimartVideoRoute["family"]>(["veo", "seedance", "seedance15", "minimax-h3", "wan3", "happywan", "wan27", "kling", "kling4", "pixverse", "gemini-omni12", "magi2"]);
 
 const roles = (first?: string, last?: string, refs: string[] = []): { url: string; role: string }[] => [
   ...(first ? [{ url: first, role: "first_frame" }] : []),
@@ -166,6 +167,17 @@ export function buildApimartVideoPayload(model: VideoModel, req: ApimartVideoPar
       if (!frames && !refs.length) needsPrompt();
       Object.assign(body, { resolution: res, size: aspect ?? "adaptive", duration: params.duration, audio: sound(true) });
       if (frames || refs.length) body.image_with_roles = roles(first, last, refs);
+      break;
+    case "happywan":
+      // One model for every mode, picked by the inputs, with the shapes APIMart's page gives: frames as plain
+      // `image_urls` (first, then last; the task left on `auto`, as frames require), reference images as `image_urls`
+      // with both `generation_type` and `omni_reference_task_type` set to `reference` (either alone is refused). The
+      // prompt may be left out with a frame or a reference. `-1` (the model picks the length), `return_last_frame`,
+      // `nsfw_check` and `watermark` (both off by default) are not sent.
+      if (!frames && !refs.length) needsPrompt();
+      Object.assign(body, { resolution: res, aspect_ratio: aspect ?? "adaptive", duration: params.duration, audio: sound(true) });
+      if (frames) body.image_urls = [first, last].filter(Boolean);
+      else if (refs.length) Object.assign(body, { image_urls: refs, generation_type: "reference", omni_reference_task_type: "reference" });
       break;
     case "wan27":
       if (!frames) needsPrompt();

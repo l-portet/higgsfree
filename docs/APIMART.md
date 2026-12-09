@@ -57,6 +57,7 @@ returns a task id, the task url polled until the result urls are there.
 | `minimax-h3` | MiniMax H3, H3 Max → `MiniMax-H3`, `MiniMax-H3-Max` | `resolution` `2K` / `768P` / `480P` / `1080P`, `duration`, `aspect_ratio` (text-to-video), `first_frame_image`, `last_frame_image` | sound off on H3, an empty prompt |
 | `hailuo23` | Hailuo 2.3 → `MiniMax-Hailuo-2.3` | `resolution` 768p / 1080p, `duration` 6 / 10, `first_frame_image` | 10 s at 1080p |
 | `wan3` | Wan 3.0, Prime → `wan3.0-video`, `wan3.0-video-prime` | `resolution` `480P`–`1080P`, `size` (`adaptive`), `duration` 2–30, `audio`, `image_with_roles` | frames and references together |
+| `happywan` | HappyWan → `happywan` (every mode, picked by the inputs) | `resolution` `480P`–`1080P`, `aspect_ratio` (21:9 too; `adaptive` when none is sent), `duration` 2–45, `audio`, frames as `image_urls` [first, last], references as `image_urls` with `generation_type` and `omni_reference_task_type` both `reference` | frames and references together, no prompt and no image |
 | `wan27` | Wan 2.7 → `wan2.7` | `image_urls` [first, last], `resolution` `720P` / `1080P`, `duration`, `size` (text-to-video) | |
 | `wan26` | Wan 2.6 → `wan2.6` | `image_urls` [first], `aspect_ratio` (text-to-video), `resolution`, `duration` 5 / 10 / 15, `audio` | a last frame |
 | `kling` | Kling 3.0 Pro / Standard → `kling-v3` (`mode` `pro` / `std`), Kling O1 → `kling-video-o1` (`std`) | `mode`, `duration`, `aspect_ratio`, `audio` (v3), `image_urls` [first, last] (v3) or `image_with_roles` (O1) | references |
@@ -70,7 +71,7 @@ returns a task id, the task url polled until the result urls are there.
 | `magi2` | MAGI-2 → `magi-2` (every mode, picked by the inputs) | `duration` 4–30, `resolution` `1080p` (the only one), `generate_audio`, `aspect_ratio` (not with frames), `first_frame_image`, `last_frame_image`, references as `image_with_roles` (`reference_image`) with `omni_reference_task_type: "reference"` | an empty prompt (with frames too), frames and references together |
 
 Most families need a prompt. Every family refuses a last frame without a first one, and style references
-unless it takes them (Seedance, Wan 3.0, Kling 4.0, Gemini Omni Flash 1.2, MAGI-2). Reference videos and audio are
+unless it takes them (Seedance, Wan 3.0, HappyWan, Kling 4.0, Gemini Omni Flash 1.2, MAGI-2). Reference videos and audio are
 refused too: APIMart's models take them as public urls (`video_urls`, `audio_urls`), but the app uploads only
 images here (`/v1/uploads/videos` and `/audios` were 404s in Oct 2026; they answer since Nov 2026 and are not wired
 yet), so they run on kie.ai (docs/KIE.md).
@@ -86,6 +87,18 @@ needed in every mode, so the composer asks for one with frames too (`caps.prompt
 default), `resolution` only `1080p`, `generate_audio` on by default. Not sent: `seed`, `nsfw_check` (off by default), the
 `audio` and `seconds` aliases, and reference videos and audio (`video_urls`, `audio_urls`): the app uploads none here,
 and with kie.ai gone no provider runs them, so MAGI-2 offers none.
+
+HappyWan (`happywan`, Alibaba's model after Wan 3.0) was read on 8 Dec 2026 from
+`docs.apimart.ai/en/api-reference/videos/happywan/generation.md` and `apimart.ai/model/happywan` ("available on
+APIMart"; the doc's "invite-only trial" line is about upstream moderation, which cannot be turned off). One model for
+text, frames, references, edits and extensions, picked by the inputs. The app sends the doc's own shapes: frames as
+plain `image_urls` (first, then last) with the task left on `auto` (frames refuse any other), and reference images as
+`image_urls` with `generation_type: "reference"` and `omni_reference_task_type: "reference"` (either alone is a 400, or
+reads the images as frames). The prompt is optional with a frame or a reference. Not sent: `duration: -1`, the `edit`
+and `extend` tasks, `return_last_frame`, `nsfw_check` and `watermark` (both off by default), and reference videos and
+audio (`video_urls`, `audio_urls`), which run on kie.ai. Gold is 85.7% of the list price here: $0.04286 / $0.08571 /
+$0.17143 a second at 480p / 720p / 1080p, with or without sound; reference images and audio are free, reference videos
+billed at the same rate.
 
 ## Image fields (`buildApimartImagePayload`)
 
@@ -147,7 +160,7 @@ it as unpriced, and with a kie.ai key the run goes to kie, which has a price. Th
 ## Cost estimates
 
 `APIMART_PRICES` (`src/shared/apimart-prices.ts`) has APIMart's price in USD for every model a route sends to,
-from its public catalog on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, MAGI-2 on 27 Nov); a test checks every route is priced and every price is used. They are
+from its public catalog on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, MAGI-2 on 27 Nov, HappyWan on 8 Dec); a test checks every route is priced and every price is used. They are
 the **Gold tier**, the "current price" APIMart shows (80% of its list price; 65% for Seedream 5.5; the list price
 itself for MAGI-2): a Platinum or Diamond account pays 5–10% less. A price is per second (one rate or per resolution, a higher one with sound for
 Kling 3.0 and PixVerse), per clip (Veo, 8 s; Gemini Omni Flash 1.1 by length), or per image (by size; Seedream 5.5

@@ -194,6 +194,33 @@ describe("quoteVideo", () => {
     expect(withVideo.quotes.find((x) => x.provider === "bytedance")).toMatchObject({ refusal: "Takes videos by public link only" });
   });
 
+  it("HappyWan, on OpenRouter, fal, kie.ai, APIMart and Revana: Revana is the cheapest, fal during its launch offer; style references skip fal", () => {
+    const m = video("alibaba/happywan");
+    const all = { openrouter: true, fal: true, kie: true, apimart: true, revana: true };
+    const req = { prompt: "p", duration: 5, resolution: "1080p" as const, aspectRatio: "16:9" as const, audio: true };
+    const after = new Date("2026-12-14T00:00:00Z");
+    const q = quoteVideo(m, req, all, after);
+    expect(q.quotes.map((x) => x.provider)).toEqual(["openrouter", "fal", "kie", "apimart", "revana"]);
+    expect(usd(q).openrouter).toBeCloseTo(1);
+    expect(usd(q).fal).toBeCloseTo(1);
+    expect(usd(q).kie).toBeCloseTo(1);
+    expect(usd(q).apimart).toBeCloseTo(0.857);
+    expect(usd(q).revana).toBeCloseTo(0.73);
+    expect(q).toMatchObject({ provider: "revana", reason: "cheaper" });
+    expect(quoteVideo(m, req, { openrouter: true, fal: true, kie: true, apimart: true }, after)).toMatchObject({ provider: "apimart", reason: "cheaper" });
+    // fal's launch offer (half price) runs through 13 Dec 2026.
+    const promo = quoteVideo(m, req, all, new Date("2026-12-13T12:00:00Z"));
+    expect(promo).toMatchObject({ provider: "fal", reason: "cheaper" });
+    expect(usd(promo).fal).toBeCloseTo(0.5);
+    const refs = quoteVideo(m, { ...req, references: true }, all, new Date("2026-12-13T12:00:00Z"));
+    expect(refs.quotes.find((x) => x.provider === "fal")?.refusal).toBe("Takes no style references");
+    expect(refs).toMatchObject({ provider: "revana", reason: "cheaper" });
+    // Reference videos: kie.ai only, billed on the clip and the reference videos.
+    const media = quoteVideo(m, { ...req, referenceVideos: true, referenceVideoSec: 10 }, all, after);
+    expect(media).toMatchObject({ provider: "kie", reason: "one-ready" });
+    expect(usd(media).kie).toBeCloseTo(40 * 15 * 0.005);
+  });
+
   it("sends reference videos and audio to kie.ai only", () => {
     const wan = video("alibaba/wan-3.0");
     const all = { openrouter: true, kie: true, apimart: true };

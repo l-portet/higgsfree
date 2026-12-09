@@ -76,6 +76,13 @@ const KLING_V4: FalPrice = { unit: "second", usd: { "720p": 0.157, "1080p": 0.23
 const PIXVERSE_6: FalPrice = { unit: "second", usd: { "720p": 0.045, "1080p": 0.09 }, audioUsd: { "720p": 0.06, "1080p": 0.115 } };
 // Read 12 Nov 2026. fal's 360p and 540p are not listed, the app has neither.
 const PIXVERSE_6_MAX: FalPrice = { unit: "second", usd: { "720p": 0.099, "1080p": 0.198 }, audioUsd: { "720p": 0.135, "1080p": 0.252 } };
+// HappyWan (read 8 Dec 2026): per second of output, sound and frames included, the same on text-to-video and
+// image-to-video. Launch offer: 50% off on both until 14 Dec 2026, 00:00 UTC.
+const HAPPYWAN: FalPrice = {
+  unit: "second",
+  usd: { "480p": 0.05, "720p": 0.1, "1080p": 0.2 },
+  promo: { until: "2026-12-13", usd: { "480p": 0.025, "720p": 0.05, "1080p": 0.1 } },
+};
 // 2K and 4K are fal's 1440p and 2160p.
 const LTX_2_3: FalPrice = { unit: "second", usd: { "1080p": 0.08, "2K": 0.16, "4K": 0.32 } };
 
@@ -133,6 +140,8 @@ export const FAL_PRICES: Record<string, FalPrice> = {
   "blackforestlabs/flux-3/text-to-video/draft": FLUX_3_DRAFT,
   "blackforestlabs/flux-3/image-to-video/draft": FLUX_3_DRAFT,
   "blackforestlabs/flux-3/first-last-frame-to-video/draft": FLUX_3_DRAFT,
+  "alibaba/happy-wan/text-to-video": HAPPYWAN,
+  "alibaba/happy-wan/image-to-video": HAPPYWAN,
   "kling/v4/text-to-video": KLING_V4,
   "kling/v4/image-to-video": KLING_V4,
   "fal-ai/kling-video/o3/pro/text-to-video": KLING_O3_PRO,

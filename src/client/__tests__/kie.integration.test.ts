@@ -124,6 +124,32 @@ describe("kie.ai videos", () => {
     expect(await api.getGeneration(g.id)).toMatchObject({ params: { duration: 5, resolution: "720p" } });
   });
 
+  it("HappyWan with a reference video: only kie takes one, so kie runs it as the `reference` task, the video streamed up", async () => {
+    setStoredKey("test-key");
+    setStoredFalKey(FAL_KEY);
+    setProviderKey("kie", KIE_KEY);
+    const ref = await uploadImage();
+    const clip = (await api.uploadVideo(new Blob([MP4], { type: "video/mp4" }))).media.id;
+    const g = await video({ model: "alibaba/happywan", duration: 10, resolution: "720p", aspectRatio: "21:9", references: [ref], referenceVideos: [clip] });
+    expect(g).toMatchObject({ provider: "kie", inputs: { referenceImages: [ref], referenceVideos: [clip] }, params: { duration: 10, resolution: "720p", aspectRatio: "21:9", audio: true } });
+    expect(mock.kie("/api/file-stream-upload")[0]?.form).toEqual({ file: `${clip} (${MP4.length} bytes)`, uploadPath: "higgsfree" });
+    expect(mock.kie("/api/v1/jobs/createTask")[0]?.body).toEqual({
+      model: "happywan/video",
+      input: {
+        prompt: "slow push in",
+        resolution: "720P",
+        duration: 10,
+        aspect_ratio: "21:9",
+        audio: true,
+        reference_image_urls: [expect.stringMatching(/^https:\/\/tempfile\.redpandaai\.co\/higgsfree\/up-\d\.png$/)],
+        reference_video_urls: [expect.stringMatching(/^https:\/\/tempfile\.redpandaai\.co\/higgsfree\/up-\d\.mp4$/)],
+        reference_task_type: "reference",
+      },
+    });
+    expect(mock.calls("/api/v1/videos")).toHaveLength(0);
+    await waitFor(completed(g.id));
+  });
+
   it("a task kie fails ends with kie's message; a refused task is a 400 and nothing is left running", async () => {
     setProviderKey("kie", KIE_KEY);
     const g = await video({ prompt: "KIE_FAIL" });

@@ -46,6 +46,7 @@ describe("perSecondUsd", () => {
     expect(perSecondUsd(videoSpec("x-ai/grok-imagine-video-1.5").pricing, "1080p")).toBe(0.25); // cents
     expect(perSecondUsd(videoSpec("black-forest-labs/flux-3-video").pricing, "1080p")).toBe(0.29); // cents
     expect(perSecondUsd(WAN_2_6_SKUS, "720p")).toBe(0.08); // text-to-video reference
+    expect(perSecondUsd(videoSpec("alibaba/happywan").pricing, "1080p")).toBe(0.2); // not its `input_video_seconds_*` rate
     // Seedance is priced per video token: 1280×720×24/1024 tokens a second at 720p.
     expect(perSecondUsd(videoSpec("bytedance/seedance-2.5").pricing, "720p")).toBeCloseTo(0.2311, 4);
     expect(perSecondUsd(videoSpec("bytedance/seedance-2.0").pricing, "4K")).toBeCloseTo(0.7776, 4);
@@ -65,6 +66,17 @@ describe("perSecondUsd", () => {
 });
 
 describe("buildVideoModel", () => {
+  it("HappyWan: OpenRouter's options match the curated ones (2–45 s, 21:9, both frames), priced on the output alone", () => {
+    const m = buildVideoModel(videoSpec("alibaba/happywan"), findVideoModel("alibaba/happywan"));
+    const curated = findVideoModel("alibaba/happywan");
+    expect(m).toMatchObject({ durations: curated?.durations, defaultDuration: 5, defaultResolution: "1080p", resolutions: ["480p", "720p", "1080p"] });
+    expect(m.aspectRatios).toEqual(curated?.aspectRatios);
+    expect(m.caps).toEqual(curated?.caps);
+    expect(m.estCostPerSecUsd).toEqual({ "480p": 0.05, "720p": 0.1, "1080p": 0.2 });
+    expect(m.estCostPerSecNoAudioUsd).toBeUndefined();
+    expect(m.kie && m.apimart && m.fal && m.revana).toBeTruthy();
+  });
+
   it("keeps a no-audio price only where it is lower than the price with audio", () => {
     expect(buildVideoModel(videoSpec("google/veo-3.1-fast"), findVideoModel("google/veo-3.1-fast")).estCostPerSecNoAudioUsd).toEqual({ "720p": 0.08, "1080p": 0.1, "4K": 0.25 });
     expect(buildVideoModel(videoSpec("google/veo-3.1"), findVideoModel("google/veo-3.1")).estCostPerSecNoAudioUsd).toEqual({ "720p": 0.2, "1080p": 0.2, "4K": 0.4 });
