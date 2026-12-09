@@ -19,6 +19,11 @@ export type ListPrice =
        * rate (`amount` when absent, as on Wan 3.0).
        */
       videoInputAmount?: Amount;
+      /**
+       * With reference videos attached: the output stays at `amount` and the reference videos' length is billed on top
+       * at this rate (HappyWan Prime). Takes the place of `videoInputAmount`.
+       */
+      referenceVideoAmount?: Amount;
     }
   | {
       /** Per clip, whatever its length, or by its length. */

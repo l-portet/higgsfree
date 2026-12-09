@@ -58,6 +58,20 @@ describe("buildRevanaVideoPayload", () => {
     expect(estimateRevanaVideoCost(m, { prompt: "p", duration: 10, resolution: "720p", audio: false })).toBeCloseTo(0.73);
   });
 
+  it("HappyWan Prime (`happywan-prime`): HappyWan's fields, at Revana's dearer rate", () => {
+    const m = video("alibaba/happywan-prime");
+    expect(buildRevanaVideoPayload(m, { prompt: "go", duration: 2, resolution: "480p", aspectRatio: "21:9", audio: false }, {})).toMatchObject({
+      model: "happywan-prime",
+      input: { prompt: "go", duration: 2, resolution: "480p", aspect_ratio: "21:9", audio: false },
+      priceKey: "480p",
+    });
+    expect(buildRevanaVideoPayload(m, { prompt: "", duration: 45 }, { firstFrame: "https://a", lastFrame: "https://b" }).input).toEqual({ duration: 45, resolution: "1080p", audio: true, image_url: "https://a", end_image_url: "https://b" });
+    expect(buildRevanaVideoPayload(m, { prompt: "p", duration: 5 }, { references: ["https://r"] }).input).toMatchObject({ image_urls: ["https://r"] });
+    expect(() => buildRevanaVideoPayload(m, { prompt: "p", duration: 5 }, { referenceVideos: ["https://v"] })).toThrow("Takes no reference video or audio");
+    expect(estimateRevanaVideoCost(m, { prompt: "p", duration: 5, resolution: "1080p" })).toBeCloseTo(1.545);
+    expect(estimateRevanaVideoCost(m, { prompt: "p", duration: 10, resolution: "720p", audio: false })).toBeCloseTo(1.55);
+  });
+
   it("refuses what the model does not take", () => {
     const wan = video("alibaba/wan-3.0");
     expect(() => buildRevanaVideoPayload(wan, { prompt: "x", duration: 5 }, { referenceVideos: ["https://v"] })).toThrow("Takes no reference video or audio");

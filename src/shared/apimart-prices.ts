@@ -28,6 +28,10 @@ export const APIMART_PRICES: Record<string, ListPrice> = {
   // list price ($0.05 / $0.10 / $0.20). Reference images and audio are free; reference videos, which the app does not
   // send here, are billed at the same rate.
   "happywan": { unit: "second", amount: { "480p": 0.04286, "720p": 0.08571, "1080p": 0.17143 } },
+  // HappyWan Prime (read 9 Dec 2026, the catalog and `api.apimart.ai/api/pricing/model?model=happywan-prime`): Gold is
+  // 94.5% of the $0.068 list price at 480p and 91.8% of $0.14 / $0.28 above it. Reference videos, which the app does not
+  // send here, are billed on top at a lower input rate (`480P-input` etc., 60% of the list price before the discount).
+  "happywan-prime": { unit: "second", amount: { "480p": 0.06429, "720p": 0.12857, "1080p": 0.25714 } },
   "wan2.7": { unit: "second", amount: { "720p": 0.0664, "1080p": 0.1096 } },
   "wan2.6": { unit: "second", amount: { "720p": 0.05, "1080p": 0.084 } },
   // std renders 720p, pro 1080p.

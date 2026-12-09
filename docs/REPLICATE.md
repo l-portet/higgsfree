@@ -141,7 +141,7 @@ Worth knowing:
 
 ## Models
 
-37 catalog models have a `replicate` route (`replicate: { model, variant? }` in `models.ts`):
+38 catalog models have a `replicate` route (`replicate: { model, variant? }` in `models.ts`):
 
 | Catalog model | Replicate model |
 | --- | --- |
@@ -157,6 +157,7 @@ Worth knowing:
 | Kling 4.0 | `kwaivgi/kling-v4.0` |
 | Grok Imagine Video, 1.5 | `xai/grok-imagine-video`, `xai/grok-imagine-video-1.5` |
 | Wan 3.0, 3.0 Prime | `alibaba/wan-3`, `alibaba/wan-3-prime` |
+| HappyWan Prime ² | `alibaba/happywan-prime` |
 | Veo 3.1, Veo 3.1 Fast | `google/veo-3.1`, `google/veo-3.1-fast` |
 | HappyHorse 1.0, 1.1 | `alibaba/happyhorse-1.0`, `alibaba/happyhorse-1.1` |
 | Runway Gen-4.5 | `runwayml/gen-4.5` |
@@ -168,6 +169,12 @@ Worth knowing:
 `fal/gpt-image-1.5`). OpenAI shut the model down on 1 Dec 2026; Replicate still listed it on 3 Dec 2026, without a
 notice, but its model calls OpenAI, so a run may now fail. See
 [Replicate-only image models](MODELS.md#replicate-only-image-models).
+
+² Read 9 Dec 2026 (official): `first_frame_image`, `last_frame_image`, up to 50 `reference_images`, `duration` 2–45,
+`resolution` 480p / 720p / 1080p, `aspect_ratio` (with a prompt or references; Replicate's `adaptive` with frames),
+`generate_audio`, at $0.068 / $0.14 / $0.28 a second. `task_type` is left on `auto` (reference images alone can only be
+the `reference` task). Not sent: `reference_videos` and `reference_audios` (Replicate gets no video or audio from
+here), and `duration: -1`. The prompt is optional on Replicate with media; the app sends one in every mode.
 
 Not routed, though Replicate has them:
 
@@ -181,6 +188,7 @@ Not routed, though Replicate has them:
 - **Ideogram 4.6** (`ideogram-ai/ideogram-4-6`, read 20 Nov 2026: $0.06 an image at medium up to 2K, as on fal): added on
   fal only for now. Replicate takes up to 5 `images` and its own `size` (`auto`, `auto_2k`, `auto_4k`, `source` or an exact
   1K / 2K / 4K size), which no route spells yet.
+- **HappyWan** (`alibaba/happywan`): Replicate listed it on 9 Dec 2026, after HappyWan was added; not routed yet.
 - Anything that takes a video (see [Inputs](#inputs)), and MiniMax H3's reference images (public links only).
 
 ## Refreshing the list

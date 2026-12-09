@@ -394,6 +394,20 @@ describe("fal routes", () => {
     expect(m?.offOpenRouter ?? m?.replicate ?? m?.bytedance).toBeUndefined();
   });
 
+  it("HappyWan Prime is HappyWan's faster tier: the same options and fal fields, its own routes everywhere, Replicate too, and is not verified", () => {
+    const m = findVideoModel("alibaba/happywan-prime");
+    const base = findVideoModel("alibaba/happywan");
+    expect(m).toMatchObject({ name: "HappyWan Prime", provider: "alibaba", verified: false, featured: false, badges: ["new"] });
+    for (const k of ["caps", "durations", "defaultDuration", "resolutions", "defaultResolution", "aspectRatios"] as const) expect(m?.[k], k).toEqual(base?.[k]);
+    expect(m?.estCostPerSecUsd).toEqual({ "480p": 0.068, "720p": 0.14, "1080p": 0.28 });
+    expect(m?.fal).toEqual({ ...base?.fal, textToVideo: "alibaba/happy-wan/prime/text-to-video", imageToVideo: "alibaba/happy-wan/prime/image-to-video" });
+    expect(m?.kie).toEqual({ family: "happywan", model: "happywan/video-prime" });
+    expect(m?.apimart).toEqual({ family: "happywan", model: "happywan-prime" });
+    expect(m?.revana).toEqual({ model: "happywan-prime" });
+    expect(m?.replicate).toEqual({ model: "alibaba/happywan-prime" });
+    expect(m?.offOpenRouter ?? m?.bytedance).toBeUndefined();
+  });
+
   it("MAGI-2 is on APIMart only, since kie.ai delisted it, needs a prompt with frames too, and is not verified", () => {
     const m = findVideoModel("sand-ai/magi-2");
     expect(m?.apimart).toEqual({ family: "magi2", model: "magi-2" });

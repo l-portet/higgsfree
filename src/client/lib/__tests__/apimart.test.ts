@@ -216,6 +216,19 @@ describe("buildApimartVideoPayload", () => {
     expect(() => buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { referenceVideos: ["https://v"] })).toThrow("Takes no uploaded video or audio");
   });
 
+  it("HappyWan Prime: HappyWan's fields, as `happywan-prime`", () => {
+    const m = video("alibaba/happywan-prime");
+    expect(buildApimartVideoPayload(m, { prompt: "p", duration: 45, aspectRatio: "21:9", resolution: "480p", audio: false }, {})).toEqual({
+      kind: "videos",
+      body: { model: "happywan-prime", prompt: "p", resolution: "480P", aspect_ratio: "21:9", duration: 45, audio: false },
+      priceKey: "happywan-prime",
+      params: { duration: 45, resolution: "480p", aspectRatio: "21:9", audio: false },
+    });
+    expect(buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "https://a", lastFrame: "https://b" }).body).toMatchObject({ image_urls: ["https://a", "https://b"], aspect_ratio: "adaptive" });
+    expect(buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { references: ["https://r"] }).body).toMatchObject({ image_urls: ["https://r"], generation_type: "reference", omni_reference_task_type: "reference" });
+    expect(() => buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { referenceVideos: ["https://v"] })).toThrow("Takes no uploaded video or audio");
+  });
+
   it("maps the other families' own field names", () => {
     expect(buildApimartVideoPayload(video("minimax/hailuo-3"), { prompt: "p", duration: 6 }, { firstFrame: "https://a" }).body).toEqual({
       model: "MiniMax-H3",
@@ -388,6 +401,11 @@ describe("APIMart prices", () => {
     expect(estimateApimartVideoCost(happywan, { prompt: "p", duration: 45, resolution: "480p", audio: false })).toBeCloseTo(1.9287);
     expect(estimateApimartVideoCost(happywan, { prompt: "p", duration: 10, resolution: "720p", references: true })).toBeCloseTo(0.8571);
     expect(estimateApimartVideoCost(happywan, { prompt: "p", duration: 5, referenceAudios: true })).toBeUndefined();
+    // HappyWan Prime: Gold $0.06429 / $0.12857 / $0.25714 a second.
+    const prime = video("alibaba/happywan-prime");
+    expect(estimateApimartVideoCost(prime, { prompt: "p", duration: 5 })).toBeCloseTo(1.2857);
+    expect(estimateApimartVideoCost(prime, { prompt: "p", duration: 45, resolution: "480p", audio: false })).toBeCloseTo(2.89305);
+    expect(estimateApimartVideoCost(prime, { prompt: "p", duration: 10, resolution: "720p", references: true })).toBeCloseTo(1.2857);
     expect(estimateApimartImageCost(image("google/gemini-3-pro-image"), { aspectRatio: "1:1", size: "2K" }, 4, 0)).toBeCloseTo(0.12);
     // A model with no reference fee costs the same with references.
     expect(estimateApimartImageCost(image("google/gemini-3-pro-image"), { aspectRatio: "1:1", size: "2K" }, 4, 3)).toBeCloseTo(0.12);

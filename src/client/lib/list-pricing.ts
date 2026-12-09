@@ -24,6 +24,11 @@ export function videoListUsd(
     return amount === undefined ? undefined : amount * unitUsd;
   }
   if (price?.unit !== "second" || !seconds) return undefined;
+  if (inputVideoSec !== undefined && price.referenceVideoAmount !== undefined) {
+    const out = at(price.amount, res);
+    const input = at(price.referenceVideoAmount, res);
+    return out === undefined || input === undefined || inputVideoSec === null ? undefined : (out * seconds + input * inputVideoSec) * unitUsd;
+  }
   if (inputVideoSec !== undefined) {
     const rate = at(price.videoInputAmount ?? price.amount, res);
     return rate === undefined || inputVideoSec === null ? undefined : rate * (seconds + inputVideoSec) * unitUsd;

@@ -57,7 +57,7 @@ returns a task id, the task url polled until the result urls are there.
 | `minimax-h3` | MiniMax H3, H3 Max → `MiniMax-H3`, `MiniMax-H3-Max` | `resolution` `2K` / `768P` / `480P` / `1080P`, `duration`, `aspect_ratio` (text-to-video), `first_frame_image`, `last_frame_image` | sound off on H3, an empty prompt |
 | `hailuo23` | Hailuo 2.3 → `MiniMax-Hailuo-2.3` | `resolution` 768p / 1080p, `duration` 6 / 10, `first_frame_image` | 10 s at 1080p |
 | `wan3` | Wan 3.0, Prime → `wan3.0-video`, `wan3.0-video-prime` | `resolution` `480P`–`1080P`, `size` (`adaptive`), `duration` 2–30, `audio`, `image_with_roles` | frames and references together |
-| `happywan` | HappyWan → `happywan` (every mode, picked by the inputs) | `resolution` `480P`–`1080P`, `aspect_ratio` (21:9 too; `adaptive` when none is sent), `duration` 2–45, `audio`, frames as `image_urls` [first, last], references as `image_urls` with `generation_type` and `omni_reference_task_type` both `reference` | frames and references together, no prompt and no image |
+| `happywan` | HappyWan, Prime → `happywan`, `happywan-prime` (every mode, picked by the inputs) | `resolution` `480P`–`1080P`, `aspect_ratio` (21:9 too; `adaptive` when none is sent), `duration` 2–45, `audio`, frames as `image_urls` [first, last], references as `image_urls` with `generation_type` and `omni_reference_task_type` both `reference` | frames and references together, no prompt and no image |
 | `wan27` | Wan 2.7 → `wan2.7` | `image_urls` [first, last], `resolution` `720P` / `1080P`, `duration`, `size` (text-to-video) | |
 | `wan26` | Wan 2.6 → `wan2.6` | `image_urls` [first], `aspect_ratio` (text-to-video), `resolution`, `duration` 5 / 10 / 15, `audio` | a last frame |
 | `kling` | Kling 3.0 Pro / Standard → `kling-v3` (`mode` `pro` / `std`), Kling O1 → `kling-video-o1` (`std`) | `mode`, `duration`, `aspect_ratio`, `audio` (v3), `image_urls` [first, last] (v3) or `image_with_roles` (O1) | references |
@@ -99,6 +99,13 @@ and `extend` tasks, `return_last_frame`, `nsfw_check` and `watermark` (both off 
 audio (`video_urls`, `audio_urls`), which run on kie.ai. Gold is 85.7% of the list price here: $0.04286 / $0.08571 /
 $0.17143 a second at 480p / 720p / 1080p, with or without sound; reference images and audio are free, reference videos
 billed at the same rate.
+
+HappyWan Prime (`happywan-prime`, read 9 Dec 2026) is on the same doc page ("`happywan` (Standard) or `happywan-prime`
+(Prime, faster generation). Both models support the same capabilities and request parameters") and on
+`apimart.ai/model/happywan-prime`, so it shares the `happywan` family and sends the same fields. Gold is $0.06429 /
+$0.12857 / $0.25714 a second at 480p / 720p / 1080p (`api.apimart.ai/api/pricing/model?model=happywan-prime`: 94.5% of
+the $0.068 list price at 480p, 91.8% above it). Unlike HappyWan, Prime bills reference videos at a lower input rate
+(`480P-input` etc., 60% of the output's list price); the app sends none here.
 
 ## Image fields (`buildApimartImagePayload`)
 
@@ -160,7 +167,7 @@ it as unpriced, and with a kie.ai key the run goes to kie, which has a price. Th
 ## Cost estimates
 
 `APIMART_PRICES` (`src/shared/apimart-prices.ts`) has APIMart's price in USD for every model a route sends to,
-from its public catalog on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, MAGI-2 on 27 Nov, HappyWan on 8 Dec); a test checks every route is priced and every price is used. They are
+from its public catalog on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, MAGI-2 on 27 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec); a test checks every route is priced and every price is used. They are
 the **Gold tier**, the "current price" APIMart shows (80% of its list price; 65% for Seedream 5.5; the list price
 itself for MAGI-2): a Platinum or Diamond account pays 5–10% less. A price is per second (one rate or per resolution, a higher one with sound for
 Kling 3.0 and PixVerse), per clip (Veo, 8 s; Gemini Omni Flash 1.1 by length), or per image (by size; Seedream 5.5

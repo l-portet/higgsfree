@@ -26,6 +26,9 @@ export const KIE_PRICES: Record<string, ListPrice> = {
   // HappyWan (read 8 Dec 2026): one rate for every mode, with or without sound. Reference videos are billed at the
   // same rate, on top of the clip.
   "happywan/video": { unit: "second", amount: { "480p": 10, "720p": 20, "1080p": 40 } },
+  // HappyWan Prime (read 9 Dec 2026): one output rate for every mode, with or without sound. Reference videos are billed
+  // on top at kie's separate "input video" rate (60% of the output's), not at the output rate as on HappyWan.
+  "happywan/video-prime": { unit: "second", amount: { "480p": 13.6, "720p": 28, "1080p": 56 }, referenceVideoAmount: { "480p": 8.16, "720p": 16.8, "1080p": 33.6 } },
   "wan/2-7": { unit: "second", amount: { "720p": 16, "1080p": 24 } },
   "wan/2-7-videoedit": { unit: "second", amount: { "720p": 16, "1080p": 24 } },
   "grok-imagine": { unit: "second", amount: { "480p": 2.4, "720p": 4.5, "1080p": 8 } },

@@ -42,6 +42,7 @@ describe("provider choice", () => {
     expect(modelProviders(image("microsoft/mai-image-2.7"))).toEqual(["openrouter", "fal"]);
     expect(modelProviders(image("black-forest-labs/flux-3-1-image"))).toEqual(["openrouter", "fal"]);
     expect(modelProviders(video("alibaba/happywan"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana"]);
+    expect(modelProviders(video("alibaba/happywan-prime"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana", "replicate"]);
   });
 
   it("before prices: the first provider of the model with a key", () => {
@@ -438,6 +439,20 @@ describe("buildFalVideoPayload", () => {
     });
     expect(buildFalVideoPayload(m, { prompt: "p", duration: 5, aspectRatio: "9:16", audio: true }, { firstFrame: "data:f", lastFrame: "data:l" })).toEqual({
       endpoint: "alibaba/happy-wan/image-to-video",
+      input: { prompt: "p", duration: 5, start_image_url: "data:f", end_image_url: "data:l", resolution: "1080p", audio: true },
+      params: { duration: 5, resolution: "1080p", audio: true },
+    });
+  });
+
+  it("HappyWan Prime: HappyWan's fields on the `prime` endpoints", () => {
+    const m = video("alibaba/happywan-prime");
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 45, aspectRatio: "21:9", resolution: "480p", audio: false }, {})).toEqual({
+      endpoint: "alibaba/happy-wan/prime/text-to-video",
+      input: { prompt: "p", duration: 45, aspect_ratio: "21:9", resolution: "480p", audio: false },
+      params: { duration: 45, aspectRatio: "21:9", resolution: "480p", audio: false },
+    });
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 5, aspectRatio: "9:16", audio: true }, { firstFrame: "data:f", lastFrame: "data:l" })).toEqual({
+      endpoint: "alibaba/happy-wan/prime/image-to-video",
       input: { prompt: "p", duration: 5, start_image_url: "data:f", end_image_url: "data:l", resolution: "1080p", audio: true },
       params: { duration: 5, resolution: "1080p", audio: true },
     });

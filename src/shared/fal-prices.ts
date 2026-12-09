@@ -83,6 +83,13 @@ const HAPPYWAN: FalPrice = {
   usd: { "480p": 0.05, "720p": 0.1, "1080p": 0.2 },
   promo: { until: "2026-12-13", usd: { "480p": 0.025, "720p": 0.05, "1080p": 0.1 } },
 };
+// HappyWan Prime (read 9 Dec 2026): as HappyWan, at $0.068 / $0.14 / $0.28 a second, the same launch offer (50% off
+// until 14 Dec 2026, 00:00 UTC).
+const HAPPYWAN_PRIME: FalPrice = {
+  unit: "second",
+  usd: { "480p": 0.068, "720p": 0.14, "1080p": 0.28 },
+  promo: { until: "2026-12-13", usd: { "480p": 0.034, "720p": 0.07, "1080p": 0.14 } },
+};
 // 2K and 4K are fal's 1440p and 2160p.
 const LTX_2_3: FalPrice = { unit: "second", usd: { "1080p": 0.08, "2K": 0.16, "4K": 0.32 } };
 
@@ -142,6 +149,8 @@ export const FAL_PRICES: Record<string, FalPrice> = {
   "blackforestlabs/flux-3/first-last-frame-to-video/draft": FLUX_3_DRAFT,
   "alibaba/happy-wan/text-to-video": HAPPYWAN,
   "alibaba/happy-wan/image-to-video": HAPPYWAN,
+  "alibaba/happy-wan/prime/text-to-video": HAPPYWAN_PRIME,
+  "alibaba/happy-wan/prime/image-to-video": HAPPYWAN_PRIME,
   "kling/v4/text-to-video": KLING_V4,
   "kling/v4/image-to-video": KLING_V4,
   "fal-ai/kling-video/o3/pro/text-to-video": KLING_O3_PRO,
