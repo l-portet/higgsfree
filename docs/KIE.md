@@ -112,6 +112,7 @@ The prompt can name them: `Image1`, `Video1`, `Audio1` (Wan 3.0, HappyWan and Pr
 | Family | Models | Fields |
 |---|---|---|
 | `nano-banana-2` | Nano Banana Pro → `nano-banana-pro`, Nano Banana 2 → `nano-banana-2` | `aspect_ratio`, `resolution` 1K / 2K / 4K, `image_input` (≤ 8), `output_format: "png"` |
+| `nano-banana-3` | Nano Banana 3 → `nano-banana-3` (text to image and edits) | `aspect_ratio` (`auto` kept), `resolution` 1K / 2K / 4K, `image_input` (≤ 14); no `output_format` (a JPEG as a rule), `background` left on `auto` |
 | `nano-banana` | Nano Banana → `google/nano-banana`, `google/nano-banana-edit` with references | `aspect_ratio`, `image_urls` (≤ 10), `output_format: "png"` |
 | `nano-banana-lite` | Nano Banana 2 Lite → `nano-banana-2-lite` | `aspect_ratio` (required; `auto` allowed), `image_urls` |
 | `gpt-image-2` | GPT Image 2 → `gpt-image-2-text-to-image`, `gpt-image-2-image-to-image`; GPT Image 2.6 Flare → `gpt-image-2-6/flare-text-to-image`, `gpt-image-2-6/flare-image-to-image`; GPT Image 2.6 Sunburst → `gpt-image-2-6/sunburst-text-to-image`, `gpt-image-2-6/sunburst-image-to-image` | `aspect_ratio`, `resolution`, `input_urls` (≤ 16) |
@@ -167,7 +168,7 @@ picked in the composer: picked onto kie, a FLUX.1 Kontext run at 3:2 still goes 
 
 `KIE_PRICES` (`src/shared/kie-prices.ts`) has kie's list price in credits ($0.005 each) for every model a
 route sends to, read from kie's pricing page (`kie.ai/pricing`, backed by the public
-`POST api.kie.ai/client/v1/model-pricing/page`) on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, GPT Image 2.6 Economy on 6 Nov, Gemini Omni Flash 1.2 on 10 Nov, Seedream 5.5 on 11 Nov, MiniMax H3 Image on 12 Nov, Kling Image 4.0 on 20 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec); a test checks every route is priced and
+`POST api.kie.ai/client/v1/model-pricing/page`) on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, GPT Image 2.6 Economy on 6 Nov, Gemini Omni Flash 1.2 on 10 Nov, Seedream 5.5 on 11 Nov, MiniMax H3 Image on 12 Nov, Kling Image 4.0 on 20 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec, Nano Banana 3 on 10 Dec); a test checks every route is priced and
 every price is used. A price is per second (one rate or per resolution, a higher one with sound for Kling 3.0
 and PixVerse; with reference videos, one rate on the clip and its reference videos together, or the reference videos
 on top at a rate of their own for HappyWan Prime), per clip (Veo, whatever its length: not verified for 4 and 6 s; Gemini Omni Flash 1.1, by length),

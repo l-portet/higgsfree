@@ -41,7 +41,7 @@ describe("provider choice", () => {
     expect(modelProviders(image("fal/gpt-image-1.5"))).toEqual(["replicate"]);
     expect(modelProviders(image("microsoft/mai-image-2.7"))).toEqual(["openrouter", "fal"]);
     expect(modelProviders(image("black-forest-labs/flux-3-1-image"))).toEqual(["openrouter", "fal"]);
-    expect(modelProviders(image("google/gemini-nano-banana-3"))).toEqual(["openrouter", "fal", "apimart", "revana", "replicate"]);
+    expect(modelProviders(image("google/gemini-nano-banana-3"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana", "replicate"]);
     expect(modelProviders(video("alibaba/happywan"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana"]);
     expect(modelProviders(video("alibaba/happywan-prime"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana", "replicate"]);
     expect(modelProviders(video("black-forest-labs/flux-3-1-video"))).toEqual(["openrouter", "fal"]);
@@ -236,19 +236,29 @@ describe("buildFalImagePayload", () => {
     for (const ar of m.aspectRatios) expect(ratios, ar).toContain(ar);
   });
 
-  it("Nano Banana 3: Revana is the cheapest with every key; Replicate ties OpenRouter; fal and APIMart have no price", () => {
+  it("Nano Banana 3: kie.ai is the cheapest at 1K and 2K and ties Revana for one 4K image; Replicate ties OpenRouter; fal and APIMart have no price", () => {
     const m = image("google/gemini-nano-banana-3");
-    const all = { openrouter: true, fal: true, apimart: true, revana: true, replicate: true };
+    const all = { openrouter: true, fal: true, kie: true, apimart: true, revana: true, replicate: true };
     const usd = (q: ReturnType<typeof quoteImage>, p: string) => q.quotes.find((x) => x.provider === p)?.usd;
+    // At 4K Revana is $0.003 below kie.ai: within half a cent, the same price, so the first in the catalog's order runs it.
     const at4k = quoteImage(m, { aspectRatio: "16:9", size: "4K", count: 1, references: 2 }, all);
-    expect(at4k).toMatchObject({ provider: "revana", reason: "cheaper" });
+    expect(at4k).toMatchObject({ provider: "kie", reason: "tie" });
     expect(usd(at4k, "revana")).toBeCloseTo(0.042, 4);
+    expect(usd(at4k, "kie")).toBeCloseTo(0.045, 4);
+    // Two 4K images are $0.006 apart: Revana. Without kie.ai, Revana at any count.
+    expect(quoteImage(m, { aspectRatio: "16:9", size: "4K", count: 2, references: 0 }, all)).toMatchObject({ provider: "revana", reason: "cheaper" });
+    expect(quoteImage(m, { aspectRatio: "16:9", size: "4K", count: 1, references: 0 }, { ...all, kie: false })).toMatchObject({ provider: "revana", reason: "cheaper" });
     expect(usd(at4k, "openrouter")).toBeCloseTo(0.1134, 4);
     expect(usd(at4k, "replicate")).toBeCloseTo(0.1134, 4);
     expect(usd(at4k, "fal")).toBeUndefined();
     expect(usd(at4k, "apimart")).toBeUndefined();
-    // Without Revana: Google's rate on OpenRouter and Replicate, a tie that goes to OpenRouter (first in the catalog's order).
-    expect(quoteImage(m, { aspectRatio: "1:1", size: "1K", count: 1, references: 0 }, { ...all, revana: false })).toMatchObject({ provider: "openrouter", reason: "tie" });
+    // At 1K and 2K kie.ai ($0.02, $0.03) is below Revana ($0.03, $0.035).
+    const at1k = quoteImage(m, { aspectRatio: "auto", size: "1K", count: 2, references: 3 }, all);
+    expect(at1k).toMatchObject({ provider: "kie", reason: "cheaper" });
+    expect(usd(at1k, "kie")).toBeCloseTo(0.04, 4);
+    expect(quoteImage(m, { aspectRatio: "9:16", size: "2K", count: 1, references: 0 }, all)).toMatchObject({ provider: "kie", reason: "cheaper" });
+    // Without Revana and kie.ai: Google's rate on OpenRouter and Replicate, a tie that goes to OpenRouter (first in the catalog's order).
+    expect(quoteImage(m, { aspectRatio: "1:1", size: "1K", count: 1, references: 0 }, { ...all, revana: false, kie: false })).toMatchObject({ provider: "openrouter", reason: "tie" });
     // Only the token-billed ones: the first of them, unpriced.
     expect(quoteImage(m, { aspectRatio: "1:1", size: "2K", count: 1, references: 0 }, { fal: true, apimart: true })).toMatchObject({ provider: "fal", reason: "unpriced" });
   });

@@ -320,6 +320,8 @@ export interface KieImageParams {
 const IMAGE_LIMITS: Record<KieImageRoute["family"], { aspects: ImageAspectRatio[]; maxRefs: number; sizes?: boolean }> = {
   "nano-banana": { aspects: ["auto", "1:1", "9:16", "16:9", "3:4", "4:3", "3:2", "2:3", "5:4", "4:5", "21:9"], maxRefs: 10 },
   "nano-banana-2": { aspects: ["auto", "1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], maxRefs: 8, sizes: true },
+  // Nano Banana 3: every ratio the app has (kie also takes 1:4, 4:1, 1:8 and 8:1), and 14 references (the app sends 8 at most).
+  "nano-banana-3": { aspects: ["auto", "1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], maxRefs: 14, sizes: true },
   "nano-banana-lite": { aspects: ["auto", "1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], maxRefs: 10 },
   // GPT Image 2.6 Flare and Sunburst too: the same fields and limits, under their own model ids.
   "gpt-image-2": { aspects: ["auto", "1:1", "3:2", "2:3", "4:3", "3:4", "5:4", "4:5", "16:9", "9:16", "21:9"], maxRefs: 16, sizes: true },
@@ -359,6 +361,12 @@ export function buildKieImagePayload(model: ImageModel, req: KieImageParams, ref
       break;
     case "nano-banana-2":
       Object.assign(input, { aspect_ratio: req.aspectRatio, resolution: req.size, output_format: "png" });
+      if (edit) input.image_input = referenceUrls;
+      break;
+    case "nano-banana-3":
+      // One model for both: references make it an edit. No `output_format` field (kie returns a JPEG as a rule);
+      // `background` is left on `auto`. `auto` follows the first reference, or makes 1:1 without one.
+      Object.assign(input, { aspect_ratio: req.aspectRatio, resolution: req.size });
       if (edit) input.image_input = referenceUrls;
       break;
     case "nano-banana-lite":

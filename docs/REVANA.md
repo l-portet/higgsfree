@@ -74,5 +74,7 @@ entry, from 8 Dec 2026, still says 2–45 s.
 
 Nano Banana 3's entry (Revana's `nano-banana-3`, `live: true`) was added the same way on 9 Dec 2026: text to image and
 edits from up to 14 reference images (`image_urls`; the app sends 8 at most), 1K / 2K / 4K, every ratio the app has
-plus 1:4, 4:1, 1:8 and 8:1, at $0.03 / $0.035 / $0.042 an image. That is below every other provider's price, so with a
-Revana key it runs there.
+plus 1:4, 4:1, 1:8 and 8:1, at $0.03 / $0.035 / $0.042 an image. That was below every other provider's price; since kie.ai
+listed it (10 Dec 2026, $0.02 / $0.03 / $0.045), kie.ai runs it at 1K and 2K and ties Revana for one 4K image (within
+half a cent, so kie.ai, first in the catalog's order), and Revana runs two or more 4K images or when there is no kie.ai
+key.

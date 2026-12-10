@@ -49,11 +49,11 @@ export const IMAGE_MODELS: ImageModel[] = [
     endpoint: "native",
     featured: false,
     badges: ["new"],
-    // OpenRouter, APIMart and Revana take 14 references; the app sends 8 at most.
+    // OpenRouter, kie.ai, APIMart and Revana take 14 references; the app sends 8 at most.
     caps: { textToImage: true, imageToImage: true, maxReferenceImages: 8 },
     // Every ratio the app has (OpenRouter, read 9 Dec 2026). It also lists 1:4, 4:1, 1:8 and 8:1, which the app has no option for.
     aspectRatios: ALL_IMAGE_AR,
-    // fal, APIMart and Replicate also make 8K, which `ImageSize` cannot say.
+    // fal, kie.ai, APIMart and Replicate also make 8K, which `ImageSize` cannot say.
     sizes: ["1K", "2K", "4K"],
     // OpenRouter bills it in tokens, at Google's own rate (its /endpoints, 9 Dec 2026: $30 per 1M output image tokens, Google
     // Vertex and AI Studio). Google's pricing page gives the per-image equivalent: 1,120 / 1,680 / 3,780 tokens, so $0.0336
@@ -66,8 +66,11 @@ export const IMAGE_MODELS: ImageModel[] = [
     // fal bills it in tokens only ($35.294 per 1M output image tokens) and APIMart too (Gold $24 per 1M; its per-size
     // figures are a hold), so neither has an estimate. `thinking_level`, `background`, search grounding and fal's
     // utility endpoints (/upsample, /svg-layering, /segment, /layer-decomposition, /dense-perception, /video-to-image)
-    // are not wired. Not on kie.ai (9 Dec 2026).
+    // are not wired.
     fal: { textToImage: "google/nano-banana-3", edit: "google/nano-banana-3/edit", refs: "image_urls", aspect: "aspect_ratio", resolution: true },
+    // kie.ai (listed 10 Dec 2026): one model, `nano-banana-3`, for text to image and edits, $0.02 / $0.03 / $0.045 at 1K /
+    // 2K / 4K (`KIE_PRICES`), the cheapest at 1K and 2K. Its `nano-banana-3-layer-decomposition` is not wired.
+    kie: { family: "nano-banana-3", model: "nano-banana-3" },
     apimart: { family: "gemini", model: "gemini-nano-banana-3" },
     revana: { model: "nano-banana-3" },
     replicate: { model: "google/nano-banana-3" },

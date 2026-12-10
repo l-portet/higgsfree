@@ -53,6 +53,9 @@ export const KIE_PRICES: Record<string, ListPrice> = {
   // ---------- image ----------
   "nano-banana-pro": { unit: "image", amount: { "1K": 18, "2K": 18, "4K": 24 } },
   "nano-banana-2": { unit: "image", amount: { "1K": 8, "2K": 12, "4K": 18 } },
+  // Nano Banana 3 (read 10 Dec 2026): per image by `resolution`, the same with or without references ($0.02 / $0.03 /
+  // $0.045). 8K (18 credits) is not offered.
+  "nano-banana-3": { unit: "image", amount: { "1K": 4, "2K": 6, "4K": 9 } },
   "nano-banana-2-lite": { unit: "image", amount: 4 },
   "google/nano-banana": { unit: "image", amount: 4 },
   "gpt-image-2-text-to-image": { unit: "image", amount: { "1K": 6, "2K": 10, "4K": 16 } },

@@ -126,8 +126,8 @@ passthroughs are left at their defaults. fal's /fast endpoints (a separate speed
 APIMart (4 Dec 2026).
 
 ⁶ Google's Nano Banana 3 (released 8 Dec 2026, after Nano Banana 2.1, which stays a discovered model), text to image
-and edits from up to 14 references, on OpenRouter, fal ([models on both](#models-on-both)), [APIMart](#apimart),
-[Revana](#revana) and [Replicate](#replicate). Also a curated `native` model: the values here are OpenRouter's catalog
+and edits from up to 14 references, on OpenRouter, fal ([models on both](#models-on-both)), [kie.ai](#kieai),
+[APIMart](#apimart), [Revana](#revana) and [Replicate](#replicate). Also a curated `native` model: the values here are OpenRouter's catalog
 on 9 Dec 2026 (`resolution` 1K / 2K / 4K; 14 references, which the app caps at 8; `n` 1). OpenRouter also lists ratios
 the app has no option for (1:4, 4:1, 1:8, 8:1), and no `auto`, so the app's `auto` sends no ratio. OpenRouter bills it
 in tokens at Google's own rate (its `/endpoints`, 9 Dec 2026: $30 per 1M output image tokens, on Google Vertex and AI
@@ -137,12 +137,16 @@ other rate, but Google bills input ($1.50 per 1M, text and images) and thinking 
 chat listing does, so a run, above all one with reference images, can cost more than its estimate. fal
 bills it in tokens too ($1.764 / $8.823 / $35.294 per 1M input / output text and thinking / output image tokens), and
 so does APIMart (Gold $1.20 / $6 / $24; its per-size figures are only the hold taken while a task runs), so neither has
-an estimate. Revana prices it per image ($0.03 / $0.035 / $0.042) and Replicate at Google's rates, so with a Revana key
-it runs there; without one, OpenRouter and Replicate tie and OpenRouter runs it. Not wired: 8K (fal, APIMart and
-Replicate make it), `thinking_level` (left at each provider's default: `medium` on fal and APIMart, `high` on
+an estimate. kie.ai (listed 10 Dec 2026, a day after the others) prices it per image at 4 / 6 / 9 credits ($0.02 /
+$0.03 / $0.045), Revana at $0.03 / $0.035 / $0.042 and Replicate at Google's rates. So with a kie.ai key it runs there
+at 1K and 2K, and for one image at 4K too ($0.003 above Revana: within half a cent, the same price, and kie.ai comes
+first); two or more 4K images go to Revana. Without kie.ai, Revana runs it; without either, OpenRouter and Replicate tie
+and OpenRouter runs it. On kie.ai it is one model, `nano-banana-3`, for text to image and edits: `aspect_ratio` (`auto`
+kept), `resolution`, references as `image_input` (14 at most), no `output_format` (kie returns a JPEG as a rule), and
+`background` left on `auto`; its `nano-banana-3-layer-decomposition` is not wired. Not wired: 8K (fal, kie.ai, APIMart
+and Replicate make it), `thinking_level` (left at each provider's default: `medium` on fal and APIMart, `high` on
 Replicate), `background` (transparent output), search grounding, fal's mask, video and PDF inputs, and fal's utility
 endpoints (`/upsample`, `/svg-layering`, `/segment`, `/layer-decomposition`, `/dense-perception`, `/video-to-image`).
-Not on kie.ai (9 Dec 2026: not in its docs index nor its price list).
 
 Every other image model OpenRouter lists (Nano Banana 2.1, Seedream 5, FLUX.3, Qwen Image 3,
 GPT Image 2.5, Recraft, MAI Image and more; about 45 on 14 Oct 2026) is offered as a discovered
@@ -533,6 +537,7 @@ what each run cost.
 | Wan 2.7 Edit | `wan/2-7-videoedit` | Seedream 5.5 | `seedream/5-5-text-to-image` / `5-5-image-to-image` |
 | | | MiniMax H3 Image | `minimax-h3/text-to-image` / `image-edit` |
 | | | Kling Image 4.0 | `kling-4-0/image` (text to image and edits) |
+| | | Nano Banana 3 | `nano-banana-3` (text to image and edits) |
 
 ¹ Read from kie's docs and pricing API on 6 Nov 2026. kie bills both per million tokens at the same rates, with no
 per-image price, so they have no `KIE_PRICES` entry and no estimate: in credits, 900 text input, 225 cached text input,

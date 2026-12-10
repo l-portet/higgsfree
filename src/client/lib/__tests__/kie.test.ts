@@ -314,6 +314,23 @@ describe("buildKieImagePayload", () => {
     expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio: "1:1", size: "1K" }, Array.from({ length: 17 }, () => "https://r"))).toThrow("Takes up to 16 reference images");
   });
 
+  it("Nano Banana 3: one model, `aspect_ratio` (`auto` kept) and `resolution`, references as `image_input`, no `output_format`", () => {
+    const m = image("google/gemini-nano-banana-3");
+    expect(buildKieImagePayload(m, { prompt: "a red fox", aspectRatio: "21:9", size: "4K" }, [])).toEqual({
+      model: "nano-banana-3",
+      input: { prompt: "a red fox", aspect_ratio: "21:9", resolution: "4K" },
+      priceKey: "nano-banana-3",
+    });
+    expect(buildKieImagePayload(m, { prompt: "the first image in the snow", aspectRatio: "auto", size: "1K" }, ["https://r", "https://s"])).toEqual({
+      model: "nano-banana-3",
+      input: { prompt: "the first image in the snow", aspect_ratio: "auto", resolution: "1K", image_input: ["https://r", "https://s"] },
+      priceKey: "nano-banana-3",
+    });
+    for (const aspectRatio of m.aspectRatios) for (const size of m.sizes) expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio, size }, [])).not.toThrow();
+    expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio: "1:1", size: "1K" }, Array.from({ length: 14 }, () => "https://r"))).not.toThrow();
+    expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio: "1:1", size: "1K" }, Array.from({ length: 15 }, () => "https://r"))).toThrow("Takes up to 14 reference images");
+  });
+
   it("Kling Image 4.0: one model, `aspect_ratio` (`auto` kept) and `resolution` in lower case, references as `image_urls`", () => {
     const m = image("fal/kling-image-v4");
     expect(buildKieImagePayload(m, { prompt: "a red fox", aspectRatio: "21:9", size: "2K" }, [])).toEqual({
@@ -382,6 +399,10 @@ describe("kie prices", () => {
     expect(estimateKieVideoCost(video("x-ai/grok-imagine-video-1.5"), { prompt: "p", duration: 5, resolution: "1080p" })).toBeUndefined(); // no price listed
     expect(estimateKieImageCost(image("google/gemini-3-pro-image"), { aspectRatio: "1:1", size: "4K" }, 2, 1)).toBeCloseTo(0.24);
     expect(estimateKieImageCost(image("openai/gpt-image-2"), { aspectRatio: "1:1", size: "1K" }, 1, 1)).toBeCloseTo(0.03);
+    // Nano Banana 3: 4 / 6 / 9 credits at 1K / 2K / 4K, references free.
+    expect(estimateKieImageCost(image("google/gemini-nano-banana-3"), { aspectRatio: "1:1", size: "1K" }, 1, 0)).toBeCloseTo(0.02);
+    expect(estimateKieImageCost(image("google/gemini-nano-banana-3"), { aspectRatio: "16:9", size: "2K" }, 4, 8)).toBeCloseTo(0.12);
+    expect(estimateKieImageCost(image("google/gemini-nano-banana-3"), { aspectRatio: "auto", size: "4K" }, 1, 2)).toBeCloseTo(0.045);
   });
 
   it("HappyWan: 10, 20 or 40 credits a second in every mode, reference videos billed at the same rate on top", () => {
