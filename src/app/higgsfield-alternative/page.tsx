@@ -215,7 +215,8 @@ export default async function HiggsfieldAlternativePage() {
         </div>
         <Note>
           Higgsfield&apos;s pricing page says each model spends its own number of credits per generation, depending on the model, duration and resolution, but
-          doesn&apos;t list those numbers. Multiply a clip&apos;s credits by the per-credit figure to compare it with a per-clip price.
+          doesn&apos;t list those numbers: its plan cards only give a rough count of images or videos a month for two models, without the length or
+          resolution. Multiply a clip&apos;s credits by the per-credit figure to compare it with a per-clip price.
         </Note>
 
         <H2>When Higgsfield is the better choice</H2>
