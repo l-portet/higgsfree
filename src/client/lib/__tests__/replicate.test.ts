@@ -30,7 +30,7 @@ const vid = (id: string, req: Partial<Parameters<typeof buildReplicateVideoPaylo
 describe("routes", () => {
   it("every Replicate route names an official model in the bundled list, of the same kind", () => {
     const routed = [...IMAGE_MODELS, ...VIDEO_MODELS].filter((m) => m.replicate);
-    expect(routed).toHaveLength(38);
+    expect(routed).toHaveLength(39);
     for (const m of routed) {
       const route = m.replicate;
       if (!route) continue;
@@ -81,6 +81,16 @@ describe("image requests", () => {
     });
     // `auto` leaves the ratio out: Replicate's default follows the input image.
     expect(img("google/gemini-3-pro-image").input).toEqual({ prompt: "a fox", resolution: "1K" });
+  });
+
+  it("Nano Banana 3: Nano Banana Pro's fields on `google/nano-banana-3`; no reference limit of its own (the catalog's 8)", () => {
+    expect(img("google/gemini-nano-banana-3", { size: "2K", aspectRatio: "4:5" }, [FRAME, FRAME])).toMatchObject({
+      model: "google/nano-banana-3",
+      input: { prompt: "a fox", image_input: [FRAME, FRAME], resolution: "2K", aspect_ratio: "4:5" },
+    });
+    // `auto` leaves the ratio out (Replicate's default, `match_input_image`); `thinking_level` stays at Replicate's default.
+    expect(img("google/gemini-nano-banana-3", { size: "4K" }).input).toEqual({ prompt: "a fox", resolution: "4K" });
+    expect(() => img("google/gemini-nano-banana-3", {}, Array<string>(9).fill(FRAME))).toThrow("Takes up to 8 reference images");
   });
 
   it("GPT Image says `auto` itself; a model with one input image gets it alone, not a list", () => {
@@ -232,6 +242,10 @@ describe("prices", () => {
     expect(estimateReplicateImageCost(image("fal/flux-schnell"), { aspectRatio: "16:9", size: "1K" }, 4, false)).toBeCloseTo(0.012);
     expect(estimateReplicateImageCost(image("recraft/crisp-upscale"), { aspectRatio: "auto", size: "1K" }, 1, true)).toBeCloseTo(0.006);
     expect(estimateReplicateImageCost(image("fal/flux-schnell"), { aspectRatio: "16:9", size: "1K" }, 1, true)).toBeUndefined();
+    // Nano Banana 3: Google's per-image rates (9 Dec 2026), references free.
+    expect(estimateReplicateImageCost(image("google/gemini-nano-banana-3"), { aspectRatio: "1:1", size: "1K" }, 1, true)).toBeCloseTo(0.0336, 4);
+    expect(estimateReplicateImageCost(image("google/gemini-nano-banana-3"), { aspectRatio: "16:9", size: "2K" }, 1, false)).toBeCloseTo(0.0504, 4);
+    expect(estimateReplicateImageCost(image("google/gemini-nano-banana-3"), { aspectRatio: "auto", size: "4K" }, 2, false)).toBeCloseTo(0.2268, 4);
     // GPT Image 1.5 at Replicate's default quality (`auto`), whatever the ratio.
     expect(estimateReplicateImageCost(image("fal/gpt-image-1.5"), { aspectRatio: "3:2", size: "1K" }, 2, true)).toBeCloseTo(0.272);
   });

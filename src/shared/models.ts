@@ -41,6 +41,39 @@ export const IMAGE_MODELS: ImageModel[] = [
   },
   {
     kind: "image",
+    id: "google/gemini-nano-banana-3",
+    name: "Nano Banana 3",
+    provider: "google",
+    description: "Google's newest Nano Banana, after 2.1: text to image and edits from up to 14 images, up to 4K",
+    // OpenRouter's native images API (released 8 Dec 2026): the live catalog replaces the ratios, sizes and reference count below.
+    endpoint: "native",
+    featured: false,
+    badges: ["new"],
+    // OpenRouter, APIMart and Revana take 14 references; the app sends 8 at most.
+    caps: { textToImage: true, imageToImage: true, maxReferenceImages: 8 },
+    // Every ratio the app has (OpenRouter, read 9 Dec 2026). It also lists 1:4, 4:1, 1:8 and 8:1, which the app has no option for.
+    aspectRatios: ALL_IMAGE_AR,
+    // fal, APIMart and Replicate also make 8K, which `ImageSize` cannot say.
+    sizes: ["1K", "2K", "4K"],
+    // OpenRouter bills it in tokens, at Google's own rate (its /endpoints, 9 Dec 2026: $30 per 1M output image tokens, Google
+    // Vertex and AI Studio). Google's pricing page gives the per-image equivalent: 1,120 / 1,680 / 3,780 tokens, so $0.0336
+    // / $0.0504 / $0.1134 at 1K / 2K / 4K (Replicate's list price to the cent). Image output only: OpenRouter's images
+    // /endpoints lists no other rate, but Google bills input ($1.50 per 1M, text and images) and thinking ($7.50 per 1M)
+    // on top, as OpenRouter's chat listing does, so a run, above all one with references, can cost more than this.
+    estCostUsd: { "1K": 0.0336, "2K": 0.0504, "4K": 0.1134 },
+    supportsImageSize: true,
+    verified: false,
+    // fal bills it in tokens only ($35.294 per 1M output image tokens) and APIMart too (Gold $24 per 1M; its per-size
+    // figures are a hold), so neither has an estimate. `thinking_level`, `background`, search grounding and fal's
+    // utility endpoints (/upsample, /svg-layering, /segment, /layer-decomposition, /dense-perception, /video-to-image)
+    // are not wired. Not on kie.ai (9 Dec 2026).
+    fal: { textToImage: "google/nano-banana-3", edit: "google/nano-banana-3/edit", refs: "image_urls", aspect: "aspect_ratio", resolution: true },
+    apimart: { family: "gemini", model: "gemini-nano-banana-3" },
+    revana: { model: "nano-banana-3" },
+    replicate: { model: "google/nano-banana-3" },
+  },
+  {
+    kind: "image",
     id: "google/gemini-3.1-flash-image",
     name: "Nano Banana 2",
     revana: { model: "nano-banana-2" },

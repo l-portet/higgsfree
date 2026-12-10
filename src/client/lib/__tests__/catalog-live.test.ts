@@ -271,6 +271,32 @@ describe("buildImageModel", () => {
     expect(m?.caps).toEqual(curated.caps);
   });
 
+  it("Nano Banana 3: a curated native model with the catalog's 1K / 2K / 4K, 8 of its 14 references, its price and other routes", () => {
+    const curated = findImageModel("google/gemini-nano-banana-3");
+    if (!curated) throw new Error("catalog changed");
+    const m = buildImageModel(imageSpec("google/gemini-nano-banana-3"), curated);
+    expect(m).toMatchObject({
+      endpoint: "native",
+      name: "Nano Banana 3",
+      provider: "google",
+      badges: ["new"],
+      verified: false,
+      sizes: ["1K", "2K", "4K"],
+      supportsImageSize: true,
+      caps: { textToImage: true, imageToImage: true, maxReferenceImages: 8 },
+      estCostUsd: { "1K": 0.0336, "2K": 0.0504, "4K": 0.1134 },
+      fal: curated.fal,
+      apimart: curated.apimart,
+      revana: curated.revana,
+      replicate: curated.replicate,
+    });
+    expect(m?.discovered).toBeUndefined();
+    expect(m?.kie).toBeUndefined();
+    // The catalog's 1:4, 4:1, 1:8 and 8:1 are dropped; `auto` is added; the rest match the curated list.
+    expect(new Set(m?.aspectRatios)).toEqual(new Set(curated.aspectRatios));
+    expect(m?.caps).toEqual(curated.caps);
+  });
+
   it("builds a native model from the catalog: ratios, sizes, reference limits", () => {
     const m = buildImageModel(imageSpec("bytedance-seed/seedream-5-0-pro"));
     expect(m).toMatchObject({

@@ -96,10 +96,12 @@ If you change one, change the type first, then both sides. Keep `src/shared` dep
   cost; fal-only models, models a provider lists no price for yet (GPT Image 2.6 and Gemini Omni Flash 1.2 on
   APIMart, though fal and kie.ai price the latter), and models billed in tokens only (GPT Image 2.6
   Flare and Sunburst, on every provider; MiniMax H3 Image, on OpenRouter, fal and APIMart, though kie.ai prices it;
-  MAI-Image-2.7, on OpenRouter and fal), and sizes a
+  MAI-Image-2.7, on OpenRouter and fal; Nano Banana 3, on fal and APIMart, though OpenRouter, Revana and Replicate price
+  it), and sizes a
   provider prices only in part (Kling Image 4.0 at 4K on fal, which lists its 2K price only, though kie.ai prices it) carry no estimate rather than a guessed one. An
   estimate that can fall short says so (Ideogram 4.6's `auto` edits on fal, billed at fal's above-2K rate when the source
-  image is larger than 2048 × 2048 in area). When a price depends on an option the provider does not say the default of,
+  image is larger than 2048 × 2048 in area; Nano Banana 3 on OpenRouter, priced at Google's per-image figure for the
+  output image alone, while Google also bills input and thinking tokens). When a price depends on an option the provider does not say the default of,
   the app sends the option rather than guess (FLUX 3.1 Image asks OpenRouter for `quality: "high"`, `nativeQuality`, and
   is estimated at that rate). Reference videos count where the provider bills them: kie.ai adds their
   length to the clip's for Seedance, Wan 3.0, HappyWan and Kling 4.0, and bills it on top of the clip at a lower rate

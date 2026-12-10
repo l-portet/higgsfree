@@ -328,6 +328,20 @@ describe("buildApimartImagePayload", () => {
     expect(() => buildApimartImagePayload(m, { prompt: "p", aspectRatio: "5:4", size: "1K" }, [])).toThrow("Takes no 5:4");
   });
 
+  it("Nano Banana 3: Gemini's fields (the ratio as `size`, `auto` too, and `resolution`), 14 references, no price", () => {
+    const m = image("google/gemini-nano-banana-3");
+    expect(buildApimartImagePayload(m, { prompt: "p", aspectRatio: "9:16", size: "2K" }, ["https://r", "https://s"])).toEqual({
+      kind: "images",
+      body: { model: "gemini-nano-banana-3", prompt: "p", n: 1, image_urls: ["https://r", "https://s"], size: "9:16", resolution: "2K" },
+      priceKey: "gemini-nano-banana-3",
+    });
+    expect(buildApimartImagePayload(m, { prompt: "p", aspectRatio: "auto", size: "4K" }, []).body).toEqual({ model: "gemini-nano-banana-3", prompt: "p", n: 1, size: "auto", resolution: "4K" });
+    for (const aspectRatio of m.aspectRatios) for (const size of m.sizes) expect(() => buildApimartImagePayload(m, { prompt: "p", aspectRatio, size }, [])).not.toThrow();
+    expect(() => buildApimartImagePayload(m, { prompt: "p", aspectRatio: "1:1", size: "1K" }, Array<string>(15).fill("https://r"))).toThrow("Takes up to 14 reference images");
+    // Billed by token (a hold by size, then the real usage): no estimate.
+    expect(estimateApimartImageCost(m, { aspectRatio: "1:1", size: "1K" }, 1, 0)).toBeUndefined();
+  });
+
   it("MiniMax H3 Image: the ratio as `size` (`auto` too), an uppercase `resolution` always sent, and 16 references", () => {
     const m = image("minimax/minimax-h3-image");
     expect(buildApimartImagePayload(m, { prompt: "p", aspectRatio: "21:9", size: "4K" }, ["https://r", "https://s"])).toEqual({
@@ -359,8 +373,9 @@ describe("resultUrls", () => {
 describe("APIMart prices", () => {
   it("price every route at its defaults, and nothing else", () => {
     // APIMart lists no price for these yet (read 30 Oct 2026), or bills them in tokens only (GPT Image 2.6 Flare and
-    // Sunburst, read 5 Nov 2026; MiniMax H3 Image, 13 Nov 2026): no estimate rather than a guessed one.
-    const unpriced = new Set(["gemini-omni-1.2-flash", "gpt-image-2.6", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "minimax-h3-image"]);
+    // Sunburst, read 5 Nov 2026; MiniMax H3 Image, 13 Nov 2026; Nano Banana 3, 9 Dec 2026, whose per-size figures are only
+    // the hold taken while it runs): no estimate rather than a guessed one.
+    const unpriced = new Set(["gemini-omni-1.2-flash", "gpt-image-2.6", "gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "minimax-h3-image", "gemini-nano-banana-3"]);
     const used = new Set<string>();
     for (const m of VIDEO_MODELS.filter((v) => v.apimart && !v.hidden)) {
       const durations: Partial<Record<string, number>> = { veo: 8, "gemini-omni": 8 };

@@ -102,7 +102,7 @@ Images:
 
 - `prompt`; reference images in the model's field, as a list (`image_input`, `input_images`, `image`) or one image
   (`input_image`), up to the model's limit.
-- `resolution` (`1K`, `2K`, `4K`) on Nano Banana Pro and 2.
+- `resolution` (`1K`, `2K`, `4K`) on Nano Banana Pro, 3 and 2 (Nano Banana 3's 8K is not offered).
 - `aspect_ratio` when one is picked. For the app's `auto`, GPT Image gets `auto`; the others get no ratio, and
   Replicate's default applies (`match_input_image` on Nano Banana and FLUX.1 Kontext, `1:1` elsewhere).
 - GPT Image's `quality` is left at Replicate's default (`auto`); its `openai_api_key` field is never sent.
@@ -126,7 +126,7 @@ Videos:
 
 ## Prices (`replicate-pricing.ts`)
 
-From each model page's price tiers (read 19 Nov 2026): per image (by size on Nano Banana Pro and 2), per second of
+From each model page's price tiers (read 19 Nov 2026; Nano Banana 3's on 9 Dec 2026): per image (by size on Nano Banana Pro, 3 and 2), per second of
 video by resolution (dearer with sound on Veo 3.1, Kling 3.0 and PixVerse 6), or per clip (Hailuo 2.3). Seedance is
 priced for runs with no video attached, the only ones sent from here. **Replicate's API does not say what a run
 cost**, so nothing is recorded on the run: the estimate is all the app shows.
@@ -141,11 +141,11 @@ Worth knowing:
 
 ## Models
 
-38 catalog models have a `replicate` route (`replicate: { model, variant? }` in `models.ts`):
+39 catalog models have a `replicate` route (`replicate: { model, variant? }` in `models.ts`):
 
 | Catalog model | Replicate model |
 | --- | --- |
-| Nano Banana Pro, 2, 2 Lite, 1 | `google/nano-banana-pro`, `-2`, `-2-lite`, `google/nano-banana` |
+| Nano Banana Pro, 3, 2, 2 Lite, 1 | `google/nano-banana-pro`, `-3`, `-2`, `-2-lite`, `google/nano-banana` |
 | GPT Image 2, GPT Image 1.5 (only here) ¹ | `openai/gpt-image-2`, `openai/gpt-image-1.5` |
 | Krea 2 Large, Medium | `krea/krea-2-large`, `krea/krea-2-medium` (text to image) |
 | FLUX.1 Kontext Pro, FLUX 1.1 Pro Ultra, FLUX.1 [dev], [schnell] | `black-forest-labs/flux-kontext-pro`, `flux-1.1-pro-ultra`, `flux-dev`, `flux-schnell` |

@@ -121,7 +121,7 @@ The model's `fal` route (`FalImageRoute`) says how each option is spelled.
     references.
   - No `aspect`: never sent.
 - `resolution: "1K" | "2K" | "4K"` only when the route has `resolution: true`, the model has
-  `supportsImageSize` and lists the size (Nano Banana Pro, Nano Banana 2; Kling Image 4.0 at 2K / 4K, with
+  `supportsImageSize` and lists the size (Nano Banana Pro, Nano Banana 3, Nano Banana 2; Kling Image 4.0 at 2K / 4K, with
   fal's default 2K for a size it does not list). A route with `resolutions` sends fal's own spelling for the size
   instead (FLUX 3.1 Image: `1k` / `2k` / `4k`).
 
@@ -275,7 +275,9 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   pages (5 Nov 2026) give token rates only, with no per-size figure, so they have no estimate on fal and the
   test lists their four endpoints as unpriced. MiniMax H3 Image's two endpoints are the same (11 Nov 2026: $2.30 /
   $1.50 / $3.80 per 1M input text / input image / output image tokens), and so are MAI-Image-2.7's (18 Nov 2026: $5 /
-  $8 / $34; the page's one figure, $0.034816 for a 1024 × 1024 output before input tokens, is not a per-size price).
+  $8 / $34; the page's one figure, $0.034816 for a 1024 × 1024 output before input tokens, is not a per-size price),
+  and so are Nano Banana 3's (9 Dec 2026: $1.764 / $8.823 / $35.294 per 1M input / output text and thinking / output
+  image tokens, no per-image figure).
   Seedream 5.5's were read on 13 Nov 2026, FLUX 3.1 Image's on 4 Dec 2026 (by `resolution` only: $0.03 / $0.06 / $0.28
   at 1K / 2K / 4K, whatever the ratio or the number of references), HappyWan's on 8 Dec 2026 ($0.05 / $0.10 / $0.20 a
   second at 480p / 720p / 1080p on text-to-video and image-to-video, sound and frames included, and half that until
