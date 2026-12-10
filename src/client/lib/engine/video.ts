@@ -213,22 +213,24 @@ async function prepareVideo(req: VideoGenerateRequest): Promise<PreparedVideo> {
   const id = newGenerationId();
 
   if (provider === "fal") {
-    if (inputs.referenceImages?.length) {
+    if (inputs.referenceImages?.length && !model.fal?.referenceToVideo) {
       // Off OpenRouter, the model's other providers take them (Kling 4.0 on kie.ai and APIMart).
       const others: ProviderId[] = model.offOpenRouter ? modelProviders(model).filter((p) => p !== "fal") : ["openrouter"];
       throw badRequest(`${model.name} on fal does not take style references. Remove them${others.length ? `, or add ${keyPhrase(others)} in Settings` : ""}.`);
     }
     const { motionVideo, sourceVideo } = inputs;
+    // Style references go inline as data URLs, like frames (a route with `referenceToVideo`: FLUX 3.1 Video).
+    const references = await inputDataUrls(inputs.referenceImages ?? []);
     const payload = buildFalVideoPayload(
       model,
       { prompt, duration: req.duration, aspectRatio: req.aspectRatio, resolution: req.resolution, audio: req.audio, orientation: req.orientation, upscale: req.upscale, creative: req.creative },
-      { ...frames, ...(motionVideo ? { motionVideo: "pending-upload" } : {}), ...(sourceVideo ? { sourceVideo: "pending-upload" } : {}) },
+      { ...frames, ...(references.length ? { references } : {}), ...(motionVideo ? { motionVideo: "pending-upload" } : {}), ...(sourceVideo ? { sourceVideo: "pending-upload" } : {}) },
     );
     // Both go in `video_url`: the reference video's movement, or the video being edited.
     const video = motionVideo ?? sourceVideo;
     return {
       id, provider, model, prompt, inputs, params: payload.params,
-      summary: `endpoint=${payload.endpoint} duration=${payload.params.duration}s res=${payload.params.resolution ?? "-"} ar=${payload.params.aspectRatio ?? "-"}`,
+      summary: `endpoint=${payload.endpoint} duration=${payload.params.duration}s res=${payload.params.resolution ?? "-"} ar=${payload.params.aspectRatio ?? "-"} refs=${references.length}`,
       submit: async (signal) => {
         const input = { ...payload.input };
         if (video) {

@@ -59,6 +59,8 @@ export interface FalVideoEstimate extends Omit<FalVideoParams, "prompt"> {
   /** Which frames are attached (they decide the endpoint, and so the price). */
   firstFrame?: boolean;
   lastFrame?: boolean;
+  /** Style references are attached: they go to the route's `referenceToVideo` endpoint, or fal refuses them. */
+  references?: boolean;
   /** Motion control and video editing: the input video's length, which sets the clip's. Unknown: no estimate. */
   videoSec?: number;
   /** Upscalers: the input video's size, when known. */
@@ -72,7 +74,7 @@ export function falVideoPayloadFor(model: VideoModel, req: FalVideoEstimate): Fa
     ? { firstFrame: "frame", motionVideo: "video" }
     : model.caps.videoEdit
       ? { sourceVideo: "video" }
-      : { firstFrame: req.firstFrame ? "frame" : undefined, lastFrame: req.lastFrame ? "frame" : undefined };
+      : { firstFrame: req.firstFrame ? "frame" : undefined, lastFrame: req.lastFrame ? "frame" : undefined, references: req.references ? ["ref"] : undefined };
   return buildFalVideoPayload(model, { ...req, prompt: "" }, media);
 }
 

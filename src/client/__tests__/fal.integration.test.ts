@@ -211,6 +211,21 @@ describe("fal videos", () => {
     await waitFor(completed(g.id));
   });
 
+  it("FLUX 3.1 Video on fal: style references go to its reference endpoint as `image_urls`; with an OpenRouter key too, OpenRouter runs it", async () => {
+    setStoredFalKey(FAL_KEY);
+    const ref = await uploadImage();
+    const g = (await api.generateVideo({ prompt: "a fox", model: "black-forest-labs/flux-3-1-video", duration: 8, resolution: "2K", aspectRatio: "16:9", references: [ref, ref] })).generations[0];
+    if (!g) throw new Error("no generation");
+    expect(g).toMatchObject({ provider: "fal", params: { duration: 8, resolution: "2K", aspectRatio: "16:9" } });
+    expect(mock.fal("/blackforestlabs/flux-3.1/reference-to-video")[0]?.body).toEqual({ prompt: "a fox", image_urls: [PNG_DATA_URL, PNG_DATA_URL], duration: 8, aspect_ratio: "16:9", resolution: "1440p" });
+    await waitFor(completed(g.id));
+    // The same list rates on both: a tie goes to OpenRouter.
+    setStoredKey("test-key");
+    const both = (await api.generateVideo({ prompt: "a fox", model: "black-forest-labs/flux-3-1-video", duration: 5, references: [ref] })).generations[0];
+    expect(both?.provider).toBe("openrouter");
+    expect(mock.fal("/blackforestlabs/flux-3.1/reference-to-video")).toHaveLength(1);
+  });
+
   it("a job fal reports as failed ends with fal's message", async () => {
     setStoredFalKey(FAL_KEY);
     const { generations } = await api.generateVideo({ prompt: "FAL_FAIL", model: "fal/gemini-omni-flash-1.1", duration: 8, resolution: "1080p", aspectRatio: "16:9" });

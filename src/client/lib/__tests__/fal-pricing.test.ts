@@ -52,7 +52,7 @@ describe("fal prices", () => {
       }
     }
     for (const m of VIDEO_MODELS.filter((v) => !v.hidden && !v.caps.upscale)) {
-      for (const e of [m.fal?.textToVideo, m.fal?.imageToVideo, m.fal?.firstLastFrameToVideo, m.fal?.motionControl, m.fal?.edit]) {
+      for (const e of [m.fal?.textToVideo, m.fal?.imageToVideo, m.fal?.firstLastFrameToVideo, m.fal?.referenceToVideo, m.fal?.motionControl, m.fal?.edit]) {
         if (!e) continue;
         routed.add(e);
         const p = FAL_PRICES[e];
@@ -134,6 +134,16 @@ describe("estimateFalVideoCost", () => {
     expect(estimateFalVideoCost(m, { duration: 45, resolution: "480p", audio: false }, after)).toBeCloseTo(3.06);
     expect(estimateFalVideoCost(m, { duration: 10, resolution: "720p", audio: true, firstFrame: true, lastFrame: true }, after)).toBeCloseTo(1.4);
     expect(estimateFalVideoCost(m, { duration: 10, resolution: "720p", firstFrame: true }, promo)).toBeCloseTo(0.7);
+  });
+
+  it("FLUX 3.1 Video: $0.12 / $0.22 / $0.28 / $0.41 a second, sound included, $0.13 / $0.23 / $0.30 / $0.44 on the reference endpoint", () => {
+    const m = video("black-forest-labs/flux-3-1-video");
+    expect(estimateFalVideoCost(m, { duration: 5, resolution: "720p" })).toBeCloseTo(0.6);
+    expect(estimateFalVideoCost(m, { duration: 10, resolution: "2K", audio: false })).toBeCloseTo(2.8);
+    expect(estimateFalVideoCost(m, { duration: 20, resolution: "4K", firstFrame: true })).toBeCloseTo(8.2);
+    expect(estimateFalVideoCost(m, { duration: 5, resolution: "1080p", references: true })).toBeCloseTo(1.15);
+    expect(estimateFalVideoCost(m, { duration: 5, resolution: "4K", references: true })).toBeCloseTo(2.2);
+    expect(estimateFalVideoCost(m, { duration: 5, resolution: "1080p", references: true, firstFrame: true })).toBeUndefined();
   });
 
   it("motion control: by the reference video's length, none while it is unknown", () => {

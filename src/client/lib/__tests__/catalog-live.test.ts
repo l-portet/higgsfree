@@ -48,6 +48,7 @@ describe("perSecondUsd", () => {
     expect(perSecondUsd(WAN_2_6_SKUS, "720p")).toBe(0.08); // text-to-video reference
     expect(perSecondUsd(videoSpec("alibaba/happywan").pricing, "1080p")).toBe(0.2); // not its `input_video_seconds_*` rate
     expect(perSecondUsd(videoSpec("alibaba/happywan-prime").pricing, "1080p")).toBe(0.28); // not its lower `input_video_seconds_*` rate (0.168)
+    expect(perSecondUsd(videoSpec("black-forest-labs/flux-3-1-video").pricing, "1080p")).toBeUndefined(); // SKUs named by quality: the curated price stands
     // Seedance is priced per video token: 1280×720×24/1024 tokens a second at 720p.
     expect(perSecondUsd(videoSpec("bytedance/seedance-2.5").pricing, "720p")).toBeCloseTo(0.2311, 4);
     expect(perSecondUsd(videoSpec("bytedance/seedance-2.0").pricing, "4K")).toBeCloseTo(0.7776, 4);
@@ -87,6 +88,18 @@ describe("buildVideoModel", () => {
     expect(m.estCostPerSecUsd).toEqual({ "480p": 0.068, "720p": 0.14, "1080p": 0.28 });
     expect(m.estCostPerSecNoAudioUsd).toBeUndefined();
     expect(m.kie && m.apimart && m.fal && m.revana && m.replicate).toBeTruthy();
+  });
+
+  it("FLUX 3.1 Video: OpenRouter's options match the curated ones (2:1 dropped), and the curated price stands", () => {
+    const curated = findVideoModel("black-forest-labs/flux-3-1-video");
+    const m = buildVideoModel(videoSpec("black-forest-labs/flux-3-1-video"), curated);
+    expect(m).toMatchObject({ durations: curated?.durations, defaultDuration: 5, defaultResolution: "1080p", resolutions: ["720p", "1080p", "2K", "4K"] });
+    expect(m.aspectRatios).toEqual(curated?.aspectRatios);
+    expect(m.caps).toEqual(curated?.caps);
+    expect(m.estCostPerSecUsd).toEqual({ "720p": 0.12, "1080p": 0.22, "2K": 0.28, "4K": 0.41 });
+    expect(m.estCostPerSecReferenceUsd).toEqual({ "720p": 0.13, "1080p": 0.23, "2K": 0.3, "4K": 0.44 });
+    expect(m.estCostPerSecNoAudioUsd).toBeUndefined();
+    expect(m.fal?.referenceToVideo).toBe("blackforestlabs/flux-3.1/reference-to-video");
   });
 
   it("keeps a no-audio price only where it is lower than the price with audio", () => {

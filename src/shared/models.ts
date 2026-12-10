@@ -879,6 +879,42 @@ export const VIDEO_MODELS: VideoModel[] = [
   },
   {
     kind: "video",
+    id: "black-forest-labs/flux-3-1-video",
+    name: "FLUX 3.1 Video",
+    provider: "black-forest-labs",
+    description: "Black Forest Labs' newest, up to 4K and 20s with sound, from a frame or references",
+    featured: true,
+    badges: ["new"],
+    // A first frame only (OpenRouter and fal), or up to 8 style references (the composer sends 4), never both: BFL refuses
+    // `start_frame` with `references`. Every clip has sound (BFL dropped `generate_audio`; fal has no field for it), so the
+    // Sound toggle changes nothing. Both providers require a prompt.
+    caps: { textToVideo: true, imageToVideo: true, lastFrame: false, audio: true, promptRequired: true },
+    durations: { min: 5, max: 20, step: 1 },
+    defaultDuration: 5,
+    resolutions: ["720p", "1080p", "2K", "4K"],
+    defaultResolution: "1080p",
+    // OpenRouter and fal also take 2:1, which the app has no option for.
+    aspectRatios: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16", "9:21"],
+    // OpenRouter (pricing_skus, 10 Dec 2026) prices it by `quality` and resolution, and says `high` (BFL's quality mode) is
+    // the default, so nothing is sent and the estimate is the high rate: $0.12 / $0.22 / $0.28 / $0.41 a second at 720p /
+    // 1080p / 2K / 4K, or $0.13 / $0.23 / $0.30 / $0.44 with references. The live merge finds no SKU it reads (they are
+    // named by quality), so these stand. OpenRouter also shows 50% off these rates at launch, with no end date: not counted.
+    // `low` (fast mode, $0.10 / $0.20 / $0.26 / $0.39) is not offered. fal is priced from `FAL_PRICES`, at the same rates.
+    estCostPerSecUsd: { "720p": 0.12, "1080p": 0.22, "2K": 0.28, "4K": 0.41 },
+    estCostPerSecReferenceUsd: { "720p": 0.13, "1080p": 0.23, "2K": 0.3, "4K": 0.44 },
+    verified: false,
+    // fal spells 2K and 4K `1440p` and `2160p`. Reference videos and audio (fal and OpenRouter take them) are not wired.
+    fal: {
+      textToVideo: "blackforestlabs/flux-3.1/text-to-video",
+      imageToVideo: "blackforestlabs/flux-3.1/image-to-video",
+      referenceToVideo: "blackforestlabs/flux-3.1/reference-to-video",
+      duration: "number",
+      aspect: "always",
+      resolutions: { "720p": "720p", "1080p": "1080p", "2K": "1440p", "4K": "2160p" },
+    },
+  },
+  {
+    kind: "video",
     id: "black-forest-labs/flux-3-video",
     name: "FLUX.3 Video",
     revana: { model: "flux-3-video" },
@@ -1952,10 +1988,12 @@ export function estimateImageCost(m: ImageModel, size: ImageModel["sizes"][numbe
   return per === undefined ? undefined : (per + references * (m.estCostPerReferenceUsd ?? 0)) * count;
 }
 
-/** `audio: false` takes the no-audio price where the model has one. */
-export function estimateVideoCost(m: VideoModel, duration: number, resolution?: VideoModel["resolutions"][number], audio?: boolean): number | undefined {
+/** `audio: false` takes the no-audio price where the model has one, `references` the price with style references. */
+export function estimateVideoCost(m: VideoModel, duration: number, resolution?: VideoModel["resolutions"][number], audio?: boolean, references?: boolean): number | undefined {
   const res = resolution ?? m.defaultResolution ?? m.resolutions[0];
-  const per = res ? ((audio === false ? m.estCostPerSecNoAudioUsd?.[res] : undefined) ?? m.estCostPerSecUsd[res]) : undefined;
+  const per = res
+    ? ((references ? m.estCostPerSecReferenceUsd?.[res] : undefined) ?? (audio === false ? m.estCostPerSecNoAudioUsd?.[res] : undefined) ?? m.estCostPerSecUsd[res])
+    : undefined;
   return per === undefined ? undefined : Math.max(per * duration, m.minCostUsd ?? 0);
 }
 

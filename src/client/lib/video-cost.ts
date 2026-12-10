@@ -24,7 +24,7 @@ export interface VideoQuoteRequest {
   audio?: boolean;
   firstFrame?: boolean;
   lastFrame?: boolean;
-  /** Style references are attached: fal takes none. */
+  /** Style references are attached: fal takes them only on a `referenceToVideo` endpoint (FLUX 3.1 Video). */
   references?: boolean;
   /** Reference videos / audio are attached: only kie.ai takes them (as uploaded files). */
   referenceVideos?: boolean;
@@ -75,7 +75,7 @@ export const SAME_PRICE_USD = 0.005;
 function openRouterUsd(model: VideoModel, req: VideoQuoteRequest): number | undefined {
   if (model.caps.upscale) return upscaleVideoUsd("openrouter", model, req, req.videoSec, { width: req.videoWidth, height: req.videoHeight });
   if (model.caps.videoEdit) return req.videoSec === undefined ? undefined : estimateVideoCost(model, editedLength(model, req.videoSec), req.resolution);
-  return estimateVideoCost(model, snapDuration(model, req.duration), req.resolution, req.audio);
+  return estimateVideoCost(model, snapDuration(model, req.duration), req.resolution, req.audio, req.references);
 }
 
 /** A provider's price, or why it cannot take the request: what its payload builder throws. */
@@ -96,7 +96,8 @@ function priceOn(provider: ProviderId, model: VideoModel, req: VideoQuoteRequest
       return { usd: openRouterUsd(model, req) };
     case "fal":
       if (req.referenceVideos || req.referenceAudios) return { refusal: "Takes no reference video or audio" };
-      if (req.references) return { refusal: "Takes no style references" };
+      // Style references go to a route's reference endpoint (FLUX 3.1 Video); a route without one takes none.
+      if (req.references && !model.fal?.referenceToVideo) return { refusal: "Takes no style references" };
       return quoted(() => falVideoPayloadFor(model, req), () => estimateFalVideoCost(model, req, now));
     case "kie":
       return quoted(() => kieVideoPayloadFor(model, req), () => estimateKieVideoCost(model, req));

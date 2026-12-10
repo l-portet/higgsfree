@@ -90,6 +90,11 @@ const HAPPYWAN_PRIME: FalPrice = {
   usd: { "480p": 0.068, "720p": 0.14, "1080p": 0.28 },
   promo: { until: "2026-12-13", usd: { "480p": 0.034, "720p": 0.07, "1080p": 0.14 } },
 };
+// FLUX 3.1 Video (read 10 Dec 2026): per second by `resolution` (2K and 4K are fal's 1440p and 2160p), sound included, the
+// ratio does not change it; the same on text-to-video and image-to-video. Reference-to-video costs a little more, and its
+// references are not billed.
+const FLUX_3_1_VIDEO: FalPrice = { unit: "second", usd: { "720p": 0.12, "1080p": 0.22, "2K": 0.28, "4K": 0.41 } };
+const FLUX_3_1_VIDEO_REFERENCE: FalPrice = { unit: "second", usd: { "720p": 0.13, "1080p": 0.23, "2K": 0.3, "4K": 0.44 } };
 // 2K and 4K are fal's 1440p and 2160p.
 const LTX_2_3: FalPrice = { unit: "second", usd: { "1080p": 0.08, "2K": 0.16, "4K": 0.32 } };
 
@@ -147,6 +152,9 @@ export const FAL_PRICES: Record<string, FalPrice> = {
   "blackforestlabs/flux-3/text-to-video/draft": FLUX_3_DRAFT,
   "blackforestlabs/flux-3/image-to-video/draft": FLUX_3_DRAFT,
   "blackforestlabs/flux-3/first-last-frame-to-video/draft": FLUX_3_DRAFT,
+  "blackforestlabs/flux-3.1/text-to-video": FLUX_3_1_VIDEO,
+  "blackforestlabs/flux-3.1/image-to-video": FLUX_3_1_VIDEO,
+  "blackforestlabs/flux-3.1/reference-to-video": FLUX_3_1_VIDEO_REFERENCE,
   "alibaba/happy-wan/text-to-video": HAPPYWAN,
   "alibaba/happy-wan/image-to-video": HAPPYWAN,
   "alibaba/happy-wan/prime/text-to-video": HAPPYWAN_PRIME,
