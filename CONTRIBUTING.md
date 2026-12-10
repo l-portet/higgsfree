@@ -103,7 +103,9 @@ If you change one, change the type first, then both sides. Keep `src/shared` dep
   image is larger than 2048 × 2048 in area; Nano Banana 3 on OpenRouter, priced at Google's per-image figure for the
   output image alone, while Google also bills input and thinking tokens). When a price depends on an option the provider does not say the default of,
   the app sends the option rather than guess (FLUX 3.1 Image asks OpenRouter for `quality: "high"`, `nativeQuality`, and
-  is estimated at that rate). Reference videos count where the provider bills them: kie.ai adds their
+  is estimated at that rate); where it says the default, nothing is sent and the default's rate is used (FLUX 3.1 Video,
+  `high` on OpenRouter). Style references count where they change the rate: FLUX 3.1 Video costs more with them on
+  OpenRouter (`estCostPerSecReferenceUsd`) and fal (its reference endpoint's own price). Reference videos count where the provider bills them: kie.ai adds their
   length to the clip's for Seedance, Wan 3.0, HappyWan and Kling 4.0, and bills it on top of the clip at a lower rate
   for HappyWan Prime (`referenceVideoAmount`). If you change an estimate, say where the number came from.
 

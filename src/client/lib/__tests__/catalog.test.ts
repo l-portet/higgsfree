@@ -229,6 +229,7 @@ describe("fal routes", () => {
       if (m.caps.textToVideo) expect(m.fal.textToVideo, `${m.id} text-to-video endpoint`).toBeTruthy();
       if (m.caps.imageToVideo) expect(m.fal.imageToVideo, `${m.id} image-to-video endpoint`).toBeTruthy();
       if (m.caps.lastFrame) expect(m.fal.endImage || Boolean(m.fal.firstLastFrameToVideo), `${m.id} last frame on fal`).toBe(true);
+      if (m.fal.referenceToVideo) expect(m.caps.references, `${m.id} takes style references`).not.toBe(false);
       if (m.caps.audio && m.offOpenRouter) expect(m.fal.audio, `${m.id} audio field`).toBeTruthy();
       if (m.fal.resolutions) for (const r of m.resolutions) expect(m.fal.resolutions[r], `${m.id} has no fal value for ${r}`).toBeTruthy();
     }
@@ -434,6 +435,25 @@ describe("fal routes", () => {
     expect(m?.revana).toEqual({ model: "happywan-prime" });
     expect(m?.replicate).toEqual({ model: "alibaba/happywan-prime" });
     expect(m?.offOpenRouter ?? m?.bytedance).toBeUndefined();
+  });
+
+  it("FLUX 3.1 Video is on OpenRouter and fal (its reference endpoint too), a first frame or style references, up to 4K, and is not verified", () => {
+    const m = findVideoModel("black-forest-labs/flux-3-1-video");
+    expect(m).toMatchObject({ name: "FLUX 3.1 Video", provider: "black-forest-labs", verified: false, featured: true, badges: ["new"], durations: { min: 5, max: 20 }, defaultResolution: "1080p" });
+    expect(m?.caps).toEqual({ textToVideo: true, imageToVideo: true, lastFrame: false, audio: true, promptRequired: true });
+    expect(m?.resolutions).toEqual(["720p", "1080p", "2K", "4K"]);
+    expect(m?.aspectRatios).toEqual(["21:9", "16:9", "4:3", "1:1", "3:4", "9:16", "9:21"]);
+    expect(m?.estCostPerSecUsd).toEqual({ "720p": 0.12, "1080p": 0.22, "2K": 0.28, "4K": 0.41 });
+    expect(m?.estCostPerSecReferenceUsd).toEqual({ "720p": 0.13, "1080p": 0.23, "2K": 0.3, "4K": 0.44 });
+    expect(m?.fal).toEqual({
+      textToVideo: "blackforestlabs/flux-3.1/text-to-video",
+      imageToVideo: "blackforestlabs/flux-3.1/image-to-video",
+      referenceToVideo: "blackforestlabs/flux-3.1/reference-to-video",
+      duration: "number",
+      aspect: "always",
+      resolutions: { "720p": "720p", "1080p": "1080p", "2K": "1440p", "4K": "2160p" },
+    });
+    expect(m?.offOpenRouter ?? m?.kie ?? m?.apimart ?? m?.revana ?? m?.bytedance ?? m?.replicate).toBeUndefined();
   });
 
   it("MAGI-2 is on APIMart only, since kie.ai delisted it, needs a prompt with frames too, and is not verified", () => {

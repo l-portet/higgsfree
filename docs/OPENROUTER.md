@@ -156,7 +156,10 @@ then a flat per-second price. The price with Sound off reads the without-audio S
 (`duration_seconds_without_audio[_<res>]`, `video_tokens_without_audio`), a plain `duration_seconds`
 next to a with-audio one, or the resolution's own price first; it is kept (`estCostPerSecNoAudioUsd`)
 only where it is lower. Per-token SKUs (`video_tokens*`, Seedance) are converted at width ×
-height × 24 / 1024 tokens a second for a 16:9 frame.
+height × 24 / 1024 tokens a second for a 16:9 frame. SKUs named by quality (FLUX 3.1 Video's
+`cents_per_second_output_high_<res>` / `_low_<res>`, and `cents_per_second_reference_*` for a run with references) are
+not read: the curated `estCostPerSecUsd` and `estCostPerSecReferenceUsd` stand. The app sends no `quality`, since
+OpenRouter says `high` is FLUX 3.1 Video's default.
 
 The snapshot is cached for 10 minutes in memory and mirrored to localStorage
 (`higgsfree.live-models`, `version: 2`; an older shape is ignored) so a new tab or a reload reuses it;

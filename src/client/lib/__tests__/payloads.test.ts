@@ -171,6 +171,12 @@ describe("buildVideoPayload", () => {
     expect(buildVideoPayload(hailuo, { prompt: "p", duration: 5, audio: false }, {}).body.generate_audio).toBe(false);
   });
 
+  it("FLUX 3.1 Video: no `quality` (OpenRouter's default is high), 2K as is, style references as input_references", () => {
+    const flux = must(findVideoModel("black-forest-labs/flux-3-1-video"), "flux-3-1-video");
+    const { body } = buildVideoPayload(flux, { prompt: "p", duration: 20, aspectRatio: "9:21", resolution: "2K" }, {}, [DATA_A]);
+    expect(body).toEqual({ model: "black-forest-labs/flux-3-1-video", prompt: "p", duration: 20, aspect_ratio: "9:21", resolution: "2K", input_references: [{ type: "image_url", image_url: { url: DATA_A } }] });
+  });
+
   it("snaps duration to the model's allowed values", () => {
     expect(buildVideoPayload(veo, { prompt: "p", duration: 5 }, {}).body.duration).toBe(4);
     expect(buildVideoPayload(veo, { prompt: "p", duration: 9 }, {}).body.duration).toBe(8);

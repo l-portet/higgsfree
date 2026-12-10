@@ -103,6 +103,8 @@ export interface FalVideoMedia {
   motionVideo?: string;
   /** Public url of the uploaded video to edit (video editing). */
   sourceVideo?: string;
+  /** Data URLs of the style references, for a route with `referenceToVideo`. */
+  references?: string[];
 }
 
 export interface FalVideoPayload extends FalPayload {
@@ -148,11 +150,15 @@ export function buildFalVideoPayload(model: VideoModel, req: FalVideoParams, med
   }
 
   const hasFrames = Boolean(media.firstFrame || media.lastFrame);
+  const refs = media.references ?? [];
+  if (refs.length && !route.referenceToVideo) throw badRequest("Takes no style references");
+  if (refs.length && hasFrames) throw badRequest("Takes frames or style references, not both");
   const bothFrames = Boolean(route.firstLastFrameToVideo && media.lastFrame);
   if (bothFrames && !media.firstFrame) throw badRequest(`${model.name} on fal needs a first frame with the last frame`);
-  const endpoint = bothFrames ? route.firstLastFrameToVideo : hasFrames ? route.imageToVideo : route.textToVideo;
+  const endpoint = refs.length ? route.referenceToVideo : bothFrames ? route.firstLastFrameToVideo : hasFrames ? route.imageToVideo : route.textToVideo;
   if (!endpoint) throw badRequest(hasFrames ? `${model.name} on fal does not take a first frame` : `${model.name} on fal needs a first frame`);
   const input: Record<string, unknown> = { prompt, ...route.extra };
+  if (refs.length) input.image_urls = refs;
   const params: VideoParams = { duration: snapDuration(model, req.duration) };
 
   if (route.duration) {

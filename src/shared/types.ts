@@ -256,6 +256,8 @@ export interface VideoModel {
   estCostPerSecUsd: Partial<Record<VideoResolution, number>>;
   /** USD per second with the audio track off, where that costs less (Veo 3.1 on OpenRouter). */
   estCostPerSecNoAudioUsd?: Partial<Record<VideoResolution, number>>;
+  /** USD per second when style references are sent, where that costs more (FLUX 3.1 Video on OpenRouter). */
+  estCostPerSecReferenceUsd?: Partial<Record<VideoResolution, number>>;
   /** The provider's minimum charge per run, when it has one (Runway Aleph 2). */
   minCostUsd?: number;
   verified: boolean;
@@ -337,6 +339,8 @@ export interface FalVideoRoute {
    * (FLUX 3 splits first-frame and first-and-last-frame jobs). A last frame alone is refused.
    */
   firstLastFrameToVideo?: string;
+  /** Style references go to this endpoint instead, as `image_urls`, never with a frame (FLUX 3.1 Video). Absent = fal takes none. */
+  referenceToVideo?: string;
   /** How `duration` is written: `5`, `"5"` or `"5s"`. Absent = never sent. */
   duration?: "number" | "string" | "seconds";
   /** Where `aspect_ratio` is accepted. Absent = never sent. */

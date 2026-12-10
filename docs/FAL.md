@@ -21,7 +21,7 @@ turns out to behave differently, fix the code and this page in the same PR.
   order). Every model is listed in the picker
   whichever keys are set.
 - Only providers with a stored key that can take the request count (a provider refuses what its payload
-  builder throws on: fal and style references, kie and a clip shorter than the model takes there…). None:
+  builder throws on: fal and style references without a reference endpoint, kie and a clip shorter than the model takes there…). None:
   the model cannot run. One: that one runs it. Several:
   - **Auto: the cheapest runs it**, images and videos alike (`routeQuotes` in `src/client/lib/video-cost.ts`,
     through `quoteVideo` and `quoteImage`, used by the composer for the price it shows and by the engine to
@@ -160,7 +160,8 @@ is stored in the record's `params`.
 - The endpoint is `imageToVideo` when a first or last frame is attached, otherwise `textToVideo`. A model
   without the one it needs is a 400 ("… on fal does not take a first frame", "… on fal needs a first
   frame"). A route with `firstLastFrameToVideo` (FLUX.3 Video Draft) sends a job with a last frame there
-  instead; it needs the first frame too ("… on fal needs a first frame with the last frame").
+  instead; it needs the first frame too ("… on fal needs a first frame with the last frame"). A route with
+  `referenceToVideo` (FLUX 3.1 Video) sends a job with style references there.
 - `prompt` (trimmed, sent even when empty), then the route's `extra` fields (MiniMax H3 Max:
   `prompt_expansion_mode: "balanced"`).
 - `duration` is snapped to the catalog's values (`snapDuration`), then written as the route says:
@@ -178,10 +179,12 @@ is stored in the record's `params`.
 - Audio: only for a model with `caps.audio`, a route `audio` field and a value the user set, as
   `generate_audio`, `generate_audio_switch` (PixVerse) or `audio` (HappyWan and Prime). MiniMax H3 has audio but no field on fal, so
   the toggle is not sent there.
-- Style references are not sent to fal. A run that has them is a 400 before anything is created ("… on
+- Style references go to fal only on a route with `referenceToVideo` (FLUX 3.1 Video's
+  `blackforestlabs/flux-3.1/reference-to-video`), as data URLs in `image_urls`, never with a frame ("Takes frames
+  or style references, not both"). On any other route a run that has them is a 400 before anything is created ("… on
   fal does not take style references. Remove them, or add an OpenRouter key in Settings."; off OpenRouter,
   the model's other providers instead: "a kie.ai or APIMart key" for Kling 4.0 and
-  Gemini Omni Flash 1.2).
+  Gemini Omni Flash 1.2). Reference videos and audio never go to fal.
 
 ### Motion control
 
@@ -281,7 +284,9 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   Seedream 5.5's were read on 13 Nov 2026, FLUX 3.1 Image's on 4 Dec 2026 (by `resolution` only: $0.03 / $0.06 / $0.28
   at 1K / 2K / 4K, whatever the ratio or the number of references), HappyWan's on 8 Dec 2026 ($0.05 / $0.10 / $0.20 a
   second at 480p / 720p / 1080p on text-to-video and image-to-video, sound and frames included, and half that until
-  14 Dec 2026, 00:00 UTC), HappyWan Prime's on 9 Dec 2026 ($0.068 / $0.14 / $0.28 a second, the same offer).
+  14 Dec 2026, 00:00 UTC), HappyWan Prime's on 9 Dec 2026 ($0.068 / $0.14 / $0.28 a second, the same offer), FLUX 3.1
+  Video's on 10 Dec 2026 ($0.12 / $0.22 / $0.28 / $0.41 a second at 720p / 1080p / 1440p / 2160p on text-to-video and
+  image-to-video, sound included; $0.13 / $0.23 / $0.30 / $0.44 on reference-to-video, the references not billed).
   Ideogram 4.6's (20 Nov 2026) are per image by quality and by size: at medium (fal's default, the app sends no
   `quality`) $0.06 up to 2K (4,194,304 px), $0.12 above it ($0.20 for an edit). Every size the app sends is under 2K.
   Kling Image 4.0's (18 Nov 2026) say "$0.063 per units", Kling's own price for one image at 2K (fal's default),
@@ -294,8 +299,8 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   `inputImageUsd`), or per started megapixel of 1024 x 1024 (FLUX.1
   [dev] and [schnell], Z-Image, Qwen).
 - `estimateFalImageCost` / `estimateFalVideoCost` (`src/client/lib/fal-pricing.ts`) build the payload
-  the run would send and price it: the endpoint the frames pick (Luma and FLUX.3 Video Draft differ by
-  endpoint), the resolution and duration sent, audio on unless turned off. A request the builder refuses
+  the run would send and price it: the endpoint the frames or references pick (Luma, FLUX.3 Video Draft and FLUX 3.1
+  Video differ by endpoint), the resolution and duration sent, audio on unless turned off. A request the builder refuses
   has no estimate.
 - Motion control is priced by the reference video's length, read by the browser when the video is
   added. A video brought back from a draft has no known length, so no estimate.
@@ -311,8 +316,8 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
 
 - **Runs on fal record no cost.** fal returns none with a result; only the estimate before the run
   says what it should cost.
-- **Style references are not sent to fal.** A video with style references is refused on fal; prefer
-  OpenRouter in Settings for it.
+- **Style references are sent to fal for FLUX 3.1 Video only**, the one route with a reference endpoint
+  (`referenceToVideo`). Any other video with style references is refused on fal; prefer OpenRouter in Settings for it.
 - **No multipart uploads.** Videos above 90 MB are refused.
 - **The upload `PUT` host is assumed to be fal's CDN.** It is whatever `upload_url` fal returns, checked
   only for `https:` since it carries no key. The production CSP allows `fal.media`, `*.fal.media` and

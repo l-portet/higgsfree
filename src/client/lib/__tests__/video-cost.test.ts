@@ -248,6 +248,27 @@ describe("quoteVideo", () => {
     expect(usd(media).kie).toBeCloseTo((56 * 5 + 33.6 * 10) * 0.005);
   });
 
+  it("FLUX 3.1 Video, on OpenRouter and fal: the same list rates, so OpenRouter runs it; style references cost a little more on both", () => {
+    const m = video("black-forest-labs/flux-3-1-video");
+    const req = { prompt: "p", duration: 5, resolution: "1080p" as const, aspectRatio: "16:9" as const, audio: true };
+    const q = quoteVideo(m, req, BOTH, NOW);
+    expect(q.quotes.map((x) => x.provider)).toEqual(["openrouter", "fal"]);
+    expect(usd(q).openrouter).toBeCloseTo(1.1);
+    expect(usd(q).fal).toBeCloseTo(1.1);
+    expect(q).toMatchObject({ provider: "openrouter", reason: "tie" });
+    const refs = quoteVideo(m, { ...req, resolution: "4K", references: true }, BOTH, NOW);
+    expect(usd(refs).openrouter).toBeCloseTo(2.2);
+    expect(usd(refs).fal).toBeCloseTo(2.2);
+    expect(refs).toMatchObject({ provider: "openrouter", reason: "tie" });
+    // fal takes them too, on its reference endpoint.
+    expect(quoteVideo(m, { ...req, references: true }, { fal: true }, NOW)).toMatchObject({ provider: "fal", reason: "one-ready" });
+    // BFL takes a first frame or references, not both: fal says so before anything is sent.
+    const both = quoteVideo(m, { ...req, firstFrame: true, references: true }, BOTH, NOW);
+    expect(both.quotes.find((x) => x.provider === "fal")?.refusal).toBe("Takes frames or style references, not both");
+    // Reference videos and audio are not wired for it.
+    expect(quoteVideo(m, { ...req, referenceVideos: true }, BOTH, NOW).reason).toBe("none");
+  });
+
   it("sends reference videos and audio to kie.ai only", () => {
     const wan = video("alibaba/wan-3.0");
     const all = { openrouter: true, kie: true, apimart: true };

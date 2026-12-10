@@ -44,6 +44,7 @@ describe("provider choice", () => {
     expect(modelProviders(image("google/gemini-nano-banana-3"))).toEqual(["openrouter", "fal", "apimart", "revana", "replicate"]);
     expect(modelProviders(video("alibaba/happywan"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana"]);
     expect(modelProviders(video("alibaba/happywan-prime"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana", "replicate"]);
+    expect(modelProviders(video("black-forest-labs/flux-3-1-video"))).toEqual(["openrouter", "fal"]);
   });
 
   it("before prices: the first provider of the model with a key", () => {
@@ -491,6 +492,28 @@ describe("buildFalVideoPayload", () => {
       input: { prompt: "p", duration: 5, start_image_url: "data:f", end_image_url: "data:l", resolution: "1080p", audio: true },
       params: { duration: 5, resolution: "1080p", audio: true },
     });
+  });
+
+  it("FLUX 3.1 Video: whole seconds, the ratio on every endpoint, 2K / 4K as 1440p / 2160p, no sound field; style references on their own endpoint, never with a frame", () => {
+    const m = video("black-forest-labs/flux-3-1-video");
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 20, aspectRatio: "21:9", resolution: "2K", audio: false }, {})).toEqual({
+      endpoint: "blackforestlabs/flux-3.1/text-to-video",
+      input: { prompt: "p", duration: 20, aspect_ratio: "21:9", resolution: "1440p" },
+      params: { duration: 20, aspectRatio: "21:9", resolution: "2K" },
+    });
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 5, aspectRatio: "9:16", resolution: "4K" }, { firstFrame: "data:f" })).toEqual({
+      endpoint: "blackforestlabs/flux-3.1/image-to-video",
+      input: { prompt: "p", duration: 5, image_url: "data:f", aspect_ratio: "9:16", resolution: "2160p" },
+      params: { duration: 5, aspectRatio: "9:16", resolution: "4K" },
+    });
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 8, aspectRatio: "16:9" }, { references: ["data:a", "data:b"] })).toEqual({
+      endpoint: "blackforestlabs/flux-3.1/reference-to-video",
+      input: { prompt: "p", image_urls: ["data:a", "data:b"], duration: 8, aspect_ratio: "16:9", resolution: "1080p" },
+      params: { duration: 8, aspectRatio: "16:9", resolution: "1080p" },
+    });
+    expect(() => buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "data:f", references: ["data:a"] })).toThrow("Takes frames or style references, not both");
+    // A route without a reference endpoint still takes none.
+    expect(() => buildFalVideoPayload(video("alibaba/happywan"), { prompt: "p", duration: 5 }, { references: ["data:a"] })).toThrow("Takes no style references");
   });
 
   it("Kling 4.0: whole seconds, 720p or 1080p, no sound field; aspect ratio only without a frame", () => {
