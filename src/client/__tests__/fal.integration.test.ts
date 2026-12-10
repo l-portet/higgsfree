@@ -226,6 +226,28 @@ describe("fal videos", () => {
     expect(mock.fal("/blackforestlabs/flux-3.1/reference-to-video")).toHaveLength(1);
   });
 
+  it("MAGI-2 on fal: a frame without a prompt, and reference images and videos on its reference endpoint, the videos uploaded first", async () => {
+    setStoredFalKey(FAL_KEY);
+    const frame = await uploadImage();
+    const g = (await api.generateVideo({ prompt: "", model: "sand-ai/magi-2", duration: 6, aspectRatio: "9:16", firstFrame: frame, audio: false })).generations[0];
+    if (!g) throw new Error("no generation");
+    expect(g).toMatchObject({ provider: "fal", params: { duration: 6, audio: false } });
+    expect(mock.fal("/sand-ai/magi-2/image-to-video")[0]?.body).toEqual({ prompt: "", duration: 6, image_url: PNG_DATA_URL, generate_audio: false });
+    await waitFor(completed(g.id));
+    const [ref, clip] = [await uploadImage(), await uploadVideo()];
+    const r = (await api.generateVideo({ prompt: "the dog from image 1 runs", model: "sand-ai/magi-2", duration: 8, aspectRatio: "1:1", references: [ref], referenceVideos: [clip] })).generations[0];
+    if (!r) throw new Error("no generation");
+    expect(r).toMatchObject({ provider: "fal", params: { duration: 8, aspectRatio: "1:1" } });
+    expect(mock.fal("/sand-ai/magi-2/reference-to-video")[0]?.body).toEqual({
+      prompt: "the dog from image 1 runs",
+      duration: 8,
+      aspect_ratio: "1:1",
+      reference_image_urls: [PNG_DATA_URL],
+      reference_video_urls: [`${FAL_CDN}/files/ref-1.mp4`],
+    });
+    await waitFor(completed(r.id));
+  });
+
   it("a job fal reports as failed ends with fal's message", async () => {
     setStoredFalKey(FAL_KEY);
     const { generations } = await api.generateVideo({ prompt: "FAL_FAIL", model: "fal/gemini-omni-flash-1.1", duration: 8, resolution: "1080p", aspectRatio: "16:9" });

@@ -105,6 +105,9 @@ export interface FalVideoMedia {
   sourceVideo?: string;
   /** Data URLs of the style references, for a route with `referenceToVideo`. */
   references?: string[];
+  /** Public urls of the uploaded reference videos and audio, for a route whose `referenceFields` name them (MAGI-2). */
+  referenceVideos?: string[];
+  referenceAudios?: string[];
 }
 
 export interface FalVideoPayload extends FalPayload {
@@ -151,14 +154,21 @@ export function buildFalVideoPayload(model: VideoModel, req: FalVideoParams, med
 
   const hasFrames = Boolean(media.firstFrame || media.lastFrame);
   const refs = media.references ?? [];
+  const refVideos = media.referenceVideos ?? [];
+  const refAudios = media.referenceAudios ?? [];
+  const fields = route.referenceFields ?? { images: "image_urls" };
+  const anyRefs = refs.length > 0 || refVideos.length > 0 || refAudios.length > 0;
   if (refs.length && !route.referenceToVideo) throw badRequest("Takes no style references");
-  if (refs.length && hasFrames) throw badRequest("Takes frames or style references, not both");
+  if ((refVideos.length && !fields.videos) || (refAudios.length && !fields.audios) || (anyRefs && !route.referenceToVideo)) throw badRequest("Takes no reference video or audio");
+  if (anyRefs && hasFrames) throw badRequest("Takes frames or style references, not both");
   const bothFrames = Boolean(route.firstLastFrameToVideo && media.lastFrame);
   if (bothFrames && !media.firstFrame) throw badRequest(`${model.name} on fal needs a first frame with the last frame`);
-  const endpoint = refs.length ? route.referenceToVideo : bothFrames ? route.firstLastFrameToVideo : hasFrames ? route.imageToVideo : route.textToVideo;
+  const endpoint = anyRefs ? route.referenceToVideo : bothFrames ? route.firstLastFrameToVideo : hasFrames ? route.imageToVideo : route.textToVideo;
   if (!endpoint) throw badRequest(hasFrames ? `${model.name} on fal does not take a first frame` : `${model.name} on fal needs a first frame`);
   const input: Record<string, unknown> = { prompt, ...route.extra };
-  if (refs.length) input.image_urls = refs;
+  if (refs.length) input[fields.images] = refs;
+  if (refVideos.length && fields.videos) input[fields.videos] = refVideos;
+  if (refAudios.length && fields.audios) input[fields.audios] = refAudios;
   const params: VideoParams = { duration: snapDuration(model, req.duration) };
 
   if (route.duration) {

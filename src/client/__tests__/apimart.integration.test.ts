@@ -146,7 +146,7 @@ describe("APIMart videos", () => {
     expect(await api.getGeneration(g.id)).toMatchObject({ status: "completed", costUsd: 0.42 });
   });
 
-  it("MAGI-2, on APIMart only: frames and reference images there, a kie.ai key changes nothing, and a prompt always", async () => {
+  it("MAGI-2 without a fal key: frames and reference images on APIMart, a kie.ai key changes nothing; no frame without a prompt, no reference video", async () => {
     setStoredKey("test-key");
     await expect(video({ model: "sand-ai/magi-2" })).rejects.toMatchObject({ status: 401 });
     // kie.ai delisted it (29 Nov 2026): a kie key alone does not run it.
@@ -184,10 +184,14 @@ describe("APIMart videos", () => {
     });
     await waitFor(completed(r.id));
 
-    // APIMart needs a prompt with frames too, and the app sends it no reference videos or audio: both are refused up front.
-    await expect(video({ model: "sand-ai/magi-2", prompt: "", firstFrame: first })).rejects.toMatchObject({ status: 400, error: "MAGI-2 needs a prompt, with frames too" });
-    await expect(video({ model: "sand-ai/magi-2", referenceVideos: ["up_abcdefgh.mp4"] })).rejects.toMatchObject({ status: 400, error: "MAGI-2 does not take a reference video" });
-    await expect(video({ model: "sand-ai/magi-2", referenceAudios: ["up_abcdefgh.mp3"] })).rejects.toMatchObject({ status: 400, error: "MAGI-2 does not take reference audio" });
+    // APIMart needs a prompt with frames too, and the app sends it no reference videos or audio: fal takes both, so
+    // without a fal key both are refused before anything is created.
+    await expect(video({ model: "sand-ai/magi-2", prompt: "", firstFrame: first })).rejects.toMatchObject({ status: 400, error: "Needs a prompt" });
+    const clip = (await api.uploadVideo(new Blob([MP4], { type: "video/mp4" }))).media.id;
+    await expect(video({ model: "sand-ai/magi-2", referenceVideos: [clip] })).rejects.toMatchObject({
+      status: 400,
+      error: "MAGI-2 takes reference videos and audio on fal only. Add a fal key in Settings, or remove them.",
+    });
     expect(mock.apimart("/v1/videos/generations")).toHaveLength(2);
     expect(mock.kie("/api/v1/jobs/createTask")).toHaveLength(0);
     expect(mock.calls("/api/v1/videos")).toHaveLength(0);

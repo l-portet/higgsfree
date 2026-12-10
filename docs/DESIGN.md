@@ -164,7 +164,7 @@ There is no page chrome: the app is four views under one floating nav, with one 
   to that mode. The model chip is the only chip for it: in Edit and Upscale a 14 px `fg-subtle` glyph of the mode
   follows the name (the bar itself says the rest: Upscale's drop zone, Edit's "Say what to change"). A model can be
   in two modes: an image model that takes a source image creates and edits; a video model that takes reference
-  videos (Seedance 2.x, HappyWan / Prime, Wan 3.0 / Prime, Kling 4.0) creates and edits from a reference. Motion control is in Create,
+  videos (Seedance 2.x, HappyWan / Prime, Wan 3.0 / Prime, Kling 4.0, MAGI-2) creates and edits from a reference. Motion control is in Create,
   in its own picker group. Animate switches to Create, Edit video to Edit, Upscale to Upscale.
 - Composer chips: [⟨provider mark⟩ Nano Banana Pro ˅] [▭ 1:1] [◇ 1K] [− 1/4 +]. `+` adds
   reference images (up to the largest count any model takes; the picker dims models that cannot take what is
@@ -197,7 +197,8 @@ There is no page chrome: the app is four views under one floating nav, with one 
 - Video Edit lists two picker groups: **Editors** (`caps.videoEdit`: the clip changed, its length kept) and **From a
   reference** (models with reference videos: the clip goes as reference video 1 and a new clip is made, so aspect
   ratio, duration (with a "match the video" option), resolution, Sound and count stay; the clip must fit the model's
-  reference limit and a kie.ai key is needed, said in a danger note otherwise). A first switch to Edit lands on the
+  reference limit and a key for a provider that takes reference videos is needed, kie.ai or fal for MAGI-2, said in a
+  danger note otherwise). A first switch to Edit lands on the
   default editor.
 - Video editing (`caps.videoEdit`; in the Edit mode's "Editors" group): `+`
   offers one item, "Video to edit" (Film icon), with the model's limits in the caption ("Takes clips up to 15 s."); a

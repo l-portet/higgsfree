@@ -95,6 +95,9 @@ const HAPPYWAN_PRIME: FalPrice = {
 // references are not billed.
 const FLUX_3_1_VIDEO: FalPrice = { unit: "second", usd: { "720p": 0.12, "1080p": 0.22, "2K": 0.28, "4K": 0.41 } };
 const FLUX_3_1_VIDEO_REFERENCE: FalPrice = { unit: "second", usd: { "720p": 0.13, "1080p": 0.23, "2K": 0.3, "4K": 0.44 } };
+// MAGI-2 (read 10 Dec 2026): $0.10 per second of output at 1080p (its only resolution), the same on all three endpoints;
+// fal names no other charge (sound, references).
+const MAGI_2: FalPrice = { unit: "second", usd: 0.1 };
 // 2K and 4K are fal's 1440p and 2160p.
 const LTX_2_3: FalPrice = { unit: "second", usd: { "1080p": 0.08, "2K": 0.16, "4K": 0.32 } };
 
@@ -155,6 +158,9 @@ export const FAL_PRICES: Record<string, FalPrice> = {
   "blackforestlabs/flux-3.1/text-to-video": FLUX_3_1_VIDEO,
   "blackforestlabs/flux-3.1/image-to-video": FLUX_3_1_VIDEO,
   "blackforestlabs/flux-3.1/reference-to-video": FLUX_3_1_VIDEO_REFERENCE,
+  "sand-ai/magi-2/text-to-video": MAGI_2,
+  "sand-ai/magi-2/image-to-video": MAGI_2,
+  "sand-ai/magi-2/reference-to-video": MAGI_2,
   "alibaba/happy-wan/text-to-video": HAPPYWAN,
   "alibaba/happy-wan/image-to-video": HAPPYWAN,
   "alibaba/happy-wan/prime/text-to-video": HAPPYWAN_PRIME,

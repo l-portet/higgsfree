@@ -74,19 +74,20 @@ Most families need a prompt. Every family refuses a last frame without a first o
 unless it takes them (Seedance, Wan 3.0, HappyWan, Kling 4.0, Gemini Omni Flash 1.2, MAGI-2). Reference videos and audio are
 refused too: APIMart's models take them as public urls (`video_urls`, `audio_urls`), but the app uploads only
 images here (`/v1/uploads/videos` and `/audios` were 404s in Oct 2026; they answer since Nov 2026 and are not wired
-yet), so they run on kie.ai (docs/KIE.md).
+yet), so they run on kie.ai (docs/KIE.md), or on fal for MAGI-2.
 
-MAGI-2 (`magi-2`), Sand AI's model, runs only here: kie.ai, which listed it on 26 Nov 2026, delisted it on 29 Nov 2026.
+MAGI-2 (`magi-2`), Sand AI's model, runs here and on fal (since 30 Nov 2026): kie.ai, which listed it on 26 Nov 2026,
+delisted it on 29 Nov 2026.
 APIMart listed it on 27 Nov 2026; its doc page (`docs.apimart.ai/en/api-reference/videos/magi-2/generation.md`, read
 that day) has text to video, image to video (a first frame and an optional last one) and reference to video (up to 10
 reference images, 5 videos and 5 audio clips) on one model, the mode picked by the inputs. The app sends frames in their
 own fields (`first_frame_image`, `last_frame_image`) and no ratio with them (APIMart's image to video follows the first
 frame, and takes no 21:9), and reference images as `reference_image` roles with `omni_reference_task_type: "reference"`
 (bare `image_urls` would be read as frames) and the ratio; the app sends 4 at most. A prompt (up to 15,000 characters) is
-needed in every mode, so the composer asks for one with frames too (`caps.promptRequired`). `duration` is 4–30 s (5 by
-default), `resolution` only `1080p`, `generate_audio` on by default. Not sent: `seed`, `nsfw_check` (off by default), the
-`audio` and `seconds` aliases, and reference videos and audio (`video_urls`, `audio_urls`): the app uploads none here,
-and with kie.ai gone no provider runs them, so MAGI-2 offers none.
+needed in every mode, so a frame without one goes to fal, which takes it (and is refused here without a fal key).
+`duration` is 4–30 s (5 by default), `resolution` only `1080p`, `generate_audio` on by default. Not sent: `seed`,
+`nsfw_check` (off by default), the `audio` and `seconds` aliases, and reference videos and audio (`video_urls`,
+`audio_urls`): the app uploads none here, so they run on fal ([MODELS.md](MODELS.md#fal-only-video-models)).
 
 HappyWan (`happywan`, Alibaba's model after Wan 3.0) was read on 8 Dec 2026 from
 `docs.apimart.ai/en/api-reference/videos/happywan/generation.md` and `apimart.ai/model/happywan` ("available on
@@ -193,7 +194,7 @@ APIMart key it runs here.
 MAGI-2 (`magi-2`, read 27 Nov 2026 from the catalog and `api.apimart.ai/api/pricing/model?model=magi-2`) costs $0.08 a
 second at Gold, one rate (the catalog's `default` tier) for its one resolution, 1080p, with or without sound. Its
 entry has no `input_material_prices` (Grok Imagine's has a per-image and per-second input fee) and the per-model API no
-input fee, so reference images add nothing. It is MAGI-2's only provider since kie.ai delisted it (29 Nov 2026).
+input fee, so reference images add nothing. That is below fal's $0.10, so with both keys APIMart runs what it takes.
 
 The exceptions are Gemini Omni Flash 1.2 (`gemini-omni-1.2-flash`) and GPT Image 2.6 (`gpt-image-2.6`), which
 neither the catalog nor their model pages priced on 30 Oct 2026, and GPT Image 2.6 Flare (`gpt-image-2.6-flare`) and Sunburst (`gpt-image-2.6-sunburst`),

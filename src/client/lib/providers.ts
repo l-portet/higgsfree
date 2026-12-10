@@ -58,6 +58,23 @@ export function modelProviders(m: ModelRoutes): ProviderId[] {
   return out;
 }
 
+/**
+ * Who takes a model's reference videos and audio, as uploaded files: fal on a route whose `referenceFields` name them
+ * (MAGI-2), and kie.ai. The others refuse them (OpenRouter and APIMart have no route for them here).
+ */
+export function mediaReferenceProviders(m: Pick<VideoModel, "fal" | "kie">): ProviderId[] {
+  const out: ProviderId[] = [];
+  if (m.fal?.referenceFields?.videos || m.fal?.referenceFields?.audios) out.push("fal");
+  if (m.kie) out.push("kie");
+  return out;
+}
+
+/** "kie.ai", "fal or kie.ai": where a model's reference videos and audio run. */
+export function providerNames(providers: ProviderId[]): string {
+  const names = providers.map((p) => PROVIDER_NAME[p]);
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}` : (names[0] ?? "");
+}
+
 export interface ProviderChoice {
   /** Who runs it; undefined when no provider of the model has a key. */
   provider?: ProviderId;
@@ -85,8 +102,7 @@ export function keyToAsk(m: ModelRoutes, keys: ProviderKeys): ProviderId | undef
 
 /** "fal, kie.ai" → "a fal or kie.ai key": the article follows the first name. */
 export function keyPhrase(providers: ProviderId[]): string {
-  const names = providers.map((p) => PROVIDER_NAME[p]);
-  const list = names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}` : (names[0] ?? "");
+  const list = providerNames(providers);
   return `${/^[aeiou]/i.test(list) ? "an" : "a"} ${list} key`;
 }
 

@@ -21,7 +21,7 @@ import * as fal from "../fal";
 import { buildFalVideoPayload } from "../fal-payloads";
 import { isTaskProvider, TASK_PROVIDERS, type TaskProvider } from "../task-providers";
 import { publish } from "../live";
-import { keyPhrase, modelProviders } from "../providers";
+import { keyPhrase, mediaReferenceProviders, modelProviders, providerNames } from "../providers";
 import { errorMessage, log } from "../log";
 import { newGenerationId, outputMediaId } from "../media-ids";
 import { parseMp4MetaFromRanges } from "../mp4-meta";
@@ -198,13 +198,18 @@ async function prepareVideo(req: VideoGenerateRequest): Promise<PreparedVideo> {
       videoWidth: source?.width,
       videoHeight: source?.height,
     }, req.provider) ?? keyed;
-  // Only kie.ai takes reference videos and audio: it is the one provider here with an upload for them. When it has a
-  // key but refuses the request, it runs anyway, so its check below says why.
-  const kieKey = keyFor("kie");
-  if (mediaRefs && provider !== "kie") {
-    if (!model.kie || !kieKey) throw badRequest(`${model.name} takes reference videos and audio on kie.ai only. Add a kie.ai key in Settings, or remove them.`);
-    provider = "kie";
-    key = kieKey;
+  // Reference videos and audio go up as files, to kie.ai or to fal where its route names fields for them (MAGI-2): the
+  // providers here with an upload for them. When one has a key but refuses the request, it runs anyway, so its check
+  // below says why.
+  const mediaTakers = mediaReferenceProviders(model);
+  if (mediaRefs && !mediaTakers.includes(provider)) {
+    const taker = mediaTakers.find((p) => keyFor(p));
+    const takerKey = taker && keyFor(taker);
+    if (!taker || !takerKey) {
+      throw badRequest(`${model.name} takes reference videos and audio on ${providerNames(mediaTakers)} only. Add ${keyPhrase(mediaTakers)} in Settings, or remove them.`);
+    }
+    provider = taker;
+    key = takerKey;
   }
 
   const frames: { firstFrame?: string; lastFrame?: string } = {};
@@ -221,16 +226,25 @@ async function prepareVideo(req: VideoGenerateRequest): Promise<PreparedVideo> {
     const { motionVideo, sourceVideo } = inputs;
     // Style references go inline as data URLs, like frames (a route with `referenceToVideo`: FLUX 3.1 Video).
     const references = await inputDataUrls(inputs.referenceImages ?? []);
+    // Reference videos and audio go up to fal's storage at submit, like the motion video (a route with `referenceFields`: MAGI-2).
+    const pending = (ids: string[]): string[] => ids.map(() => "pending-upload");
     const payload = buildFalVideoPayload(
       model,
       { prompt, duration: req.duration, aspectRatio: req.aspectRatio, resolution: req.resolution, audio: req.audio, orientation: req.orientation, upscale: req.upscale, creative: req.creative },
-      { ...frames, ...(references.length ? { references } : {}), ...(motionVideo ? { motionVideo: "pending-upload" } : {}), ...(sourceVideo ? { sourceVideo: "pending-upload" } : {}) },
+      {
+        ...frames,
+        ...(references.length ? { references } : {}),
+        ...(refVideos.length ? { referenceVideos: pending(refVideos) } : {}),
+        ...(refAudios.length ? { referenceAudios: pending(refAudios) } : {}),
+        ...(motionVideo ? { motionVideo: "pending-upload" } : {}),
+        ...(sourceVideo ? { sourceVideo: "pending-upload" } : {}),
+      },
     );
     // Both go in `video_url`: the reference video's movement, or the video being edited.
     const video = motionVideo ?? sourceVideo;
     return {
       id, provider, model, prompt, inputs, params: payload.params,
-      summary: `endpoint=${payload.endpoint} duration=${payload.params.duration}s res=${payload.params.resolution ?? "-"} ar=${payload.params.aspectRatio ?? "-"} refs=${references.length}`,
+      summary: `endpoint=${payload.endpoint} duration=${payload.params.duration}s res=${payload.params.resolution ?? "-"} ar=${payload.params.aspectRatio ?? "-"} refs=${references.length}+${refVideos.length}v+${refAudios.length}a`,
       submit: async (signal) => {
         const input = { ...payload.input };
         if (video) {
@@ -238,6 +252,17 @@ async function prepareVideo(req: VideoGenerateRequest): Promise<PreparedVideo> {
           if (!blob) throw badRequest(`${motionVideo ? "Reference video" : "Video to edit"} is no longer in the library (${video})`);
           input.video_url = await fal.upload(key, blob, video, signal);
         }
+        const uploadAll = (ids: string[], label: string): Promise<string[]> =>
+          Promise.all(
+            ids.map(async (id) => {
+              const blob = await getMediaBlob(id);
+              if (!blob) throw badRequest(`${label} is no longer in the library (${id})`);
+              return fal.upload(key, blob, id, signal);
+            }),
+          );
+        const fields = model.fal?.referenceFields;
+        if (refVideos.length && fields?.videos) input[fields.videos] = await uploadAll(refVideos, "Reference video");
+        if (refAudios.length && fields?.audios) input[fields.audios] = await uploadAll(refAudios, "Reference audio");
         const queued = await fal.submit(key, payload.endpoint, input, signal);
         return { jobId: queued.requestId, pollingUrl: queued.statusUrl };
       },

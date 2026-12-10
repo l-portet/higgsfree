@@ -146,6 +146,14 @@ describe("estimateFalVideoCost", () => {
     expect(estimateFalVideoCost(m, { duration: 5, resolution: "1080p", references: true, firstFrame: true })).toBeUndefined();
   });
 
+  it("MAGI-2: $0.10 a second on all three endpoints, sound on or off, its references not billed", () => {
+    const m = video("sand-ai/magi-2");
+    expect(estimateFalVideoCost(m, { duration: 10 })).toBeCloseTo(1);
+    expect(estimateFalVideoCost(m, { duration: 30, audio: false, firstFrame: true, lastFrame: true })).toBeCloseTo(3);
+    expect(estimateFalVideoCost(m, { duration: 5, references: true, referenceVideos: true, referenceAudios: true })).toBeCloseTo(0.5);
+    expect(estimateFalVideoCost(m, { duration: 5, firstFrame: true, referenceVideos: true })).toBeUndefined();
+  });
+
   it("motion control: by the reference video's length, none while it is unknown", () => {
     const motion = video("fal/kling-v3-pro-motion-control");
     expect(estimateFalVideoCost(motion, { duration: 0, videoSec: 7.5 })).toBeCloseTo(1.26);

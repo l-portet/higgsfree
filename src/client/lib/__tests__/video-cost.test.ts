@@ -103,22 +103,28 @@ describe("quoteVideo", () => {
     expect(quoteVideo(s15, { prompt: "a fox", duration: 5 }, { openrouter: true, fal: true, kie: true }, NOW)).toMatchObject({ quotes: [{ provider: "apimart", noKey: true }], reason: "none" });
   });
 
-  it("MAGI-2, on APIMart only (kie.ai delisted it): no reference videos or audio, and no frame without a prompt", () => {
+  it("MAGI-2, on fal and APIMart (kie.ai delisted it): APIMart is cheaper; reference videos and audio, and a frame without a prompt, go to fal", () => {
     const magi = video("sand-ai/magi-2");
     const all = { openrouter: true, fal: true, kie: true, apimart: true, revana: true, bytedance: true, replicate: true };
-    // 10 s at 1080p: $0.80 on APIMart, with or without sound, with frames or reference images.
+    // 10 s at 1080p: $0.80 on APIMart, $1.00 on fal, with or without sound, with frames or reference images.
     const q = quoteVideo(magi, { prompt: "a fox", duration: 10, resolution: "1080p", aspectRatio: "16:9" }, all, NOW);
-    expect(q).toMatchObject({ provider: "apimart", reason: "only" });
-    expect(usd(q)).toEqual({ apimart: expect.closeTo(0.8) });
-    expect(quoteVideo(magi, { prompt: "a fox", duration: 10, audio: false, references: true }, all, NOW)).toMatchObject({ provider: "apimart", reason: "only" });
-    expect(quoteVideo(magi, { prompt: "a fox", duration: 5, firstFrame: true, lastFrame: true }, all, NOW)).toMatchObject({ provider: "apimart", reason: "only" });
-    // Nobody runs reference videos and audio, nor a frame without a prompt (the composer and the engine refuse both first).
+    expect(q).toMatchObject({ provider: "apimart", reason: "cheaper" });
+    expect(q.quotes.map((x) => x.provider)).toEqual(["fal", "apimart"]);
+    expect(usd(q)).toEqual({ fal: expect.closeTo(1), apimart: expect.closeTo(0.8) });
+    expect(quoteVideo(magi, { prompt: "a fox", duration: 10, audio: false, references: true }, all, NOW)).toMatchObject({ provider: "apimart", reason: "cheaper" });
+    expect(quoteVideo(magi, { prompt: "a fox", duration: 5, firstFrame: true, lastFrame: true }, all, NOW)).toMatchObject({ provider: "apimart", reason: "cheaper" });
+    // Only fal takes reference videos and audio (the output alone is billed), and a frame without a prompt.
     const media = quoteVideo(magi, { prompt: "a fox", duration: 10, referenceVideos: true, referenceVideoSec: 12, referenceAudios: true }, all, NOW);
-    expect(media).toMatchObject({ reason: "none", quotes: [{ provider: "apimart", refusal: "Takes no uploaded video or audio" }] });
+    expect(media).toMatchObject({ provider: "fal", reason: "one-ready" });
+    expect(usd(media).fal).toBeCloseTo(1);
+    expect(media.quotes.find((x) => x.provider === "apimart")?.refusal).toBe("Takes no uploaded video or audio");
     const noPrompt = quoteVideo(magi, { prompt: "", duration: 5, firstFrame: true }, all, NOW);
-    expect(noPrompt).toMatchObject({ reason: "none", quotes: [{ provider: "apimart", refusal: "Needs a prompt" }] });
+    expect(noPrompt).toMatchObject({ provider: "fal", reason: "one-ready" });
+    expect(noPrompt.quotes.find((x) => x.provider === "apimart")?.refusal).toBe("Needs a prompt");
+    // Without a fal key, nobody runs those.
+    expect(quoteVideo(magi, { prompt: "", duration: 5, firstFrame: true }, { apimart: true }, NOW)).toMatchObject({ reason: "none" });
     // No other key runs it.
-    expect(quoteVideo(magi, { prompt: "a fox", duration: 5 }, { openrouter: true, fal: true, kie: true, revana: true, bytedance: true, replicate: true }, NOW)).toMatchObject({ reason: "none" });
+    expect(quoteVideo(magi, { prompt: "a fox", duration: 5 }, { openrouter: true, kie: true, revana: true, bytedance: true, replicate: true }, NOW)).toMatchObject({ reason: "none" });
   });
 
   it("Gemini Omni Flash 1.2, on fal, kie.ai and APIMart: kie is the cheapest, fal takes no style references, APIMart no length and no price yet", () => {
