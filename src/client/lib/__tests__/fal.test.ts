@@ -45,6 +45,7 @@ describe("provider choice", () => {
     expect(modelProviders(video("alibaba/happywan"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana"]);
     expect(modelProviders(video("alibaba/happywan-prime"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana", "replicate"]);
     expect(modelProviders(video("black-forest-labs/flux-3-1-video"))).toEqual(["openrouter", "fal"]);
+    expect(modelProviders(video("sand-ai/magi-2"))).toEqual(["fal", "apimart"]);
   });
 
   it("before prices: the first provider of the model with a key", () => {
@@ -514,6 +515,31 @@ describe("buildFalVideoPayload", () => {
     expect(() => buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "data:f", references: ["data:a"] })).toThrow("Takes frames or style references, not both");
     // A route without a reference endpoint still takes none.
     expect(() => buildFalVideoPayload(video("alibaba/happywan"), { prompt: "p", duration: 5 }, { references: ["data:a"] })).toThrow("Takes no style references");
+  });
+
+  it("MAGI-2: whole seconds, no resolution, `generate_audio`, the ratio without a frame only; references of every kind as `reference_*_urls` on its reference endpoint", () => {
+    const m = video("sand-ai/magi-2");
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 30, aspectRatio: "21:9", resolution: "1080p", audio: false }, {})).toEqual({
+      endpoint: "sand-ai/magi-2/text-to-video",
+      input: { prompt: "p", duration: 30, aspect_ratio: "21:9", generate_audio: false },
+      params: { duration: 30, aspectRatio: "21:9", audio: false },
+    });
+    // A frame needs no prompt here; the clip's ratio is left to fal.
+    expect(buildFalVideoPayload(m, { prompt: "", duration: 5, aspectRatio: "9:16", audio: true }, { firstFrame: "data:f", lastFrame: "data:l" })).toEqual({
+      endpoint: "sand-ai/magi-2/image-to-video",
+      input: { prompt: "", duration: 5, image_url: "data:f", end_image_url: "data:l", generate_audio: true },
+      params: { duration: 5, audio: true },
+    });
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 8, aspectRatio: "1:1" }, { references: ["data:a"], referenceVideos: ["https://v"], referenceAudios: ["https://a"] })).toEqual({
+      endpoint: "sand-ai/magi-2/reference-to-video",
+      input: { prompt: "p", reference_image_urls: ["data:a"], reference_video_urls: ["https://v"], reference_audio_urls: ["https://a"], duration: 8, aspect_ratio: "1:1" },
+      params: { duration: 8, aspectRatio: "1:1" },
+    });
+    // Audio alone goes there too; never with a frame.
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { referenceAudios: ["https://a"] }).endpoint).toBe("sand-ai/magi-2/reference-to-video");
+    expect(() => buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "data:f", referenceVideos: ["https://v"] })).toThrow("Takes frames or style references, not both");
+    // FLUX 3.1 Video's route names no fields for them.
+    expect(() => buildFalVideoPayload(video("black-forest-labs/flux-3-1-video"), { prompt: "p", duration: 5 }, { referenceVideos: ["https://v"] })).toThrow("Takes no reference video or audio");
   });
 
   it("Kling 4.0: whole seconds, 720p or 1080p, no sound field; aspect ratio only without a frame", () => {

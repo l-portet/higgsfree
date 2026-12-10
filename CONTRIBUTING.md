@@ -107,7 +107,8 @@ If you change one, change the type first, then both sides. Keep `src/shared` dep
   `high` on OpenRouter). Style references count where they change the rate: FLUX 3.1 Video costs more with them on
   OpenRouter (`estCostPerSecReferenceUsd`) and fal (its reference endpoint's own price). Reference videos count where the provider bills them: kie.ai adds their
   length to the clip's for Seedance, Wan 3.0, HappyWan and Kling 4.0, and bills it on top of the clip at a lower rate
-  for HappyWan Prime (`referenceVideoAmount`). If you change an estimate, say where the number came from.
+  for HappyWan Prime (`referenceVideoAmount`); fal bills MAGI-2's output alone, whatever references it takes. If you change
+  an estimate, say where the number came from.
 
 ## Adding or updating a model
 

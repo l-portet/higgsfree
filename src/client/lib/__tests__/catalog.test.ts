@@ -10,6 +10,7 @@ import {
   findVideoModel, IMAGE_ASPECT_RATIOS, IMAGE_MODELS, PROVIDER_LABEL, snapDuration, VIDEO_ASPECT_RATIOS, VIDEO_MODELS,
 } from "@shared/models";
 import { IMAGES_SIZE_BY_ASPECT } from "../payloads";
+import { mediaReferenceProviders } from "../providers";
 
 const VISIBLE_VIDEO = VIDEO_MODELS.filter((m) => !m.hidden);
 const HIDDEN_VIDEO = VIDEO_MODELS.filter((m) => m.hidden);
@@ -456,13 +457,36 @@ describe("fal routes", () => {
     expect(m?.offOpenRouter ?? m?.kie ?? m?.apimart ?? m?.revana ?? m?.bytedance ?? m?.replicate).toBeUndefined();
   });
 
-  it("MAGI-2 is on APIMart only, since kie.ai delisted it, needs a prompt with frames too, and is not verified", () => {
+  it("MAGI-2 is on APIMart and fal (kie.ai delisted it), with reference videos and audio on fal, a frame without a prompt, and is not verified", () => {
     const m = findVideoModel("sand-ai/magi-2");
-    expect(m?.apimart).toEqual({ family: "magi2", model: "magi-2" });
-    expect(m?.kie ?? m?.fal ?? m?.revana ?? m?.bytedance ?? m?.replicate).toBeUndefined();
-    expect(m).toMatchObject({ provider: "sand-ai", offOpenRouter: true, verified: false, resolutions: ["1080p"], estCostPerSecUsd: {} });
-    // Reference videos and audio, and a frame without a prompt, ran on kie.ai only.
-    expect(m?.caps.mediaReferences).toBeUndefined();
-    expect(m?.caps.promptRequired).toBe(true);
+    if (!m) throw new Error("catalog changed");
+    expect(m.apimart).toEqual({ family: "magi2", model: "magi-2" });
+    expect(m.fal).toEqual({
+      textToVideo: "sand-ai/magi-2/text-to-video",
+      imageToVideo: "sand-ai/magi-2/image-to-video",
+      referenceToVideo: "sand-ai/magi-2/reference-to-video",
+      referenceFields: { images: "reference_image_urls", videos: "reference_video_urls", audios: "reference_audio_urls" },
+      endImage: true,
+      duration: "number",
+      aspect: "text",
+      audio: "generate_audio",
+    });
+    expect(m.kie ?? m.revana ?? m.bytedance ?? m.replicate).toBeUndefined();
+    expect(m).toMatchObject({ provider: "sand-ai", offOpenRouter: true, verified: false, resolutions: ["1080p"], estCostPerSecUsd: {}, omitAspectRatioOnI2v: true });
+    // fal takes reference videos and audio (5 of each, 30 s of each in all) and a frame without a prompt; APIMart neither.
+    expect(m.caps.mediaReferences).toEqual({ videos: 5, audios: 5, maxSec: 30 });
+    expect(m.caps.promptRequired).toBeUndefined();
+    expect(mediaReferenceProviders(m)).toEqual(["fal"]);
+  });
+
+  it("every model that takes reference videos or audio has a provider that takes them as files (kie.ai, or fal's reference fields)", () => {
+    for (const m of VIDEO_MODELS.filter((v) => v.caps.mediaReferences)) expect(mediaReferenceProviders(m), m.id).not.toEqual([]);
+    const takers = (id: string): string[] => {
+      const m = findVideoModel(id);
+      if (!m) throw new Error(`catalog has no ${id}`);
+      return mediaReferenceProviders(m);
+    };
+    expect(takers("alibaba/happywan")).toEqual(["kie"]); // its fal route takes none
+    expect(takers("black-forest-labs/flux-3-1-video")).toEqual([]); // style references only
   });
 });

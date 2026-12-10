@@ -1601,7 +1601,9 @@ export const VIDEO_MODELS: VideoModel[] = [
     description: "Sand AI's newest, up to 30s at 1080p with sound",
     featured: false,
     badges: ["new"],
-    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, promptRequired: true },
+    // Reference videos and audio (MP4 / MOV and MP3 / WAV, 2–30 s each, 30 s of each in all) run on fal only. A frame
+    // needs no prompt there (APIMart needs one in every mode, so such a run goes to fal).
+    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, mediaReferences: { videos: 5, audios: 5, maxSec: 30 } },
     durations: { min: 4, max: 30, step: 1 },
     defaultDuration: 5,
     resolutions: ["1080p"],
@@ -1610,10 +1612,22 @@ export const VIDEO_MODELS: VideoModel[] = [
     omitAspectRatioOnI2v: true,
     estCostPerSecUsd: {},
     verified: false,
-    // Not on OpenRouter nor fal: APIMart only (since 27 Nov 2026), on one model. kie.ai delisted it on 29 Nov 2026, and
-    // with it the only route for reference videos and audio and for a frame without a prompt (APIMart needs one in every
-    // mode). Revana lists it too, not routed yet.
+    // Not on OpenRouter: APIMart (since 27 Nov 2026) and fal (since 30 Nov 2026), after kie.ai delisted it on 29 Nov 2026.
+    // APIMart ($0.08 a second) runs what both take; fal ($0.10) what only it takes. Revana lists it too, not routed yet.
     offOpenRouter: true,
+    // fal: no `resolution` field (1080p only); `aspect_ratio` without a frame (its image-to-video lists one too, 16:9 by
+    // default, which the app leaves alone as on APIMart). `enable_prompt_expansion`, `seed` and `enable_safety_checker`
+    // are left at fal's defaults.
+    fal: {
+      textToVideo: "sand-ai/magi-2/text-to-video",
+      imageToVideo: "sand-ai/magi-2/image-to-video",
+      referenceToVideo: "sand-ai/magi-2/reference-to-video",
+      referenceFields: { images: "reference_image_urls", videos: "reference_video_urls", audios: "reference_audio_urls" },
+      endImage: true,
+      duration: "number",
+      aspect: "text",
+      audio: "generate_audio",
+    },
     apimart: { family: "magi2", model: "magi-2" },
   },
   {

@@ -26,7 +26,7 @@ export interface VideoQuoteRequest {
   lastFrame?: boolean;
   /** Style references are attached: fal takes them only on a `referenceToVideo` endpoint (FLUX 3.1 Video). */
   references?: boolean;
-  /** Reference videos / audio are attached: only kie.ai takes them (as uploaded files). */
+  /** Reference videos / audio are attached: kie.ai takes them, and fal where its route names fields for them (MAGI-2), as uploaded files. */
   referenceVideos?: boolean;
   referenceAudios?: boolean;
   /** How long the reference videos run together, when known: they are billed too. */
@@ -95,8 +95,8 @@ function priceOn(provider: ProviderId, model: VideoModel, req: VideoQuoteRequest
       if (req.referenceVideos || req.referenceAudios) return { refusal: "Takes no reference video or audio" };
       return { usd: openRouterUsd(model, req) };
     case "fal":
-      if (req.referenceVideos || req.referenceAudios) return { refusal: "Takes no reference video or audio" };
-      // Style references go to a route's reference endpoint (FLUX 3.1 Video); a route without one takes none.
+      if ((req.referenceVideos && !model.fal?.referenceFields?.videos) || (req.referenceAudios && !model.fal?.referenceFields?.audios)) return { refusal: "Takes no reference video or audio" };
+      // Style references go to a route's reference endpoint (FLUX 3.1 Video, MAGI-2); a route without one takes none.
       if (req.references && !model.fal?.referenceToVideo) return { refusal: "Takes no style references" };
       return quoted(() => falVideoPayloadFor(model, req), () => estimateFalVideoCost(model, req, now));
     case "kie":

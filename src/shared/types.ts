@@ -341,6 +341,11 @@ export interface FalVideoRoute {
   firstLastFrameToVideo?: string;
   /** Style references go to this endpoint instead, as `image_urls`, never with a frame (FLUX 3.1 Video). Absent = fal takes none. */
   referenceToVideo?: string;
+  /**
+   * The fields `referenceToVideo` takes, when not `image_urls` alone: `videos` / `audios` when it takes reference videos /
+   * audio too, uploaded to fal's storage (MAGI-2's `reference_image_urls`, `reference_video_urls`, `reference_audio_urls`).
+   */
+  referenceFields?: { images: string; videos?: string; audios?: string };
   /** How `duration` is written: `5`, `"5"` or `"5s"`. Absent = never sent. */
   duration?: "number" | "string" | "seconds";
   /** Where `aspect_ratio` is accepted. Absent = never sent. */

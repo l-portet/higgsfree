@@ -17,7 +17,7 @@ The tables below are the curated catalog as OpenRouter listed it on 14 Oct 2026;
 runtime. Models that run on fal, only there or as well, are listed under [fal models](#fal-models).
 
 Curated today: 29 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 54 video models, of which 52 are offered
-(20 fal-only, 2 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 52 are [video editors](#video-editing)) and 2
+(21 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 52 are [video editors](#video-editing)) and 2
 are hidden.
 
 **Legend**
@@ -233,13 +233,14 @@ OpenRouter. Reference videos and audio, which both take, are not wired; nor are 
 **Reference videos and audio** (`caps.mediaReferences`): HappyWan and HappyWan Prime (10 videos and 10 audio clips, 45 s of each),
 Wan 3.0 and Wan 3.0 Prime (5 videos and 5 audio clips, 15 s of each), Seedance 2.0, 2.0 Fast and 2.0 Mini (3 and 3, 15 s), Seedance 2.5 (10 and 10, 30 s) and Kling 4.0
 (5 videos, 30 s, no audio) take MP4 / MOV / WebM clips and MP3 / WAV audio besides reference images, never with
-frames. They run on kie.ai only (docs/KIE.md): OpenRouter's `input_references` lists `video_url` and `audio_url`
+frames. They run on kie.ai (docs/KIE.md): OpenRouter's `input_references` lists `video_url` and `audio_url`
 parts but documents no inline data, and the app uploads only images to APIMart (it has video and audio uploads since
-Nov 2026, not wired yet; see [APIMART.md](APIMART.md#known-gaps)).
+Nov 2026, not wired yet; see [APIMART.md](APIMART.md#known-gaps)). MAGI-2's (5 videos and 5 audio clips, 30 s of each)
+run on fal, uploaded to fal's storage first (`referenceFields`, [FAL.md](FAL.md#video-fields-buildfalvideopayload)).
 
-Not on OpenRouter: Gemini Omni Flash 1.1, Kling 4.0, Kling 3.0 Motion Control, FLUX.3 Max and FLUX.3 Video Draft run on fal, Gemini Omni Flash 1.2 and PixVerse 6 Max on fal, kie.ai and APIMart (see
-[fal models](#fal-models)); Seedance 1.5 Pro, which OpenRouter retired on 11 Nov 2026, and MAGI-2, which kie.ai delisted
-on 29 Nov 2026, run on APIMart only (see [APIMart-only video models](#apimart-only-video-models)); Kling 3.0 Pro and
+Not on OpenRouter: Gemini Omni Flash 1.1, Kling 4.0, Kling 3.0 Motion Control, FLUX.3 Max and FLUX.3 Video Draft run on fal, Gemini Omni Flash 1.2 and PixVerse 6 Max on fal, kie.ai and APIMart,
+MAGI-2, which kie.ai delisted on 29 Nov 2026, on fal and APIMart (see [fal models](#fal-models)); Seedance 1.5 Pro,
+which OpenRouter retired on 11 Nov 2026, runs on APIMart only (see [APIMart-only video models](#apimart-only-video-models)); Kling 3.0 Pro and
 Standard, Kling O1, Wan 2.7 and Wan 2.6, which OpenRouter delisted by 3 Dec 2026, run on other providers (see
 [Off OpenRouter, on other providers](#off-openrouter-on-other-providers)); Higgsfield Genjutsu
 and Seedance 2.5 Draft and Edit are not in the app.
@@ -310,6 +311,7 @@ brackets are the values fal receives when they differ from the app's.
 | **Vidu Q4** <sub>NEW</sub> | `fal/vidu-q4` | `fal-ai/vidu/q4/image-to-video` | – | ✓ | – | – | 720p / 1080p / 2K / 4K (default 720p) | 3–16 (default 5) | not sent (follows the frame) |
 | **LTX 2.3** | `fal/ltx-2.3` | `fal-ai/ltx-2.3/text-to-video` · `…/image-to-video` | ✓ | ✓ | ✓ | ✓ | 1080p / 2K [`1440p`] / 4K [`2160p`] (default 1080p) | 6, 8, 10 (default 6) | 16:9, 9:16 |
 | **Luma Ray 3.2** | `fal/luma-ray-3.2` | `luma/agent/ray/v3.2/text-to-video` · `…/image-to-video` | ✓ | ✓ | ✓ | – | 720p / 1080p (default 720p) | 5, 10 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 |
+| **MAGI-2** <sub>NEW</sub> | `sand-ai/magi-2` | `sand-ai/magi-2/text-to-video` · `…/image-to-video` · `…/reference-to-video` ⁷ | ✓ | ✓ | ✓ | ✓ | 1080p (not sent) | 4–30 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † |
 
 ¹ Sent as `generate_audio_switch`; the others use `generate_audio`.
 ² FLUX.3 Video's fast, cheaper preview (fal lists $0.06/s, against $0.17/s for FLUX.3 Video at 720p).
@@ -328,8 +330,8 @@ published schema, but still says "API access is coming soon": a run on fal may b
 APIMart.
 $0.0819 / $0.1229 / $0.2457 per second at 720p / 1080p / 4K; sound is always on and included, so there is no Sound
 toggle (`caps.audio: false`). The ratio goes with a frame too. A last frame caps the clip at 10 s (`endImageMaxSec`).
-fal also offers 360p (not listed, the app has none). `…/reference-to-video` is not used, since fal never gets style
-references, and `…/extend` is not used, since the app has no way to extend a clip; `…/edit` and `…/upscale` are models
+fal also offers 360p (not listed, the app has none). `…/reference-to-video` is not wired, so fal gets no style
+references for it, and `…/extend` is not used, since the app has no way to extend a clip; `…/edit` and `…/upscale` are models
 of their own ([Video editing](#video-editing), [Upscaling](#upscaling)).
 On APIMart it is `gemini-omni-1.2-flash` (read 30 Oct 2026; [APIMART.md](APIMART.md) has the fields). There is no
 duration field: the prompt sets the length (about 3–10 s, not guaranteed), so APIMart runs only at the default, 8 s, a
@@ -355,10 +357,27 @@ fal $0.099 / $0.135 and $0.198 / $0.252 (read 12 Nov 2026); kie 8.8 / 12 and 17.
 $0.088 / $0.112); APIMart $0.0391 / $0.0533 and $0.0782 / $0.0996 (Gold tier; kie and APIMart read 26 Oct 2026).
 APIMart is the cheapest and fal the dearest of its four providers (Revana included), so a run goes to fal only when
 none of the others has a key. APIMart takes a frame without a prompt, kie does not.
+⁷ Sand AI's MAGI-2 (Nov 2026), on fal since 30 Nov 2026 (all three endpoints `active`; schemas and prices read 10 Dec
+2026) and on APIMart since 27 Nov 2026; kie.ai listed it on 26 Nov 2026 and delisted it on 29 Nov 2026 (its three
+`magi-2/…` doc pages are gone, and `docs.kie.ai/llms.txt` no longer lists them). Revana lists it but is not routed there
+yet. fal's older `fal-ai/magi` endpoints are another, deprecated MAGI. The id is the app's own (`<maker>/<name>`).
+On fal: `duration` as a number (4–30), `aspect_ratio` without a frame (its image-to-video lists one too, 16:9 by
+default; the app sends none with a frame, as on APIMart), `generate_audio`, and no `resolution` field (1080p only).
+A first frame as `image_url`, a last one as `end_image_url`, the prompt optional with them. References go to
+`…/reference-to-video` (`referenceToVideo`), never with frames: images as `reference_image_urls` (fal takes 10, the app
+sends 4 at most), reference videos (MP4 / MOV, 2–30 s each, 30 s in all, ≤ 5) as `reference_video_urls` and audio
+(MP3 / WAV, the same limits) as `reference_audio_urls`, both uploaded to fal's storage first (`referenceFields`). fal
+says the prompt is optional with a reference too, but the app still asks for one without a frame. `seed`,
+`enable_prompt_expansion` and `enable_safety_checker` are left at fal's defaults. $0.10 a second on all three, with or
+without sound, the references not billed.
+On APIMart it is `magi-2` ([APIMART.md](APIMART.md) has the fields): every mode on one model, a prompt in every mode, no
+reference videos or audio (the app uploads only images there), $0.08 a second at Gold, its list price. So APIMart runs
+what both take, and fal what only it takes: a frame without a prompt, and reference videos and audio.
 
 Durations go out as numbers (Gemini Omni Flash, Kling 4.0, FLUX.3 Max, FLUX.3 Video Draft, PixVerse, Vidu, LTX), strings (`"5"`, Kling) or
 seconds (`"5s"`, Luma). None of these takes style references (`caps.references: false`), except Kling 4.0,
-which takes them on kie.ai and APIMart, and Gemini Omni Flash 1.2, on kie.ai and APIMart too (never on fal).
+which takes them on kie.ai and APIMart, Gemini Omni Flash 1.2, on kie.ai and APIMart too (never on fal), and MAGI-2,
+on fal and APIMart.
 
 **Motion control** (`caps.motionControl`): a character image plus a reference video, and an optional
 prompt. The clip copies the video's movement and is as long as the video. There is no duration,
@@ -436,13 +455,13 @@ recorded. GPT Image 2.6 Flare and Sunburst, separate models, are on OpenRouter t
 ### APIMart-only video models
 
 Not on OpenRouter, fal nor kie.ai: these run only with an APIMart key (fields and rules in [APIMART.md](APIMART.md)).
-Seedance 1.5 Pro keeps OpenRouter's old slug, so that earlier runs still find their model; MAGI-2's id is the app's own
-(`<maker>/<name>`). Neither is verified yet. `†` = the aspect ratio is sent for text-to-video only.
+Seedance 1.5 Pro keeps OpenRouter's old slug, so that earlier runs still find their model. It is not verified yet. `†` =
+the aspect ratio is sent for text-to-video only. MAGI-2, here until fal listed it, is under [fal-only video
+models](#fal-only-video-models).
 
 | Model | Id | APIMart model | t2v | i2v | Last frame | Audio | Real faces | Resolutions | Durations (s) | Aspect ratios | Est. cost / second |
 |---|---|---|:-:|:-:|:-:|:-:|:-:|---|---|---|---|
 | **Seedance 1.5 Pro** | `bytedance/seedance-1-5-pro` | `seedance-1-5-pro` ¹ | ✓ | ✓ | ✓ | ✓ | ✗ | 480p / 720p / 1080p (default 1080p) | 4–12 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † | 480p $0.0204 · 720p $0.044 · 1080p $0.108 |
-| **MAGI-2** <sub>NEW</sub> | `sand-ai/magi-2` | `magi-2` ² | ✓ | ✓ | ✓ | ✓ | ? | 1080p (default 1080p) | 4–30 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † | 1080p $0.08 |
 
 ¹ ByteDance's previous Seedance. OpenRouter retired it on 11 Nov 2026 (`/api/v1/videos/models` no longer lists it,
 read 12 Nov 2026), and fal retired its `fal-ai/bytedance/seedance/v1.5/pro/…` endpoints the same day, so the app no
@@ -452,20 +471,6 @@ last, as `image_urls`; no style references. OpenRouter's 9:21 is not listed, API
 `camerafixed` and `nsfw_check`. The estimate is APIMart's Gold-tier price read on 20 Oct 2026, the same with or
 without sound; APIMart's price catalog no longer lists the model (12 Nov 2026), though its doc page still does. The
 cost of each run is recorded.
-
-² Sand AI's MAGI-2 (Nov 2026), read from APIMart's doc page and pricing APIs on 27 Nov 2026 (APIMart listed it that
-day); OpenRouter and fal have no MAGI-2 (fal's `fal-ai/magi` endpoints are an older MAGI), and Revana lists it but is not
-routed there yet. kie.ai listed it on 26 Nov 2026 and delisted it on 29 Nov 2026 (its three `magi-2/…` doc pages are
-gone, and `docs.kie.ai/llms.txt` no longer lists them). Reference videos and audio, and a frame without a prompt, ran
-only there, so the app no longer offers them: MAGI-2 takes no reference videos or audio (and is not in the video Edit
-mode), and needs a prompt with frames too (`caps.promptRequired`). APIMart runs all three modes on one model, `magi-2`,
-picked by the inputs: frames as `first_frame_image` / `last_frame_image` (no ratio: the clip follows the image),
-reference images as `image_with_roles` (`reference_image`) with `omni_reference_task_type: "reference"` and the ratio
-(APIMart takes 10, the app sends 4 at most), and `aspect_ratio` otherwise. Every run is 1080p, the only resolution,
-4–30 s, with sound (`generate_audio`, on by default; off is the same price), and needs a prompt (up to 15,000
-characters). APIMart also takes reference videos and audio (`video_urls`, `audio_urls`), but the app uploads only
-images there. $0.08 a second at Gold, its list price, with or without sound and with references (`APIMART_PRICES`).
-`seed` and `nsfw_check` (off by default) are not sent.
 
 ### kie.ai-only image models
 
@@ -581,7 +586,7 @@ run cost. It takes no video input, so editing and motion control never go there.
 | Kling 4.0, Kling 3.0 Pro / Standard, Kling O1 | `kling-v4`, `kling-v3` (`pro` / `std`), `kling-video-o1` | GPT Image 2, 2.6 (only here), 2.6 Flare, 2.6 Sunburst | `gpt-image-2`, `gpt-image-2.6`, `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst` |
 | PixVerse 6, PixVerse 6 Max, Vidu Q4 | `pixverse-v6`, `pixverse-v6-max`, `viduq4-preview` | FLUX.1 Kontext Pro | `flux-kontext-pro` |
 | Gemini Omni Flash 1.1, 1.2, FLUX.3 Video | `gemini-omni-1.1-flash-ext`, `gemini-omni-1.2-flash`, `flux-3-video` | Z-Image Turbo | `z-image-turbo` |
-| MAGI-2 (only here) | `magi-2` | Seedream 5.5 | `seedream-5-5` |
+| MAGI-2 | `magi-2` | Seedream 5.5 | `seedream-5-5` |
 | | | MiniMax H3 Image | `minimax-h3-image` |
 | | | Nano Banana 3 | `gemini-nano-banana-3` |
 
@@ -878,7 +883,7 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | `caps.audio` | Accepts `generate_audio` (the live catalog's `generate_audio: true`). Shows the speaker glyph in the picker; the `audio` request flag is sent as `generate_audio` only for these models (and only when the user set it explicitly). |
 | `caps.realFaces` | `true` = known to accept recognisable human faces on i2v, `false` = known to reject (Seedance moderation), `undefined` = unknown. Used for the "safe for real faces" hint. |
 | `caps.references` | `false` = the provider rejects `input_references` (FLUX.3 Video). The app then hides the style-reference strip and answers a request that still sends `references` with a 400. `undefined` = supported. fal gets them only on a route with `referenceToVideo` (FLUX 3.1 Video), whatever this says. |
-| `caps.promptRequired` | `true` = a prompt is needed with frames too, because every provider of the model refuses a frame without one (MAGI-2 on APIMart). The composer then asks for a prompt in every mode and the engine answers a run without one with a 400. Absent = optional with a frame. |
+| `caps.promptRequired` | `true` = a prompt is needed with frames too, because every provider of the model refuses a frame without one (FLUX 3.1 Video on OpenRouter and fal). The composer then asks for a prompt in every mode and the engine answers a run without one with a 400. Absent = optional with a frame. |
 | `caps.motionControl` | Motion control: a character image (`firstFrame`) and a reference video (`motionVideo`) are required, the prompt is optional, and duration, resolution and aspect ratio are not sent (the clip follows the video). Only on fal-only models with a `fal.motionControl` endpoint. |
 | `caps.videoEdit` | Video editing: a source video (`sourceVideo`) and a prompt are required; duration, aspect ratio, audio, frames and references are not sent, and the clip keeps the video's length. `durations` is then a placeholder. See [Video editing](#video-editing). |
 | `editSource` | Editors only: the provider's limits on the video (`minSec`, `maxSec`, `maxMb`), checked before a run; `truncates: true` = longer videos are cut to `maxSec` rather than refused (Grok Imagine). Absent = unknown, left to the provider. |
@@ -894,7 +899,7 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | `verified` | `true` only after the checklist below. |
 | `hidden` | Keep in the catalog but don't list it (upscaling, avatar models). |
 | `discovered` | Set by the browser (`src/client/lib/catalog.ts`), never in `models.ts`: OpenRouter lists the model but the curated catalog does not (see above). |
-| `fal` | How fal serves the model (`FalVideoRoute`): `textToVideo`, `imageToVideo`, `motionControl` and `edit` endpoint ids; `referenceToVideo` (style references go there as `image_urls`, never with a frame; FLUX 3.1 Video); `imageField` (first frame as `image_url`, the default, or `start_image_url`); `endImage` (the last frame goes in `end_image_url`); `endImageMaxSec` (the longest clip with a last frame, when less than the model's longest); `duration` (`"number"` → `5`, `"string"` → `"5"`, `"seconds"` → `"5s"`, absent = never sent); `aspect` (`"always"`, `"text"` = text-to-video only, absent = never sent); `resolutions` (app value → fal's, e.g. `{ "480p": "480P" }`; absent = never sent); `audio` (`"generate_audio"`, `"generate_audio_switch"` or `"audio"`); `extra` (fixed fields). See [FAL.md](FAL.md#video-fields-buildfalvideopayload). |
+| `fal` | How fal serves the model (`FalVideoRoute`): `textToVideo`, `imageToVideo`, `motionControl` and `edit` endpoint ids; `referenceToVideo` (style references go there as `image_urls`, never with a frame; FLUX 3.1 Video, MAGI-2); `referenceFields` (the fields it takes when not `image_urls` alone: `{ images, videos?, audios? }`, with `videos` / `audios` when it takes reference videos / audio, uploaded to fal's storage; MAGI-2); `imageField` (first frame as `image_url`, the default, or `start_image_url`); `endImage` (the last frame goes in `end_image_url`); `endImageMaxSec` (the longest clip with a last frame, when less than the model's longest); `duration` (`"number"` → `5`, `"string"` → `"5"`, `"seconds"` → `"5s"`, absent = never sent); `aspect` (`"always"`, `"text"` = text-to-video only, absent = never sent); `resolutions` (app value → fal's, e.g. `{ "480p": "480P" }`; absent = never sent); `audio` (`"generate_audio"`, `"generate_audio_switch"` or `"audio"`); `extra` (fixed fields). See [FAL.md](FAL.md#video-fields-buildfalvideopayload). |
 | `kie` | How kie.ai serves the model (`KieVideoRoute`): its `family` (which builder maps the fields), the createTask `model`, an `imageModel` used with a frame where kie splits the two, a `tier` (Veo's `model`, Kling's `mode`). See [KIE.md](KIE.md#video-fields-buildkievideopayload). |
 | `apimart` | How APIMart serves the model (`ApimartVideoRoute`): its `family`, APIMart's `model` id and a `tier` (Kling's `mode`). See [APIMART.md](APIMART.md#video-fields-buildapimartvideopayload). |
 | `revana` | How Revana serves the model (`RevanaRoute`): Revana's `model` id. See [REVANA.md](REVANA.md). |

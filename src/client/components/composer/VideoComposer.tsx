@@ -16,7 +16,7 @@ import { editsByReference, inMode, isComposerMode, modelForMode, modelModes, typ
 import { readJson, writeJson } from "@/lib/storage";
 import { uid } from "@/lib/uid";
 import { sourceVideoProblem } from "@/lib/validate";
-import { PROVIDER_IDS } from "@/lib/providers";
+import { keyPhrase, mediaReferenceProviders, PROVIDER_IDS, providerNames } from "@/lib/providers";
 import { factorLabel, upscaleFactor } from "@/lib/upscale";
 import { pinQuote, quoteVideo, shownQuote, type VideoQuote } from "@/lib/video-cost";
 import { readAudioDuration } from "@/lib/audio-meta";
@@ -517,7 +517,8 @@ export function VideoComposer() {
     if (!mediaRefs || !(refVideos.length || refAudios.length)) return undefined;
     const name = model?.name ?? "This model";
     if (firstFrame || (showLast && lastFrame)) return "Reference videos and audio do not go with frames. Remove the frames, or add those images as style references.";
-    if (!keyed.split(",").includes("kie")) return `Reference videos and audio run on kie.ai. Add a kie.ai key in Settings to use them with ${name}.`;
+    const takers = model ? mediaReferenceProviders(model) : [];
+    if (!takers.some((p) => keyed.split(",").includes(p))) return `Reference videos and audio run on ${providerNames(takers)}. Add ${keyPhrase(takers)} in Settings to use them with ${name}.`;
     if (refVideoSec !== undefined && refVideoSec > mediaRefs.maxSec + 0.05) return `The reference videos run ${formatSeconds(refVideoSec)}. ${name} takes up to ${mediaRefs.maxSec} s in all.`;
     if (refAudioSec !== undefined && refAudioSec > mediaRefs.maxSec + 0.05) return `The reference audio runs ${formatSeconds(refAudioSec)}. ${name} takes up to ${mediaRefs.maxSec} s in all.`;
     return undefined;
@@ -526,7 +527,8 @@ export function VideoComposer() {
   const refEditProblem = ((): string | undefined => {
     const caps = refEdit ? model?.caps.mediaReferences : undefined;
     if (!caps || !model) return undefined;
-    if (!keyed.split(",").includes("kie")) return `Editing from a reference runs on kie.ai. Add a kie.ai key in Settings to use ${model.name}, or pick an editor.`;
+    const takers = mediaReferenceProviders(model);
+    if (!takers.some((p) => keyed.split(",").includes(p))) return `Editing from a reference runs on ${providerNames(takers)}. Add ${keyPhrase(takers)} in Settings to use ${model.name}, or pick an editor.`;
     if (clip?.durationSec !== undefined && clip.durationSec > caps.maxSec + 0.05) return `The video runs ${formatSeconds(clip.durationSec)}. ${model.name} takes up to ${caps.maxSec} s as a reference.`;
     return undefined;
   })();
@@ -543,8 +545,11 @@ export function VideoComposer() {
     (m: VideoModel): string | null => {
       // Motion control takes the attached image as its character, video editing a video: neither needs anything picked.
       if (m.caps.motionControl || m.caps.videoEdit) return null;
-      // Editing from a reference sends the clip as a reference video, which only kie.ai takes.
-      if (clipMode) return editsByReference(m) && !keyed.split(",").includes("kie") ? "Editing from a reference runs on kie.ai: add a kie.ai key" : null;
+      // Editing from a reference sends the clip as a reference video, which only kie.ai and fal (MAGI-2) take.
+      if (clipMode) {
+        const takers = mediaReferenceProviders(m);
+        return editsByReference(m) && !takers.some((p) => keyed.split(",").includes(p)) ? `Editing from a reference runs on ${providerNames(takers)}: add ${keyPhrase(takers)}` : null;
+      }
       if (i2v && !m.caps.imageToVideo) return `${m.name} doesn't support image-to-video`;
       if (!i2v && !m.caps.textToVideo) return `${m.name} needs a first frame. Add one with +`;
       return null;

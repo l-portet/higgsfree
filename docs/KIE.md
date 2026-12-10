@@ -90,11 +90,12 @@ Not sent: `seeds`, `aspect_ratio: "auto"`, 360p (the app has none) and `video_li
 editor in the app.
 
 MAGI-2 ran here from 26 Nov 2026 until kie delisted it on 29 Nov 2026 (its `magi-2/text-to-video`, `image-to-video` and
-`reference-to-video` doc pages are gone, and `docs.kie.ai/llms.txt` no longer lists them). It runs on APIMart only now
-(see [APIMART.md](APIMART.md)).
+`reference-to-video` doc pages are gone, and `docs.kie.ai/llms.txt` no longer lists them). It runs on APIMart and fal now
+(see [APIMART.md](APIMART.md) and [MODELS.md](MODELS.md#fal-only-video-models)).
 
-**Reference videos and audio** (`caps.mediaReferences`), never with frames. kie.ai is the only provider that runs them
-(fal and OpenRouter refuse them in `video-cost.ts`; APIMart's models take them by url, but the app uploads only images there):
+**Reference videos and audio** (`caps.mediaReferences`), never with frames. kie.ai runs them for every model here (fal
+too for MAGI-2, which kie no longer has; OpenRouter refuses them in `video-cost.ts`; APIMart's models take them by url,
+but the app uploads only images there):
 
 | Family | Videos | Audio | Notes |
 |---|---|---|---|

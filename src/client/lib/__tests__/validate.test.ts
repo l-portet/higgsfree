@@ -50,10 +50,14 @@ describe("validateVideoRequest: the prompt", () => {
   it("is optional with a frame, unless the model needs one in every mode (`caps.promptRequired`)", () => {
     const frame = { prompt: "", duration: 5, firstFrame: "up_abcdefgh.png" };
     expect(() => validateVideoRequest(video("alibaba/wan-3.0"), { ...frame, model: "alibaba/wan-3.0" }, "")).not.toThrow();
+    // MAGI-2: fal takes a frame without a prompt (APIMart does not, so such a run goes to fal).
     const magi = video("sand-ai/magi-2");
-    expect(() => validateVideoRequest(magi, { ...frame, model: magi.id }, "")).toThrow("MAGI-2 needs a prompt, with frames too");
-    expect(() => validateVideoRequest(magi, { ...frame, model: magi.id, lastFrame: "up_abcdefgh.png" }, "")).toThrow("needs a prompt");
-    expect(() => validateVideoRequest(magi, { ...frame, model: magi.id, prompt: "p" }, "p")).not.toThrow();
+    expect(() => validateVideoRequest(magi, { ...frame, model: magi.id }, "")).not.toThrow();
+    expect(() => validateVideoRequest(magi, { ...frame, model: magi.id, lastFrame: "up_abcdefgh.png" }, "")).not.toThrow();
     expect(() => validateVideoRequest(magi, { prompt: "", model: magi.id, duration: 5 }, "")).toThrow("Prompt is required for text-to-video");
+    // FLUX 3.1 Video: OpenRouter and fal both need one.
+    const flux = video("black-forest-labs/flux-3-1-video");
+    expect(() => validateVideoRequest(flux, { ...frame, model: flux.id }, "")).toThrow("FLUX 3.1 Video needs a prompt, with frames too");
+    expect(() => validateVideoRequest(flux, { ...frame, model: flux.id, prompt: "p" }, "p")).not.toThrow();
   });
 });
