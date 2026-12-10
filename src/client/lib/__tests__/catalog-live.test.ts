@@ -302,9 +302,9 @@ describe("buildImageModel", () => {
       apimart: curated.apimart,
       revana: curated.revana,
       replicate: curated.replicate,
+      kie: curated.kie,
     });
     expect(m?.discovered).toBeUndefined();
-    expect(m?.kie).toBeUndefined();
     // The catalog's 1:4, 4:1, 1:8 and 8:1 are dropped; `auto` is added; the rest match the curated list.
     expect(new Set(m?.aspectRatios)).toEqual(new Set(curated.aspectRatios));
     expect(m?.caps).toEqual(curated.caps);

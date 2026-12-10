@@ -374,7 +374,7 @@ describe("fal routes", () => {
     expect(m.verified).toBe(false);
   });
 
-  it("Nano Banana 3 is on OpenRouter, fal, APIMart, Revana and Replicate (not kie.ai), at 1K / 2K / 4K with 8 of its 14 references, and is not verified", () => {
+  it("Nano Banana 3 is on OpenRouter, fal, kie.ai, APIMart, Revana and Replicate, at 1K / 2K / 4K with 8 of its 14 references, and is not verified", () => {
     const m = findImageModel("google/gemini-nano-banana-3");
     if (!m) throw new Error("catalog changed");
     expect(m.endpoint).toBe("native");
@@ -384,7 +384,8 @@ describe("fal routes", () => {
     expect(m.apimart).toEqual({ family: "gemini", model: "gemini-nano-banana-3" });
     expect(m.revana).toEqual({ model: "nano-banana-3" });
     expect(m.replicate).toEqual({ model: "google/nano-banana-3" });
-    expect(m.kie).toBeUndefined();
+    // kie.ai listed it on 10 Dec 2026, a day after the others: one model for text to image and edits.
+    expect(m.kie).toEqual({ family: "nano-banana-3", model: "nano-banana-3" });
     expect(m.sizes).toEqual(["1K", "2K", "4K"]);
     expect(m.supportsImageSize).toBe(true);
     expect(m.caps).toEqual({ textToImage: true, imageToImage: true, maxReferenceImages: 8 });
