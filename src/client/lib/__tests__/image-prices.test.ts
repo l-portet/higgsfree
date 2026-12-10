@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { findImageModel } from "@shared/models";
 import { IMAGE_ABOUT_MODELS } from "@/components/content/ImageAbout";
-import { imagePriceRange, imagePrices } from "../image-prices";
+import { imagePriceRange, imagePrices, imageUnpriced } from "../image-prices";
 
 describe("image prices", () => {
   it("names only curated image models in the /image About section", () => {
@@ -15,6 +15,15 @@ describe("image prices", () => {
       expect(r!.min).toBeLessThan(r!.max);
     }
     expect(imagePrices(IMAGE_ABOUT_MODELS.schnell, "1K").length).toBeGreaterThan(0);
+  });
+
+  it("splits each provider that runs a model into priced and unpriced, with none in both", () => {
+    for (const size of ["1K", "2K", "4K"] as const) {
+      const priced = imagePrices(IMAGE_ABOUT_MODELS.nanoBanana3, size).map((p) => p.provider);
+      const unpriced = imageUnpriced(IMAGE_ABOUT_MODELS.nanoBanana3, size);
+      expect(priced.length, size).toBeGreaterThan(1);
+      expect(priced.filter((p) => unpriced.includes(p)), size).toEqual([]);
+    }
   });
 
   it("throws on an unknown model", () => {

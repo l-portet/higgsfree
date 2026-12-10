@@ -35,7 +35,7 @@ export const SITE_PAGES: SitePage[] = [
     path: "/image",
     title: "Image studio",
     blurb: "Make and edit AI images from a prompt and reference images on your own key, up to 4K.",
-    updated: "2026-12-05",
+    updated: "2026-12-11",
     changeFrequency: "weekly",
     priority: 0.8,
   },

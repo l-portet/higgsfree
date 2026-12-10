@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import { ImageAbout } from "@/components/content/ImageAbout";
+import { findImageModel } from "@shared/models";
+import { IMAGE_ABOUT_MODELS, ImageAbout } from "@/components/content/ImageAbout";
 import ImageView from "@/features/image/ImageView";
 import { card } from "../meta";
 
 const TITLE = "AI image generation";
-const DESCRIPTION =
-  "Generate images from a prompt with FLUX.1 Kontext, Ideogram 4.5, Gemini and more, on your own OpenRouter or fal key. Open source, no account, billed at provider price.";
+/** Names from the catalog, so a rename flows through; a test checks every id exists. */
+const NAMED = [IMAGE_ABOUT_MODELS.nanoBanana3, IMAGE_ABOUT_MODELS.nanoBananaPro, IMAGE_ABOUT_MODELS.gpt54, IMAGE_ABOUT_MODELS.seedream]
+  .map((id) => findImageModel(id)?.name ?? id)
+  .join(", ");
+const DESCRIPTION = `Make and edit images with ${NAMED} and more on your own API key, at the provider's price per image. Open source, no account, no subscription.`;
 
 export const metadata: Metadata = {
   title: TITLE,

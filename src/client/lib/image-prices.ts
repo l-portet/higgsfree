@@ -17,12 +17,21 @@ export interface ImagePrice {
   usd: number;
 }
 
-/** Each provider's price for one square image at `size`, with no reference images; only providers that price it. */
-export function imagePrices(modelId: string, size: ImageSize): ImagePrice[] {
+/** Every provider's quote for one square image at `size`, with no reference images. */
+function quotes(modelId: string, size: ImageSize) {
   const model = findImageModel(modelId);
   if (!model) throw new Error(`image-prices: no curated image model "${modelId}"`);
-  const quote = quoteImage(model, { aspectRatio: "1:1", size, count: 1, references: 0 }, ALL_KEYS);
-  return quote.quotes.flatMap((q) => (q.usd !== undefined && !q.refusal ? [{ provider: q.provider, usd: q.usd }] : []));
+  return quoteImage(model, { aspectRatio: "1:1", size, count: 1, references: 0 }, ALL_KEYS).quotes.filter((q) => !q.refusal);
+}
+
+/** Each provider's price for one square image at `size`, with no reference images; only providers that price it. */
+export function imagePrices(modelId: string, size: ImageSize): ImagePrice[] {
+  return quotes(modelId, size).flatMap((q) => (q.usd !== undefined ? [{ provider: q.provider, usd: q.usd }] : []));
+}
+
+/** The providers that run the model at `size` but publish no per-image price the app can show before a run (token billing). */
+export function imageUnpriced(modelId: string, size: ImageSize): ProviderId[] {
+  return quotes(modelId, size).flatMap((q) => (q.usd === undefined ? [q.provider] : []));
 }
 
 /** The lowest and highest price across providers, or undefined when nobody prices it. */
