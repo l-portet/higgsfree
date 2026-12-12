@@ -1,14 +1,14 @@
 /**
- * Higgsfield's US plans, from higgsfield.ai/pricing (its `pricing.md`, "Last updated: 2026-12-10"), read 10 December
- * 2026. That update raised the yearly prices of Plus and Ultra and changed Ultra's first-month offers; monthly prices and
- * credits stayed the same. The rendered page can show another region's plans (a different Starter): pricing.md is the US
- * record. Higgsfield reprices often: re-read the page before changing anything here. Shown on /higgsfield-alternative
- * and in the welcome dialog.
+ * Higgsfield's US plans, from higgsfield.ai/pricing (its `pricing.md`, "Last updated: 2026-12-12"), read 12 December
+ * 2026. That update lowered the yearly prices of Plus and Ultra and put a first-month offer on every Ultra size again;
+ * monthly prices and credits stayed the same. The rendered page can show another region's plans (a different Starter):
+ * pricing.md is the US record. Higgsfield reprices often (6, 10 and 12 December): re-read the page before changing
+ * anything here. Shown on /higgsfield-alternative and in the welcome dialog.
  */
-export const HIGGSFIELD_SOURCE_DATE = "10 December 2026";
+export const HIGGSFIELD_SOURCE_DATE = "12 December 2026";
 
 /**
- * Higgsfield's Terms of Use ("Last updated: October 23, 2026"), read 10 December 2026: the cancelling and refund
+ * Higgsfield's Terms of Use ("Last updated: October 23, 2026"), read 12 December 2026: the cancelling and refund
  * section of /higgsfield-alternative paraphrases its sections 9.3 (refunds), 9.6 (add-on credits), 10.3 and 10.4
  * (cancelling and its effect).
  */
@@ -28,14 +28,14 @@ export interface HiggsfieldPlan {
 /** One entry per plan name; Ultra is its 3,000-credit size. Yearly prices are paid up front, and Higgsfield shows them as offers below a list price. */
 export const HIGGSFIELD_PLANS: readonly HiggsfieldPlan[] = [
   { plan: "Starter", price: "$19/mo", credits: 270, monthly: 19 },
-  { plan: "Plus", price: "$59/mo, or $45/mo billed yearly ($540)", credits: 1200, monthly: 59, annual: 45 },
-  { plan: "Ultra", price: "$129/mo, or $90/mo billed yearly ($1,080)", credits: 3000, monthly: 129, annual: 90 },
+  { plan: "Plus", price: "$59/mo, or $35/mo billed yearly ($420)", credits: 1200, monthly: 59, annual: 35 },
+  { plan: "Ultra", price: "$89 the first month, then $129/mo; or $59/mo billed yearly ($708)", credits: 3000, monthly: 129, annual: 59 },
 ];
 
 /** Ultra's bigger sizes (same page, same date): in the plan table on /higgsfield-alternative and in the monthly range. */
 export const HIGGSFIELD_ULTRA_SIZES: readonly HiggsfieldPlan[] = [
-  { plan: "Ultra", price: "$220 the first month, then $250/mo; or $162/mo billed yearly ($1,944)", credits: 6000, monthly: 250, annual: 162 },
-  { plan: "Ultra", price: "$310 the first month, then $375/mo; or $220/mo billed yearly ($2,640)", credits: 9000, monthly: 375, annual: 220 },
+  { plan: "Ultra", price: "$160 the first month, then $250/mo; or $110/mo billed yearly ($1,320)", credits: 6000, monthly: 250, annual: 110 },
+  { plan: "Ultra", price: "$229 the first month, then $375/mo; or $150/mo billed yearly ($1,800)", credits: 9000, monthly: 375, annual: 150 },
 ];
 
 /** The Free plan, as the page's FAQ puts it: no monthly credits, selected models only, one generation at a time. */
