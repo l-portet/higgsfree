@@ -16,7 +16,8 @@ export const KIE_PRICES: Record<string, ListPrice> = {
   // keyframe-to-video, and reference-to-video without a reference video (read 22 Oct 2026). With reference videos (read
   // 31 Oct 2026, like the Seedance and Wan 3.0 rates below), output plus input seconds are billed.
   "kling-4.0": { unit: "second", amount: { "720p": 28.5, "1080p": 42.5 }, videoInputAmount: { "720p": 17, "1080p": 25.5 } },
-  "bytedance/seedance-2-5": { unit: "second", amount: { "480p": 28, "720p": 63, "1080p": 158 }, videoInputAmount: { "480p": 17, "720p": 38, "1080p": 95 } },
+  // Read 14 Dec 2026. 4K is priced here only: neither the catalog nor OpenRouter's live list (480p to 1080p) offers it.
+  "bytedance/seedance-2-5": { unit: "second", amount: { "480p": 28, "720p": 63, "1080p": 158, "4K": 251 }, videoInputAmount: { "480p": 17, "720p": 38, "1080p": 95, "4K": 155 } },
   "bytedance/seedance-2": { unit: "second", amount: { "480p": 19, "720p": 41, "1080p": 102, "4K": 208 }, videoInputAmount: { "480p": 11.5, "720p": 25, "1080p": 62, "4K": 128 } },
   "bytedance/seedance-2-fast": { unit: "second", amount: { "480p": 11.7, "720p": 24.8 }, videoInputAmount: { "480p": 6.8, "720p": 15 } },
   "bytedance/seedance-2-mini": { unit: "second", amount: { "480p": 3.8, "720p": 8.2 }, videoInputAmount: { "480p": 2.4, "720p": 5 } },

@@ -288,8 +288,8 @@ verified yet. GPT Image 1.5 keeps its `fal/gpt-image-1.5` id though fal no longe
 
 Runs on fal, fal-only or not, are estimated from fal's list prices per endpoint (`FAL_PRICES` in
 `src/shared/fal-prices.ts`, read from each endpoint's page on 15 Oct 2026), not the catalog's
-OpenRouter prices: a model both offer can cost quite differently (Seedance 2.5 is about two and a half
-times OpenRouter's rate on fal, FLUX 3.1 Image twice OpenRouter's `high` rate). GPT Image 2.6 Flare and Sunburst, MiniMax H3 Image, MAI-Image-2.7 and Nano Banana 3 have no fal
+OpenRouter prices: a model both offer can cost quite differently (on fal, Seedance 2.5 is about twice
+OpenRouter's rate, and FLUX 3.1 Image twice OpenRouter's `high` rate). GPT Image 2.6 Flare and Sunburst, MiniMax H3 Image, MAI-Image-2.7 and Nano Banana 3 have no fal
 price: fal bills them in tokens and gives no per-size figure for them. Seedream 5.5's edits also bill each reference image. Kling
 Image 4.0 has a fal price at 2K only, so a 4K run on fal has no estimate (kie.ai prices both sizes). Ideogram 4.6 is priced at fal's default medium quality, up
 to 2K; an `auto` edit of a larger source costs more than its estimate. fal reports no cost with a result, so runs on fal record none.
@@ -614,7 +614,7 @@ run cost. It takes no video input, so editing and motion control never go there.
 ### Models on both
 
 These are in the OpenRouter tables above and also have a fal route. With both keys, a video runs on
-whichever is cheaper for that request (Seedance 2.5 is about 40% of fal's price on OpenRouter; MiniMax H3 and
+whichever is cheaper for that request (Seedance 2.5 is about half of fal's price on OpenRouter; MiniMax H3 and
 FLUX Video Edit cost the same on both, so Settings decides), and Settings decides the
 images (OpenRouter by default); with one key, that provider does. The price next to Generate shows who
 runs it, and hovering it compares the two ([FAL.md](FAL.md#which-provider-runs-a-model)). The options are the same
@@ -670,8 +670,9 @@ fal's fields. Style references are sent to fal only for FLUX 3.1 Video, on its r
 - **Seedance 2.5**: `bytedance/seedance-2.5/us/text-to-video` · `…/image-to-video`; `duration` as a
   string, `aspect_ratio` (not with a frame), `resolution` 480p / 720p, `end_image_url`,
   `generate_audio`. These are fal's US-hosted endpoints, the only ones it lists since Oct 2026
-  ($0.2646 / $0.5676 per second at 480p / 720p, 20% above the old ones); `…/us/reference-to-video`
-  is not used, so fal gets no style references for it.
+  ($0.2205 / $0.473 per second at 480p / 720p, with or without sound, read 14 Dec 2026; fal's $1.164 at 1080p
+  and $1.84 at 4K are in `FAL_PRICES` too, though the app sends fal only 480p / 720p and offers no 4K for
+  Seedance 2.5); `…/us/reference-to-video` is not used, so fal gets no style references for it.
 - **MiniMax H3**: `minimax/h3/text-to-video` · `…/image-to-video`; `duration` as a number,
   `aspect_ratio` for text-to-video, `resolution: "2K"`, `end_image_url`. The audio toggle is not sent.
 - **MiniMax H3 Max**: `minimax/h3-max/text-to-video` · `…/image-to-video`; as H3, with `resolution`

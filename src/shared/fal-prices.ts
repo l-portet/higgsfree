@@ -52,8 +52,9 @@ const KLING_IMAGE_V4: FalPrice = { unit: "image", usd: { "2K": 0.063 } };
 const FLUX_3_1_IMAGE: FalPrice = { unit: "image", usd: { "1K": 0.03, "2K": 0.06, "4K": 0.28 } };
 const KLING_V3_PRO: FalPrice = { unit: "second", usd: 0.112, audioUsd: 0.168 };
 const KLING_V3_STANDARD: FalPrice = { unit: "second", usd: 0.084, audioUsd: 0.126 };
-// The US-hosted endpoints (read 22 Oct 2026), 20% above the ones fal stopped listing.
-const SEEDANCE_2_5: FalPrice = { unit: "second", usd: { "480p": 0.2646, "720p": 0.5676, "1080p": 1.396278 } };
+// The US-hosted endpoints, read 14 Dec 2026 from both endpoints' pages (the same on each, with or without sound). 4K is
+// priced here only: neither the catalog nor OpenRouter's live list (480p to 1080p) offers it for Seedance 2.5.
+const SEEDANCE_2_5: FalPrice = { unit: "second", usd: { "480p": 0.2205, "720p": 0.473, "1080p": 1.164, "4K": 1.84 } };
 const MINIMAX_H3: FalPrice = { unit: "second", usd: { "480p": 0.05, "768p": 0.06, "2K": 0.13, "4K": 0.16 } };
 const MINIMAX_H3_MAX: FalPrice = {
   unit: "second",

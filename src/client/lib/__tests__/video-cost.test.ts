@@ -19,7 +19,7 @@ describe("quoteVideo", () => {
     expect(q).toMatchObject({ provider: "openrouter", reason: "cheaper" });
     expect(q.quotes.map((x) => x.provider)).toEqual(["openrouter", "fal", "kie", "apimart", "revana", "bytedance", "replicate", "wivy"]);
     expect(usd(q).openrouter).toBeCloseTo(1.1555);
-    expect(usd(q).fal).toBeCloseTo(2.838);
+    expect(usd(q).fal).toBeCloseTo(2.365);
     const pricier = { ...video("bytedance/seedance-2.5"), estCostPerSecUsd: { "720p": 1 } };
     expect(quoteVideo(pricier, { duration: 5, resolution: "720p" }, BOTH, NOW)).toMatchObject({ provider: "fal", reason: "cheaper" });
   });
@@ -175,10 +175,10 @@ describe("quoteVideo", () => {
   it("ByteDance, on BytePlus ModelArk: OpenRouter's price (a tie goes to OpenRouter), less than fal, kie.ai and at times Revana; APIMart stays cheaper", () => {
     const sd25 = video("bytedance/seedance-2.5");
     const req = { prompt: "a fox", duration: 5, resolution: "720p", aspectRatio: "16:9" } as const;
-    // 5 s at 720p: $1.156 on ByteDance (108,000 tokens at $10.70 per million), $1.575 on kie, $2.84 on fal.
+    // 5 s at 720p: $1.156 on ByteDance (108,000 tokens at $10.70 per million), $1.575 on kie, $2.365 on fal.
     const q25 = quoteVideo(sd25, req, { fal: true, kie: true, bytedance: true }, NOW);
     expect(q25).toMatchObject({ provider: "bytedance", reason: "cheaper" });
-    expect(usd(q25)).toMatchObject({ openrouter: expect.closeTo(1.1555), fal: expect.closeTo(2.838), kie: expect.closeTo(1.575), bytedance: expect.closeTo(1.1556) });
+    expect(usd(q25)).toMatchObject({ openrouter: expect.closeTo(1.1555), fal: expect.closeTo(2.365), kie: expect.closeTo(1.575), bytedance: expect.closeTo(1.1556) });
     expect(quoteVideo(sd25, req, { openrouter: true, bytedance: true }, NOW)).toMatchObject({ provider: "openrouter", reason: "tie" });
     // Style references: fal takes none, ByteDance up to 30.
     expect(quoteVideo(sd25, { ...req, references: true }, { fal: true, bytedance: true }, NOW)).toMatchObject({ provider: "bytedance", reason: "one-ready" });
@@ -198,6 +198,22 @@ describe("quoteVideo", () => {
     const withVideo = quoteVideo(sd20, { ...hd, referenceVideos: true, referenceVideoSec: 4 }, { kie: true, bytedance: true }, NOW);
     expect(withVideo).toMatchObject({ provider: "kie", reason: "one-ready" });
     expect(withVideo.quotes.find((x) => x.provider === "bytedance")).toMatchObject({ refusal: "Takes videos by public link only" });
+  });
+
+  it("Seedance 2.5 (prices read 14 Dec 2026): 1080p where OpenRouter's live list offers it; 4K is in the price tables but never offered", () => {
+    const sd25 = video("bytedance/seedance-2.5");
+    expect(sd25.resolutions).not.toContain("4K");
+    const req = { prompt: "a fox", duration: 5, aspectRatio: "16:9" } as const;
+    // A 4K request (a stale setting) runs, and is priced, at the default 720p everywhere.
+    const stale = quoteVideo(sd25, { ...req, resolution: "4K" }, { fal: true, kie: true, apimart: true }, NOW);
+    expect(usd(stale)).toMatchObject({ fal: expect.closeTo(2.365), kie: expect.closeTo(1.575), apimart: expect.closeTo(1.08) });
+    // OpenRouter's live list adds 1080p: 158 credits a second on kie.ai, $0.5346 on APIMart.
+    const live: VideoModel = { ...sd25, resolutions: [...sd25.resolutions, "1080p"] };
+    expect(usd(quoteVideo(live, { ...req, resolution: "1080p" }, { kie: true, apimart: true }, NOW))).toMatchObject({ kie: expect.closeTo(3.95), apimart: expect.closeTo(2.673) });
+    // Were 4K offered: 251 credits a second on kie.ai (155 on the clip plus a reference video's length), $0.86088 on APIMart.
+    const uhd: VideoModel = { ...sd25, resolutions: [...sd25.resolutions, "1080p", "4K"] };
+    expect(usd(quoteVideo(uhd, { ...req, resolution: "4K" }, { kie: true, apimart: true }, NOW))).toMatchObject({ kie: expect.closeTo(6.275), apimart: expect.closeTo(4.3044) });
+    expect(usd(quoteVideo(uhd, { ...req, resolution: "4K", referenceVideos: true, referenceVideoSec: 4 }, { kie: true }, NOW))).toMatchObject({ kie: expect.closeTo(6.975) });
   });
 
   it("HappyWan, on OpenRouter, fal, kie.ai, APIMart and Revana: Revana is the cheapest, fal during its launch offer; style references skip fal", () => {
