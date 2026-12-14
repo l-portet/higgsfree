@@ -76,17 +76,25 @@ The shared helpers of the pass-throughs (reading a body up to a size, the `Beare
   (`assertWivyOrigin` allows paths under `/api/wivy/v1/` and `/api/wivy/media/` and nothing else). The key needs the
   `requests:write` and `requests:read` scopes ([Authentication](https://wivy.ai/docs#authentication)).
 - `submit` starts a one-step generation (`POST /generations` `{ model, mode, input }`) with one new
-  `Idempotency-Key` UUID; when the answer is lost (no connection, a 502 / 503 / 504), the same body goes again once
+  `Idempotency-Key` UUID (from `crypto.randomUUID`, or `crypto.getRandomValues` on a copy served over plain http,
+  where the former does not exist); when the answer is lost (no connection, a 502 / 503 / 504), the same body goes again once
   with the same key, and Wivy answers with the same generation rather than charging for a second one. A 4xx is not
   retried. The record stores `/api/wivy/v1/generations/<id>` as its polling url.
 - `generation` reads `data.status`: `preparing`, `queued` and `running` keep polling; `succeeded` then reads
-  `/result`, and the run is done only when it lists an output (`RESULT_PENDING` or `data.pending: true` keep
-  polling); `failed` ends the run with `data.error`; `review` ends it too, with a message not to resubmit.
-- `download` reads `/api/wivy/media/<id>` with the key (above).
+  `/result`, and the run is done once the result is stored (`RESULT_PENDING` or `data.pending: true` keep polling);
+  `failed` ends the run with `data.error`; `review` ends it too, with a message not to resubmit. Once stored, the
+  output is read through the media route whatever its shape in `data.outputs`: one the app cannot read ends the run
+  with "Wivy made generation <id>, but higgsfree can't download it (…). It is in your Wivy dashboard.", not with "no
+  video url", since Wivy has charged for it by then.
+- `download` reads `/api/wivy/media/<id>` with the key (above). The file host's own refusal (an expired signed link,
+  a hiccup: `FILE_HOST_ERROR`) is a plain 502 that the engine retries, and each try re-reads the result, so it gets a
+  fresh link; no output, or an output off a public https host, ends the run.
 - `testKey` reads `/balance`, which costs nothing. A 403 there still counts as a working key (Wivy knew it; it only
   lacks `usage:read`). The balance's figures are **not** read: Wivy's docs say it holds the available and held USD
   balance as decimal strings but do not name the fields, so the key menu says "On wivy.ai".
-- The engine polls every 6 s (Wivy asks for 3 to 5 s, honouring `Retry-After`); a 429 is retried on the next poll.
+- **`Retry-After`.** A 429 whose `Retry-After` is up to 30 s is waited out once, in place, and the call made again
+  (the generation start with the same idempotency key); a longer pause, or a second 429, is thrown, and the engine
+  tries again on its next poll. The engine polls every 6 s (Wivy asks for 3 to 5 s).
 - A copy of the app with no server (a 404 or 405 that is not JSON) says "This copy of higgsfree has no server to
   pass Wivy calls on…".
 
@@ -150,6 +158,8 @@ is handled (`routeQuotes` in `video-cost.ts`, the rule every provider follows):
 - When no provider has a price, the first in the catalog's order runs it, and Wivy is last in that order
   (`PROVIDER_IDS`).
 - When Wivy is the only provider with a key, it runs the request (`one-ready`), and the composer shows no estimate.
+- The public price tables (`/pay-per-clip`, the home page's About section) leave Wivy out: they price 720p clips,
+  for which Wivy publishes no API rate, so its row would only say "No price" (`PROVIDER_ORDER` in `clip-prices.ts`).
 
 Wivy's docs do not name the fields of a generation's `operation` (held amount, charge), so **no cost is recorded on
 the run**: the estimate is all the app shows.

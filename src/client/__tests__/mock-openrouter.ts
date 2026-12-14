@@ -517,8 +517,9 @@ const WIVY_HOSTS = ["wivy.ai", new URL(WIVY_FILES).hostname];
  * as the key test) and its file host (no key). Errors are `{ error: { code, message, requestId } }`. A generation is
  * `preparing` on its first poll, `running` on its second and `succeeded` after; its result answers `RESULT_PENDING`
  * the first time it is read, then lists the output. Starting one again with the same `Idempotency-Key` answers with
- * the same generation. Prompts containing WIVY_FAIL make it fail, WIVY_INVALID makes the start a 422, and WIVY_BLOCKED
- * puts the output on a host the pass-through does not fetch (an IP address).
+ * the same generation. Prompts containing WIVY_FAIL make it fail, WIVY_INVALID makes the start a 422, WIVY_BLOCKED
+ * puts the output on a host the pass-through does not fetch (an IP address), and WIVY_ODD lists the output in a shape
+ * the app does not read.
  */
 function wivyRoute(u: URL, entry: Seen, state: MockOpenRouter["state"]): Response {
   const path = u.pathname;
@@ -536,7 +537,7 @@ function wivyRoute(u: URL, entry: Seen, state: MockOpenRouter["state"]): Respons
     const prompt = String((entry.body?.input as { prompt?: unknown } | undefined)?.prompt ?? "");
     if (prompt.includes("WIVY_INVALID")) return error(422, "VALIDATION_ERROR", "input.aspect_ratio must be one of the published values");
     const n = String(Object.keys(state.wivyGenerations).length + 1).padStart(4, "0");
-    const id = prompt.includes("WIVY_FAIL") ? `gen-fail-${n}` : prompt.includes("WIVY_BLOCKED") ? `gen-blocked-${n}` : `gen-${n}-0000`;
+    const id = prompt.includes("WIVY_FAIL") ? `gen-fail-${n}` : prompt.includes("WIVY_BLOCKED") ? `gen-blocked-${n}` : prompt.includes("WIVY_ODD") ? `gen-odd-${n}` : `gen-${n}-0000`;
     state.wivyGenerations[id] = { polls: 0, results: 0, idempotency: entry.idempotency, body: entry.body };
     return json(202, { data: { id, status: "preparing", stage: "references", operation: null }, requestId: "req-start" });
   }
@@ -553,6 +554,7 @@ function wivyRoute(u: URL, entry: Seen, state: MockOpenRouter["state"]): Respons
     if (g.polls < 3) return error(409, "RESULT_PENDING", "The output is not ready yet.");
     g.results++;
     if (g.results === 1) return error(409, "RESULT_PENDING", "The output is not ready yet.");
+    if (id.startsWith("gen-odd")) return json(200, { data: { outputs: [{ file: { key: "out/odd.mp4" } }], pending: false }, requestId: "req-result" });
     const file = id.startsWith("gen-blocked") ? "https://10.0.0.8/out/blocked.mp4" : `${WIVY_FILES}/out/${id}.mp4?X-Signature=abc`;
     return json(200, { data: { outputs: [{ url: file }], pending: false }, requestId: "req-result" });
   }

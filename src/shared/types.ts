@@ -423,7 +423,8 @@ export interface ReplicateRoute {
 /**
  * How Wivy serves a model: `POST /api/v1/generations` `{ model, mode, input }`, its one-step generation. `model` is
  * Wivy's model id, as its docs write it (`seedance-2.5`). Which modes and fields the input takes, and what a run
- * costs, is in `WIVY_MODELS`. `verified`: this route has run end to end with a real Wivy key (none has yet).
+ * costs, is in `WIVY_MODELS`. `verified`: whether this route has run end to end with a real Wivy key (none has yet). A
+ * record for the docs and tests, not a switch: nothing reads it at run time.
  */
 export interface WivyRoute {
   model: string;

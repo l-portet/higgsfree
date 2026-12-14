@@ -1,5 +1,5 @@
 /**
- * The Replicate pass-through, the app's other server route beside ByteDance's. What may pass, and what is never
+ * The Replicate pass-through, beside ByteDance's and Wivy's. What may pass, and what is never
  * kept, is in `src/server/replicate-proxy.ts`. Node runtime (the default). Only short JSON calls go through: a
  * finished image or video is fetched by the browser from Replicate's CDN.
  */

@@ -6,7 +6,7 @@ import { WIVY_MODELS } from "@shared/wivy-models";
 import { modelProviders, PROVIDER_IDS } from "../providers";
 import { TASK_PROVIDERS } from "../task-providers";
 import { quoteVideo, routeQuotes } from "../video-cost";
-import { assertWivyOrigin, download, generation, submit, taskUrl, testKey, WIVY_KEY_REJECTED, WIVY_NO_SERVER, WivyDownloadBlockedError, wivyError, WivyOriginError } from "../wivy";
+import { assertWivyOrigin, download, generation, idempotencyKey, MAX_RETRY_AFTER_MS, retryAfterMs, submit, taskUrl, testKey, WIVY_KEY_REJECTED, WIVY_NO_SERVER, WivyDownloadBlockedError, wivyError, WivyOriginError } from "../wivy";
 import { buildWivyVideoPayload } from "../wivy-payloads";
 import { estimateWivyVideoCost } from "../wivy-pricing";
 
@@ -178,7 +178,8 @@ describe("client", () => {
     await expect(testKey("wk")).resolves.toBeUndefined();
     stub(answer(403, { error: { code: "INSUFFICIENT_SCOPE", message: "Missing requests:write", requestId: "r" } }));
     await expect(submit("wk", { model: "seedance-2.5", mode: "text-to-video", input: {} })).rejects.toMatchObject({ status: 403, error: expect.stringContaining("requests:write and requests:read") });
-    stub(answer(429, { error: { code: "RATE_LIMITED", message: "Too many requests", requestId: "r" } }, { "retry-after": "5" }));
+    // A pause longer than the client waits out in place: thrown at once, for the engine's next poll.
+    stub(answer(429, { error: { code: "RATE_LIMITED", message: "Too many requests", requestId: "r" } }, { "retry-after": "60" }));
     await expect(generation("wk", taskUrl(ID))).rejects.toMatchObject({ status: 429 });
   });
 
@@ -199,6 +200,9 @@ describe("client", () => {
     expect(await generation("wk", url)).toEqual({ status: "succeeded", urls: [`/api/wivy/media/${ID}`] });
     expect(f.mock.calls.map(([u]) => u)).toEqual([url, `${url}/result`]);
 
+    // An output in a shape the app does not know still goes to the media route, which says what went wrong.
+    sequence(answer(200, { data: { status: "succeeded" } }), answer(200, { data: { outputs: [{ file: { href: 42 } }] } }));
+    expect(await generation("wk", url)).toEqual({ status: "succeeded", urls: [`/api/wivy/media/${ID}`] });
     // Succeeded, outputs not stored yet: keep polling.
     sequence(answer(200, { data: { status: "succeeded" } }), answer(409, { error: { code: "RESULT_PENDING", message: "Not ready", requestId: "r" } }));
     expect(await generation("wk", url)).toEqual({ status: "storing", urls: [] });
@@ -238,6 +242,47 @@ describe("client", () => {
     await expect(tp.uploadImage("wk", "data:image/png;base64,AAAA")).rejects.toMatchObject({ status: 400 });
   });
 
+  it("waits out a short Retry-After once on a 429, then asks again; a long one, or a second 429, is left to the next poll", async () => {
+    expect(retryAfterMs("7")).toBe(7000);
+    expect(retryAfterMs("Mon, 14 Dec 2026 10:00:05 GMT", Date.parse("Mon, 14 Dec 2026 10:00:00 GMT"))).toBe(5000);
+    expect(retryAfterMs("soon")).toBeUndefined();
+    expect(retryAfterMs(null)).toBeUndefined();
+    const limited = (after: string) => answer(429, { error: { code: "RATE_LIMITED", message: "Too many requests", requestId: "r" } }, { "retry-after": after });
+    const url = taskUrl(ID);
+
+    const once = vi.fn<typeof fetch>().mockResolvedValueOnce(limited("0")).mockResolvedValueOnce(answer(200, { data: { status: "running" } }));
+    vi.stubGlobal("fetch", once);
+    expect(await generation("wk", url)).toEqual({ status: "running", urls: [] });
+    expect(once).toHaveBeenCalledTimes(2);
+
+    const twice = vi.fn<typeof fetch>(async () => limited("0"));
+    vi.stubGlobal("fetch", twice);
+    await expect(generation("wk", url)).rejects.toMatchObject({ status: 429 });
+    expect(twice).toHaveBeenCalledTimes(2);
+
+    const long = vi.fn<typeof fetch>(async () => limited(String(MAX_RETRY_AFTER_MS / 1000 + 1)));
+    vi.stubGlobal("fetch", long);
+    await expect(generation("wk", url)).rejects.toMatchObject({ status: 429 });
+    expect(long).toHaveBeenCalledTimes(1);
+
+    // The generation start waits too, and asks again with the same idempotency key.
+    const start = vi.fn<typeof fetch>().mockResolvedValueOnce(limited("0")).mockResolvedValueOnce(answer(202, { data: { id: ID } }));
+    vi.stubGlobal("fetch", start);
+    expect(await submit("wk", { model: "seedance-2.5", mode: "text-to-video", input: { prompt: "p" } })).toBe(ID);
+    const keys = start.mock.calls.map(([, init]) => new Headers(init?.headers).get("idempotency-key"));
+    expect(keys[1]).toBe(keys[0]);
+  });
+
+  it("makes a v4 UUID for the idempotency key even where crypto.randomUUID is missing (plain http)", () => {
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    expect(idempotencyKey()).toMatch(uuid);
+    const real = globalThis.crypto;
+    vi.stubGlobal("crypto", { getRandomValues: (a: Uint8Array) => real.getRandomValues(a) });
+    const keys = new Set(Array.from({ length: 20 }, () => idempotencyKey()));
+    for (const k of keys) expect(k).toMatch(uuid);
+    expect(keys.size).toBe(20);
+  });
+
   it("downloads through the pass-through with the key; a file it can never read ends the job", async () => {
     const fetched = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => new Response(new Blob(["video"]), { status: 200, headers: { "content-type": "video/mp4" } }));
     vi.stubGlobal("fetch", fetched);
@@ -255,6 +300,11 @@ describe("client", () => {
       expect(err, code).toBeInstanceOf(WivyDownloadBlockedError);
       expect(TASK_PROVIDERS.wivy.endsJob(err)).toBe(true);
     }
+    // The file host refusing the link (expired, a hiccup) is not about the key: a plain 502, retried with a fresh link.
+    vi.stubGlobal("fetch", async () => answer(403, { error: { code: "FILE_HOST_ERROR", message: "Wivy's file host answered HTTP 403" } }));
+    const hostRefused = await download(`/api/wivy/media/${ID}`, undefined, "wk").catch((e: unknown) => e);
+    expect(hostRefused).toMatchObject({ status: 502, error: "Wivy file download failed (Wivy's file host answered HTTP 403)" });
+    expect(TASK_PROVIDERS.wivy.endsJob(hostRefused)).toBe(false);
     // Not ready yet, or the file host hiccuped: retried, not the end.
     vi.stubGlobal("fetch", async () => answer(409, { error: { code: "RESULT_PENDING", message: "Not ready" } }));
     const pending = await download(`/api/wivy/media/${ID}`, undefined, "wk").catch((e: unknown) => e);

@@ -116,6 +116,15 @@ describe("Wivy videos", () => {
     expect(mock.seen.filter((s) => s.host === "10.0.0.8")).toHaveLength(0);
     expect(mock.app(`/api/wivy/media/${g?.providerJobId}`)).toHaveLength(1);
   });
+
+  it("an output in a shape the app does not read ends the run saying it is in the Wivy dashboard, not 'no video url'", async () => {
+    setProviderKey("wivy", WIVY_KEY);
+    const g = (await api.generateVideo({ prompt: "WIVY_ODD", model: SEEDANCE, duration: 5, resolution: "480p" })).generations[0];
+    await waitFor(() => latest(g?.id ?? "")?.status === "failed");
+    expect(latest(g?.id ?? "")?.error).toBe(`Wivy made generation ${g?.providerJobId}, but higgsfree can't download it (Wivy's result has no output file). It is in your Wivy dashboard.`);
+    await sleep(30);
+    expect(mock.app(`/api/wivy/media/${g?.providerJobId}`)).toHaveLength(1);
+  });
 });
 
 describe("Wivy key", () => {

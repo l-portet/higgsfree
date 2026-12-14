@@ -17,7 +17,7 @@
  * Runs go to Wivy as text only: its media fields take Wivy asset ids or public https urls, and the app's images are
  * data URLs, so frames and references are refused before anything is sent (`wivy-payloads.ts`).
  */
-import { WIVY_GENERATION_ID, WIVY_PROXY_API, WIVY_PROXY_MAX_BODY_BYTES, WIVY_PROXY_MEDIA, wivyOutputUrls } from "@shared/wivy-proxy";
+import { WIVY_GENERATION_ID, WIVY_PROXY_API, WIVY_PROXY_MAX_BODY_BYTES, WIVY_PROXY_MEDIA } from "@shared/wivy-proxy";
 import { ApiClientError, OFFLINE_MESSAGE } from "./errors";
 import { abortedError, anySignal } from "./openrouter";
 
@@ -111,26 +111,69 @@ function answerError(res: Response, body: unknown): ApiClientError {
   return new WivyApiError(res.status === 422 ? 400 : res.status, message ?? `Wivy returned HTTP ${res.status}`, code, body);
 }
 
+/** The longest `Retry-After` waited out in place; a longer one is left to the engine's next poll (or the next try). */
+export const MAX_RETRY_AFTER_MS = 30_000;
+
+/** `Retry-After` in milliseconds (seconds, or an HTTP date), or undefined when absent or unreadable. */
+export function retryAfterMs(value: string | null, now = Date.now()): number | undefined {
+  const v = value?.trim();
+  if (!v) return undefined;
+  if (/^\d+$/.test(v)) return Number(v) * 1000;
+  const at = Date.parse(v);
+  return Number.isNaN(at) ? undefined : Math.max(0, at - now);
+}
+
+/** A pause that ends early, rejecting, when `signal` aborts. */
+function pause(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(signal.reason);
+    const onAbort = (): void => {
+      clearTimeout(timer);
+      reject(signal?.reason);
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+/**
+ * One call to the pass-through. A 429 with a `Retry-After` of up to 30 s is waited out once and the call made again
+ * (Wivy's docs: "wait for the Retry-After interval before retrying"); a longer one, or a second 429, is thrown, and the
+ * engine's next poll (every 6 s) tries again.
+ */
 async function request<T>(url: string, opts: { key: string; method?: "GET" | "POST"; body?: string; headers?: Record<string, string>; timeoutMs?: number; signal?: AbortSignal }): Promise<T> {
   const target = assertWivyOrigin(url);
-  const signal = anySignal([AbortSignal.timeout(opts.timeoutMs ?? 60_000), opts.signal]);
-  let res: Response;
-  let body: unknown;
-  try {
-    res = await fetch(target, {
-      method: opts.method ?? "GET",
-      headers: { Authorization: `Bearer ${opts.key}`, ...(opts.body === undefined ? {} : { "Content-Type": "application/json" }), ...opts.headers },
-      body: opts.body,
-      cache: "no-store",
-      signal,
-    });
-    body = await readJson(res);
-  } catch (err) {
-    throw wivyAbortedError(signal, err);
+  for (let attempt = 0; ; attempt++) {
+    const signal = anySignal([AbortSignal.timeout(opts.timeoutMs ?? 60_000), opts.signal]);
+    let res: Response;
+    let body: unknown;
+    try {
+      res = await fetch(target, {
+        method: opts.method ?? "GET",
+        headers: { Authorization: `Bearer ${opts.key}`, ...(opts.body === undefined ? {} : { "Content-Type": "application/json" }), ...opts.headers },
+        body: opts.body,
+        cache: "no-store",
+        signal,
+      });
+      body = await readJson(res);
+    } catch (err) {
+      throw wivyAbortedError(signal, err);
+    }
+    if (res.ok) {
+      if (body === undefined) throw new ApiClientError(502, "Wivy returned a non-JSON response");
+      return body as T;
+    }
+    const wait = res.status === 429 && attempt === 0 ? retryAfterMs(res.headers.get("retry-after")) : undefined;
+    if (wait === undefined || wait > MAX_RETRY_AFTER_MS) throw answerError(res, body);
+    try {
+      await pause(wait, opts.signal);
+    } catch (err) {
+      throw wivyAbortedError(opts.signal ?? signal, err);
+    }
   }
-  if (!res.ok) throw answerError(res, body);
-  if (body === undefined) throw new ApiClientError(502, "Wivy returned a non-JSON response");
-  return body as T;
 }
 
 // ---------- generations ----------
@@ -140,6 +183,19 @@ export interface WivyGenerationBody {
   model: string;
   mode: string;
   input: Record<string, unknown>;
+}
+
+/**
+ * A UUID (v4) for `Idempotency-Key`. `crypto.randomUUID` exists only in secure contexts (https, localhost); a copy
+ * served over plain http still has `crypto.getRandomValues`.
+ */
+export function idempotencyKey(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = ((b[6] ?? 0) & 0x0f) | 0x40;
+  b[8] = ((b[8] ?? 0) & 0x3f) | 0x80;
+  const h = Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
 }
 
 /** Statuses worth asking about again (a lost answer); a 4xx is Wivy's decision and stands. */
@@ -153,7 +209,7 @@ const RETRY_SUBMIT = new Set([0, 502, 503, 504]);
 export async function submit(key: string, body: WivyGenerationBody, signal?: AbortSignal): Promise<string> {
   const text = JSON.stringify(body);
   if (new TextEncoder().encode(text).byteLength > WIVY_PROXY_MAX_BODY_BYTES) throw new ApiClientError(413, `Too large for Wivy: the higgsfree server passes requests on up to ${WIVY_PROXY_MAX_BODY_BYTES / 1024} KB`);
-  const headers = { "Idempotency-Key": crypto.randomUUID() };
+  const headers = { "Idempotency-Key": idempotencyKey() };
   let res: { data?: { id?: unknown } } | undefined;
   for (let attempt = 0; ; attempt++) {
     try {
@@ -202,8 +258,10 @@ function generationError(error: unknown): string | undefined {
 }
 
 /**
- * A generation's state. Once Wivy says `succeeded`, its result is read too: the run is done only when the result
- * lists an output (`RESULT_PENDING` or `pending` keep it polling, as `storing`).
+ * A generation's state. Once Wivy says `succeeded`, its result is read too: the run is done once the result is stored
+ * (`RESULT_PENDING` or `pending` keep it polling, as `storing`). Its output is then read through the media route,
+ * whatever shape it has here: an output the app cannot read ends the run there with "it is in your Wivy dashboard"
+ * (`WivyDownloadBlockedError`), not with "no video url", since Wivy has already charged for it.
  */
 export async function generation(key: string, url: string, signal?: AbortSignal): Promise<WivyGeneration> {
   const path = assertWivyOrigin(url);
@@ -228,7 +286,7 @@ export async function generation(key: string, url: string, signal?: AbortSignal)
     throw err;
   }
   if (result?.data?.pending === true) return { status: "storing", urls: [] };
-  return { status, urls: wivyOutputUrls(result?.data?.outputs).length ? [mediaUrl(id)] : [] };
+  return { status, urls: [mediaUrl(id)] };
 }
 
 /** Pass-through refusals that mean the file will never come from here. */
@@ -254,6 +312,8 @@ export async function download(url: string, signal?: AbortSignal, key?: string, 
     const body = await readJson(res).catch(() => undefined);
     const { code, message } = wivyError(body);
     if (code && MEDIA_BLOCKED.has(code)) throw new WivyDownloadBlockedError(path.slice(WIVY_PROXY_MEDIA.length + 1), message ?? code);
+    // The file host's own refusal (an expired link, a hiccup): not about the key. Retried; each try reads a fresh link.
+    if (code === "FILE_HOST_ERROR") throw new ApiClientError(502, `Wivy file download failed (${message ?? `HTTP ${res.status}`})`);
     throw answerError(res, body);
   }
   return res.blob();
