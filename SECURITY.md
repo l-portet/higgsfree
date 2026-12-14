@@ -1,16 +1,16 @@
 # Security
 
 higgsfree runs in the browser. It has no database and no accounts: the browser holds your keys and your library,
-and talks to OpenRouter, fal, kie.ai, APIMart and Revana directly. Its only server code is two stateless pass-throughs,
-for ByteDance (`src/server/bytedance-proxy.ts`) and Replicate (`src/server/replicate-proxy.ts`), whose APIs refuse
-browser calls: a ByteDance or Replicate key and its requests go through the app's own server on their way to the
-provider, and nothing of them is kept. Every other security question
+and talks to OpenRouter, fal, kie.ai, APIMart and Revana directly. Its only server code is three stateless pass-throughs,
+for ByteDance (`src/server/bytedance-proxy.ts`), Replicate (`src/server/replicate-proxy.ts`) and Wivy
+(`src/server/wivy-proxy.ts`), whose APIs refuse browser calls: a ByteDance, Replicate or Wivy key and its requests go
+through the app's own server on their way to the provider, and nothing of them is kept. Every other security question
 comes down to the browser and the origin the app is served from.
 
 ## Where your keys live
 
 Each key is stored in this browser's localStorage and nowhere else, and each is sent only to its own provider. The
-ByteDance and Replicate keys are the two that travel through the app's server on the way (below).
+ByteDance, Replicate and Wivy keys are the three that travel through the app's server on the way (below).
 
 - **OpenRouter** (`higgsfree.apiKey`) is sent with exactly one kind of request: calls to
   `https://openrouter.ai` (or the `NEXT_PUBLIC_OPENROUTER_BASE_URL` the site was built with). A url
@@ -40,6 +40,20 @@ ByteDance and Replicate keys are the two that travel through the app's server on
   read a prediction by its id, read the account as the key test), with no header of the browser's but the key.
   Finished files never pass through it: the browser reads them from Replicate's CDN without the key. Settings › Keys
   and the key dialog say this next to the Replicate key field.
+- **Wivy** (`higgsfree.wivyKey`, optional) travels the same way. Wivy's API answers no other site (its preflights
+  carry no `Access-Control-Allow-Origin`), and its docs say to keep workspace keys out of browser code, so the browser
+  sends the key, in the `Authorization` header, only to the pass-through on its own origin (`/api/wivy/…`,
+  `assertWivyOrigin` in `src/client/lib/wivy.ts`). The server uses it once to call `https://wivy.ai/api/v1` and drops
+  it, under the same rules (no state, no console output, `no-store`, fixed error messages, redirects from Wivy's API
+  not followed), and forwards only the four calls the app makes (start a generation, with a UUID `Idempotency-Key`;
+  read a generation's status and its result by id; read the balance as the key test), with no header of the
+  browser's but the key, the body's type and the idempotency key. Finished files are read by the server: on
+  `/api/wivy/media/<id>` it reads the generation's result with the key, then fetches the first output from the url
+  Wivy's answer names, **without** the key. Wivy does not document its file host, so this is not a host allowlist:
+  the url can only come from Wivy's own answer (the browser cannot pass one), and it must be https on the default
+  port, with no credentials and a public host name (no IP literal, `localhost`, single-label or `.local` /
+  `.internal` name), as must each of at most three redirects. Settings › Keys and the key dialog say this next to the
+  Wivy key field.
 - The app never logs a key and never puts one in a url; the UI shows them masked (`sk-or-v1-…a1b2`).
 - Use a **dedicated OpenRouter key with a spend limit** for this app, and rotate it any time at
   <https://openrouter.ai/keys>. Test connection in Settings › Keys shows the key's label, spend limit and
@@ -100,12 +114,12 @@ What the app does about it:
   `storage.googleapis.com` serves every Google Cloud Storage bucket, Google's analytics endpoints take hits
   for any property, and Clarity's take uploads for any project. The list narrows where an injected script
   can send the keys; it does not close it.
-  ByteDance needs no entry: the browser only reaches it through the app's own origin (`'self'`). Replicate's API
-  needs none either; only its file CDN is listed (`replicate.delivery`, `*.replicate.delivery`), where results are
-  read from.
+  ByteDance needs no entry: the browser only reaches it through the app's own origin (`'self'`), and neither does
+  Wivy (its results come through the server too). Replicate's API needs none either; only its file CDN is listed
+  (`replicate.delivery`, `*.replicate.delivery`), where results are read from.
 - **`X-Content-Type-Options: nosniff`** and **`frame-ancestors 'none'`** on every response (`vercel.json`; the
   Docker image's standalone server sends the same headers, from `next.config.ts`). The pass-throughs'
-  answers also carry `Cache-Control: no-store`, and the videos ByteDance's streams are typed as videos (anything else as
+  answers also carry `Cache-Control: no-store`, and the files ByteDance's and Wivy's stream are typed as videos or images (anything else as
   `application/octet-stream`) under `Content-Security-Policy: default-src 'none'; sandbox`.
 - Media are shown through `blob:` object urls, never by url from anywhere else.
 
@@ -147,20 +161,27 @@ nothing is uploaded, and no video or audio is ever sent there. Replicate deletes
 after an hour. Its results are urls on its CDN (`replicate.delivery`), read by the browser without the key; a url on
 any other host is never fetched, and the run's error shows it instead.
 
+On Wivy, only text is sent (the prompt and options), through the app's server: frames, references, videos and audio
+are not sent there from here. Its results are signed urls (on a host its docs do not name), read through the app's
+server without the key.
+
 The app does not keep these urls, but the providers have them. Treat anything you send to fal, kie.ai,
-APIMart, Revana, ByteDance or Replicate, and anything they make, as reachable by url.
+APIMart, Revana, ByteDance, Replicate or Wivy, and anything they make, as reachable by url.
 
 ## What a hosted copy can see
 
-The host serves the pages and runs the ByteDance and Replicate pass-throughs. It never receives your OpenRouter, fal, kie.ai,
+The host serves the pages and runs the ByteDance, Replicate and Wivy pass-throughs. It never receives your OpenRouter, fal, kie.ai,
 APIMart or Revana keys, your library, or what you send those providers: that goes from the browser to them and
 into IndexedDB. A host sees ordinary web-server traffic (your IP address, which pages you load) and, if you use
 ByteDance, your ByteDance calls as they pass through: the key, the prompt and options, the frames and references,
 and the finished video's link and bytes; if you use Replicate, your Replicate calls likewise (the key, the prompt and
-options, the images, and the result's link, but not its bytes, which the browser fetches itself). The code it runs keeps none of that (no storage, no logs, nothing cached),
+options, the images, and the result's link, but not its bytes, which the browser fetches itself); if you use Wivy,
+your Wivy calls likewise (the key, the prompt and options, and the finished video's bytes, and its signed link, which
+the server reads from Wivy's answer). The code it runs keeps none of that (no storage, no logs, nothing cached),
 but whoever controls the server controls that code, which is one more reason to use a copy you deploy yourself.
 The url of each call (`/api/bytedance/v3/contents/generations/tasks/cgt-…`, `/api/replicate/v1/models/<owner>/<name>/predictions`,
-`/api/replicate/v1/predictions/<id>`) is in the host's ordinary request logs,
+`/api/replicate/v1/predictions/<id>`, `/api/wivy/v1/generations/<id>`, `/api/wivy/media/<id>`) is in the host's
+ordinary request logs,
 like any page load; the key and the video's presigned link are not (they travel in a header and in a request body).
 Vercel adds nothing on top (the only configuration there is the headers above), but production builds load Google
 Analytics and Microsoft Clarity (see above), so Google sees page views and Microsoft sees session recordings.
@@ -178,7 +199,7 @@ Analytics and Microsoft Clarity (see above), so Google sees page views and Micro
 
 Please open a GitHub issue for anything that is not sensitive. If the report could put users at risk (e.g.
 a way to read a stored key from another origin, to make a key go anywhere other than its provider, or to make the
-ByteDance or Replicate pass-through call or fetch anything off its allowlist),
+ByteDance, Replicate or Wivy pass-through call or fetch anything off its allowlist),
 open a
 [private security advisory](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability)
 on the repository instead so it can be fixed before it's public.

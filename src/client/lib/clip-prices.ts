@@ -93,7 +93,7 @@ export const CLIP_TABLES: ClipTableSpec[] = [
   },
 ];
 
-export const PROVIDER_ORDER: ProviderId[] = ["openrouter", "fal", "kie", "apimart", "revana", "bytedance", "replicate"];
+export const PROVIDER_ORDER: ProviderId[] = ["openrouter", "fal", "kie", "apimart", "revana", "bytedance", "replicate", "wivy"];
 /** Every provider "has a key", so each one is quoted and none is skipped for want of one. */
 export const ALL_KEYS: ProviderKeys = Object.fromEntries(PROVIDER_ORDER.map((p) => [p, true]));
 /** Quotes need a prompt some providers would accept; its text doesn't change the price. */

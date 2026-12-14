@@ -14,7 +14,7 @@ export const dynamic = "force-static";
 
 const TITLE = "What one AI video clip costs, with no subscription";
 const DESCRIPTION =
-  "Per-clip prices for Veo 3.1, Kling 3.0 and Seedance 2.5 on OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance and Replicate. Pay the provider per clip, at its own price.";
+  "Per-clip prices for Veo 3.1, Kling 3.0 and Seedance 2.5 on OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance, Replicate and Wivy. Pay the provider per clip, at its own price.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -100,7 +100,7 @@ export default async function PayPerClipPage() {
             },
             {
               q: "Who do I pay?",
-              a: <p>The provider: OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance or Replicate, at their own prices. higgsfree adds nothing on top.</p>,
+              a: <p>The provider: OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance, Replicate or Wivy, at their own prices. higgsfree adds nothing on top.</p>,
             },
             {
               q: "Which provider runs my clip?",

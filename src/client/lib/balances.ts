@@ -3,7 +3,8 @@
  * ($0.005 each), APIMart's and Revana's balances. Each lookup is cached 30 s per key, so hovering the key button again
  * does not refetch. A provider whose balance cannot be read reports why instead; ByteDance's never can (an API key
  * has no balance to read on ModelArk, only the BytePlus console shows it), nor can Replicate's (its API has no
- * balance call; replicate.com/account/billing shows it).
+ * balance call; replicate.com/account/billing shows it), nor Wivy's (its balance call's fields are not documented,
+ * so no figure is guessed; its dashboard shows it).
  */
 import type { ProviderId } from "@shared/types";
 import * as apimart from "./apimart";
@@ -27,6 +28,8 @@ export type BalanceEntry = { ok: true; balance: ProviderBalance } | { ok: false;
 export const NO_BALANCE_API = "ByteDance shows the balance in the BytePlus console only";
 /** Why Replicate's balance is never shown. */
 export const REPLICATE_NO_BALANCE_API = "Replicate shows the balance on replicate.com only";
+/** Why Wivy's balance is never shown. */
+export const WIVY_NO_BALANCE_API = "Wivy's balance is in its dashboard (wivy.ai/dashboard/billing)";
 
 const TTL_MS = 30_000;
 const cache = new Map<string, { at: number; value: ProviderBalance }>();
@@ -51,6 +54,8 @@ async function lookup(provider: ProviderId, key: string): Promise<ProviderBalanc
       throw new ApiClientError(501, NO_BALANCE_API);
     case "replicate":
       throw new ApiClientError(501, REPLICATE_NO_BALANCE_API);
+    case "wivy":
+      throw new ApiClientError(501, WIVY_NO_BALANCE_API);
   }
 }
 

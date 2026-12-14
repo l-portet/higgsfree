@@ -1,8 +1,8 @@
 /**
- * kie.ai, APIMart, Revana and Replicate run every image and video as a task, ByteDance its videos: inputs uploaded
- * first (they take inputs by url; ByteDance and Replicate take images inline instead), a submit that returns a task id,
- * a task url polled until the result urls are there, a download without the key. This is the one shape the engine
- * drives them through.
+ * kie.ai, APIMart, Revana and Replicate run every image and video as a task, ByteDance and Wivy their videos: inputs
+ * uploaded first (they take inputs by url; ByteDance and Replicate take images inline instead, Wivy none from here), a
+ * submit that returns a task id, a task url polled until the result urls are there, a download (without the key,
+ * except Revana's and Wivy's, which go through their own hosts). This is the one shape the engine drives them through.
  */
 import type { ImageModel, VideoModel, VideoParams } from "@shared/types";
 import * as apimart from "./apimart";
@@ -15,9 +15,11 @@ import * as replicate from "./replicate";
 import { buildReplicateImagePayload, buildReplicateVideoPayload } from "./replicate-payloads";
 import * as revana from "./revana";
 import { buildRevanaImagePayload, buildRevanaVideoPayload } from "./revana-payloads";
+import * as wivy from "./wivy";
+import { buildWivyVideoPayload } from "./wivy-payloads";
 import { buildKieImagePayload, buildKieVideoPayload, type KieImageParams, type KieVideoMedia, type KieVideoParams } from "./kie-payloads";
 
-export type TaskProviderId = "kie" | "apimart" | "revana" | "bytedance" | "replicate";
+export type TaskProviderId = "kie" | "apimart" | "revana" | "bytedance" | "replicate" | "wivy";
 
 /** A task's state, the same for both: `pending` keeps polling (`raw` is the provider's word for it). */
 export interface TaskStatus {
@@ -47,11 +49,11 @@ export interface TaskProvider {
   image(model: ImageModel, req: KieImageParams, referenceUrls: string[]): TaskRequest;
   taskUrl(id: string): string;
   status(key: string, url: string, signal?: AbortSignal): Promise<TaskStatus>;
-  /** `key`: for a provider whose result links need it (Revana's `/content`). */
+  /** `key`: for a provider whose result links need it (Revana's `/content`, Wivy's media pass-through). */
   download(url: string, signal?: AbortSignal, key?: string): Promise<Blob>;
   /**
    * An error that ends the job at once rather than being retried: a url off the provider's own hosts, or a finished
-   * file on a host it is not fetched from (ByteDance, Replicate).
+   * file on a host it is not fetched from (ByteDance, Replicate, Wivy).
    */
   endsJob(err: unknown): boolean;
 }
@@ -63,6 +65,9 @@ const BYTEDANCE_PENDING = new Set(["queued", "running"]);
 const BYTEDANCE_FAILED = new Set(["failed", "expired", "cancelled"]);
 const REPLICATE_PENDING = new Set(["starting", "processing"]);
 const REPLICATE_FAILED = new Set(["failed", "canceled", "aborted"]);
+/** Wivy's own steps, and `storing`: succeeded, outputs not stored yet (`RESULT_PENDING`). */
+const WIVY_PENDING = new Set(["preparing", "queued", "running", "storing"]);
+const WIVY_FAILED = new Set(["failed", "review"]);
 
 export const TASK_PROVIDERS: Record<TaskProviderId, TaskProvider> = {
   kie: {
@@ -206,8 +211,37 @@ export const TASK_PROVIDERS: Record<TaskProviderId, TaskProvider> = {
     download: (url, signal) => replicate.download(url, signal),
     endsJob: (err) => err instanceof replicate.ReplicateOriginError || err instanceof replicate.ReplicateDownloadBlockedError,
   },
+  wivy: {
+    name: "Wivy",
+    // Never reached: the payload refuses frames and references first (text to video only from here).
+    uploadImage: async () => {
+      throw badRequest("Wivy takes no images from here");
+    },
+    video(model, req, media) {
+      const p = buildWivyVideoPayload(model, req, media);
+      return {
+        params: p.params,
+        summary: `model=${p.body.model} mode=${p.body.mode} duration=${p.params.duration}s res=${p.params.resolution ?? "-"} ar=${p.params.aspectRatio ?? "-"}`,
+        submit: (key, signal) => wivy.submit(key, p.body, signal),
+      };
+    },
+    image(model) {
+      throw badRequest(`${model.name} is not available on Wivy`);
+    },
+    taskUrl: wivy.taskUrl,
+    async status(key, url, signal) {
+      const g = await wivy.generation(key, url, signal);
+      const state = g.status === "succeeded" ? "done" : WIVY_FAILED.has(g.status) ? "failed" : "pending";
+      const out: TaskStatus = { state, raw: g.status, urls: g.urls };
+      if (g.error) out.error = g.error;
+      if (state === "pending" && !WIVY_PENDING.has(g.status)) out.raw = `unknown:${g.status}`;
+      return out;
+    },
+    download: (url, signal, key) => wivy.download(url, signal, key),
+    endsJob: (err) => err instanceof wivy.WivyOriginError || err instanceof wivy.WivyDownloadBlockedError,
+  },
 };
 
 export function isTaskProvider(provider: string): provider is TaskProviderId {
-  return provider === "kie" || provider === "apimart" || provider === "revana" || provider === "bytedance" || provider === "replicate";
+  return provider === "kie" || provider === "apimart" || provider === "revana" || provider === "bytedance" || provider === "replicate" || provider === "wivy";
 }

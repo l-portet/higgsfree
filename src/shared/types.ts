@@ -5,7 +5,7 @@
 
 export type GenerationType = "image" | "video";
 /** Who runs a generation. A model can be offered by several. */
-export type ProviderId = "openrouter" | "fal" | "kie" | "apimart" | "revana" | "bytedance" | "replicate";
+export type ProviderId = "openrouter" | "fal" | "kie" | "apimart" | "revana" | "bytedance" | "replicate" | "wivy";
 /** Motion control: whose orientation the character keeps (fal caps the reference video at 30 s for `video`, 10 s for `image`). */
 export type MotionOrientation = "video" | "image";
 export type GenerationStatus = "pending" | "running" | "completed" | "failed";
@@ -138,7 +138,7 @@ export interface FolderRequest {
 export type ModelProvider =
   | "google" | "openai" | "bytedance" | "kwaivgi" | "minimax" | "x-ai" | "alibaba"
   | "black-forest-labs" | "runway" | "krea" | "heygen" | "qwen" | "recraft" | "microsoft"
-  | "meta" | "sourceful" | "tencent" | "pixverse" | "vidu" | "lightricks" | "luma" | "ideogram" | "topaz" | "sand-ai" | "fal" | "openrouter" | "kie" | "apimart" | "revana" | "replicate";
+  | "meta" | "sourceful" | "tencent" | "pixverse" | "vidu" | "lightricks" | "luma" | "ideogram" | "topaz" | "sand-ai" | "fal" | "openrouter" | "kie" | "apimart" | "revana" | "replicate" | "wivy";
 
 export type ModelBadge = "new" | "pro" | "fast" | "beta";
 
@@ -280,7 +280,9 @@ export interface VideoModel {
   bytedance?: BytedanceRoute;
   /** Replicate serves it too, through this site's server. */
   replicate?: ReplicateRoute;
-  /** Not on OpenRouter: runs only on the providers its routes name (`fal`, `kie`, `apimart`, `revana`, `bytedance`, `replicate`). */
+  /** Wivy serves it too, through this site's server (videos only, text-to-video only for now). */
+  wivy?: WivyRoute;
+  /** Not on OpenRouter: runs only on the providers its routes name (`fal`, `kie`, `apimart`, `revana`, `bytedance`, `replicate`, `wivy`). */
   offOpenRouter?: boolean;
 }
 
@@ -416,6 +418,16 @@ export interface BytedanceRoute {
 export interface ReplicateRoute {
   model: string;
   variant?: string;
+}
+
+/**
+ * How Wivy serves a model: `POST /api/v1/generations` `{ model, mode, input }`, its one-step generation. `model` is
+ * Wivy's model id, as its docs write it (`seedance-2.5`). Which modes and fields the input takes, and what a run
+ * costs, is in `WIVY_MODELS`. `verified`: this route has run end to end with a real Wivy key (none has yet).
+ */
+export interface WivyRoute {
+  model: string;
+  verified: boolean;
 }
 
 /**

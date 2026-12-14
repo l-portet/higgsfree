@@ -8,10 +8,10 @@ const { version } = require("./package.json") as { version: string };
 const standalone = process.env.NEXT_OUTPUT === "standalone";
 
 const nextConfig: NextConfig = {
-  // Static pages (prerendered at build time) plus one server route, the ByteDance pass-through
-  // (src/app/api/bytedance): ModelArk refuses browser calls, so those go through this server, which stores nothing.
-  // Everything else still runs in the browser. Vercel runs the route as a function; elsewhere it needs `next start`
-  // or the standalone server.
+  // Static pages (prerendered at build time) plus three server routes, the ByteDance, Replicate and Wivy pass-throughs
+  // (src/app/api/bytedance, src/app/api/replicate, src/app/api/wivy): those providers refuse browser calls, so theirs
+  // go through this server, which stores nothing. Everything else still runs in the browser. Vercel runs the routes as
+  // functions; elsewhere they need `next start` or the standalone server.
   ...(standalone
     ? {
         output: "standalone" as const,

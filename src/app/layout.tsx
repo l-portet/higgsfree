@@ -43,9 +43,9 @@ const CLARITY_PIXEL = "https://c.bing.com";
  * Production only (Next dev needs eval and websockets). The keys live in this browser, so the one
  * thing worth locking down is where a script on this origin may send data: OpenRouter, fal, kie.ai, APIMart, Revana
  * (their API hosts, upload targets and the CDNs their results come from), plus the Google Analytics
- * and Microsoft Clarity endpoints, and nothing else. ByteDance and Replicate are reached through this origin's own
- * pass-throughs (`/api/bytedance/…`, `/api/replicate/…`, covered by 'self'), never from the browser directly; only
- * Replicate's finished files come straight from its CDN.
+ * and Microsoft Clarity endpoints, and nothing else. ByteDance, Replicate and Wivy are reached through this origin's
+ * own pass-throughs (`/api/bytedance/…`, `/api/replicate/…`, `/api/wivy/…`, covered by 'self'), never from the browser
+ * directly; only Replicate's finished files come straight from its CDN (ByteDance's and Wivy's come through the server).
  */
 const FAL_ORIGINS = "https://fal.run https://queue.fal.run https://rest.fal.ai https://api.fal.ai https://fal.media https://*.fal.media https://storage.googleapis.com";
 const KIE_ORIGINS = "https://api.kie.ai https://kieai.redpandaai.co https://*.aiquickdraw.com";

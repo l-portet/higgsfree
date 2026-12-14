@@ -1,6 +1,6 @@
 /**
  * What a video costs on each provider that offers its model, and who runs it: the cheapest of OpenRouter,
- * fal, kie.ai, APIMart, Revana, ByteDance and Replicate that can take the request (`routeQuotes`, the same rule as images). The composer shows the
+ * fal, kie.ai, APIMart, Revana, ByteDance, Replicate and Wivy that can take the request (`routeQuotes`, the same rule as images). The composer shows the
  * comparison next to Generate and the engine routes the run with the same rule, so the two always agree.
  */
 import type { ProviderId, VideoAspectRatio, VideoModel, VideoResolution } from "@shared/types";
@@ -13,6 +13,7 @@ import { modelProviders, type ProviderKeys } from "./providers";
 import { estimateReplicateVideoCost, replicateVideoPayloadFor } from "./replicate-pricing";
 import { upscaleVideoUsd } from "./upscale";
 import { estimateRevanaVideoCost, revanaVideoPayloadFor } from "./revana-pricing";
+import { estimateWivyVideoCost, wivyVideoPayloadFor } from "./wivy-pricing";
 
 /** The parts of a video request that set its price, or whether a provider takes it. */
 export interface VideoQuoteRequest {
@@ -109,12 +110,16 @@ function priceOn(provider: ProviderId, model: VideoModel, req: VideoQuoteRequest
       return quoted(() => bytedanceVideoPayloadFor(model, req), () => estimateBytedanceVideoCost(model, req));
     case "replicate":
       return quoted(() => replicateVideoPayloadFor(model, req), () => estimateReplicateVideoCost(model, req));
+    case "wivy":
+      return quoted(() => wivyVideoPayloadFor(model, req), () => estimateWivyVideoCost(model, req));
   }
 }
 
 /**
  * Who runs a request, from each provider's quote (images and videos alike): the cheapest that has a key and takes it.
- * A tie, or no price known, goes to the first in the catalog's order. The composer's pick overrides it (`pinQuote`).
+ * A provider with no price for the request (Wivy at 720p, token-billed images) is never picked over one with a price;
+ * a tie, or no price known at all, goes to the first in the catalog's order (`PROVIDER_IDS`, Wivy last). The
+ * composer's pick overrides it (`pinQuote`).
  */
 export function routeQuotes(quotes: ProviderQuote[]): { provider?: ProviderId; reason: QuoteReason } {
   const ready = quotes.filter((q) => !q.noKey && !q.refusal);

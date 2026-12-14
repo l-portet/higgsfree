@@ -8,7 +8,7 @@ import type { ImageSize, ProviderId } from "@shared/types";
 import { quoteImage } from "./image-cost";
 import type { ProviderKeys } from "./providers";
 
-const PROVIDERS: ProviderId[] = ["openrouter", "fal", "kie", "apimart", "revana", "bytedance", "replicate"];
+const PROVIDERS: ProviderId[] = ["openrouter", "fal", "kie", "apimart", "revana", "bytedance", "replicate", "wivy"];
 /** Every provider "has a key", so each one is quoted. */
 const ALL_KEYS: ProviderKeys = Object.fromEntries(PROVIDERS.map((p) => [p, true]));
 

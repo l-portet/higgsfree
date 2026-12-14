@@ -46,7 +46,7 @@ const seedancePlanRow = seedancePlan
 const ROWS: { label: string; higgsfree: string; higgsfield: string }[] = [
   {
     label: "How you pay",
-    higgsfree: "Per clip, to the provider (OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance or Replicate), at its list price. higgsfree charges nothing.",
+    higgsfree: "Per clip, to the provider (OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance, Replicate or Wivy), at its list price. higgsfree charges nothing.",
     higgsfield: "A monthly or yearly plan with a credit allowance; each generation spends credits",
   },
   {

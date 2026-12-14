@@ -13,12 +13,12 @@ pnpm dev                      # Next.js on :3000; paste a key behind Add key
 ```
 
 There is no database or secret to set up: the keys and the library live in the browser (`pnpm dev` also serves the
-two server routes, the ByteDance and Replicate pass-throughs).
+three server routes, the ByteDance, Replicate and Wivy pass-throughs).
 `cp .env.example .env.local` only matters if you want to change one of the three build-time values
 (site url for social cards, OpenRouter base url for a proxy, app name for `X-Title`).
 
 Other scripts: `pnpm typecheck`, `pnpm lint`, `pnpm test` (vitest), `pnpm build` (prerendered pages plus the
-ByteDance and Replicate pass-throughs, in `.next/`), `pnpm start` / `pnpm preview` (serve that build), `pnpm format` /
+ByteDance, Replicate and Wivy pass-throughs, in `.next/`), `pnpm start` / `pnpm preview` (serve that build), `pnpm format` /
 `pnpm format:check` (Prettier).
 
 ## Layout
@@ -27,13 +27,15 @@ ByteDance and Replicate pass-throughs, in `.next/`), `pnpm start` / `pnpm previe
 src/
   app/        Next.js App Router: the root layout (metadata, fonts, the production CSP), one thin
               client page per route, the error screens, and `/` redirecting to `/image` on the client;
-              api/bytedance/[...path]/route.ts and api/replicate/[...path]/route.ts mount the pass-throughs
-  server/     bytedance-proxy.ts and replicate-proxy.ts: the only server code, stateless pass-throughs to
-              ByteDance's ModelArk and to Replicate (an allowlist of calls each; the key used once, never stored
-              or logged) · pass-through.ts (what the two share) · __tests__/
+              api/bytedance/[...path]/route.ts, api/replicate/[...path]/route.ts and api/wivy/[...path]/route.ts
+              mount the pass-throughs
+  server/     bytedance-proxy.ts, replicate-proxy.ts and wivy-proxy.ts: the only server code, stateless
+              pass-throughs to ByteDance's ModelArk, to Replicate and to Wivy (an allowlist of calls each; the key
+              used once, never stored or logged) · pass-through.ts (what they share) · __tests__/
   shared/     types.ts (the UI ⇄ data-layer contract) · models.ts (the model catalog) ·
-              bytedance-proxy.ts, replicate-proxy.ts (what each pass-through allows, shared by the client and
-              the server) · replicate-models.ts (each Replicate model's fields and prices)
+              bytedance-proxy.ts, replicate-proxy.ts, wivy-proxy.ts (what each pass-through allows, shared by the
+              client and the server) · replicate-models.ts (each Replicate model's fields and prices) ·
+              wivy-models.ts (each Wivy model's documented fields and published API prices)
   client/
     lib/
       openrouter.ts   the OpenRouter client: headers, origin check, errors, the live model list
@@ -65,9 +67,9 @@ If you change one, change the type first, then both sides. Keep `src/shared` dep
 
 ## Rules of the road
 
-- **Nothing else that needs a server.** The exceptions are the ByteDance and Replicate pass-throughs
-  (`src/server/bytedance-proxy.ts`, `src/server/replicate-proxy.ts`), because ModelArk and Replicate refuse browser
-  calls; each forwards only an allowlist of calls and never stores, caches or logs a key or a request. Every other provider stays in the browser, and so does
+- **Nothing else that needs a server.** The exceptions are the ByteDance, Replicate and Wivy pass-throughs
+  (`src/server/bytedance-proxy.ts`, `src/server/replicate-proxy.ts`, `src/server/wivy-proxy.ts`), because ModelArk,
+  Replicate and Wivy refuse browser calls; each forwards only an allowlist of calls and never stores, caches or logs a key or a request. Every other provider stays in the browser, and so does
   everything else: no other route handlers, no server actions, no `headers()` / `cookies()` / `redirect()` on the
   server, no `redirects` / `rewrites` in `next.config.ts`, no proxy or middleware; every page stays prerendered
   (`○` in the build output) and `next/image` stays `unoptimized`. Don't widen a pass-through's allowlist (paths,
@@ -78,7 +80,8 @@ If you change one, change the type first, then both sides. Keep `src/shared` dep
   OpenRouter's origin (`assertProviderOrigin`), the fal key only to fal's API hosts (`assertFalOrigin`); fal's CDN
   and upload urls never get it. The ByteDance key goes only to the pass-through on the app's own origin
   (`assertBytedanceOrigin`), which sends it only to ModelArk's API host; the Replicate key likewise
-  (`assertReplicateOrigin`), on to `api.replicate.com` only. See [SECURITY.md](SECURITY.md).
+  (`assertReplicateOrigin`), on to `api.replicate.com` only, and the Wivy key (`assertWivyOrigin`), on to
+  `wivy.ai/api/v1` only. See [SECURITY.md](SECURITY.md).
 - **Match `docs/OPENROUTER.md`, `docs/FAL.md` and `docs/DESIGN.md`.** They encode verified
   OpenRouter behaviour (HTTP 202 on video submit, `frame_images` for i2v, downloading results with
   the Bearer header, etc.), the fal rules (the `Key` header, the queue's own status urls, keyless CDN
@@ -97,7 +100,8 @@ If you change one, change the type first, then both sides. Keep `src/shared` dep
   APIMart, though fal and kie.ai price the latter), and models billed in tokens only (GPT Image 2.6
   Flare and Sunburst, on every provider; MiniMax H3 Image, on OpenRouter, fal and APIMart, though kie.ai prices it;
   MAI-Image-2.7, on OpenRouter and fal; Nano Banana 3, on fal and APIMart, though OpenRouter, kie.ai, Revana and Replicate price
-  it), and sizes a
+  it), resolutions and modes a provider publishes no API rate for (Seedance 2.5 at 720p on Wivy, which publishes its
+  480p text-to-video rate only; never its credit-based plan rates), and sizes a
   provider prices only in part (Kling Image 4.0 at 4K on fal, which lists its 2K price only, though kie.ai prices it) carry no estimate rather than a guessed one. An
   estimate that can fall short says so (Ideogram 4.6's `auto` edits on fal, billed at fal's above-2K rate when the source
   image is larger than 2048 × 2048 in area; Nano Banana 3 on OpenRouter, priced at Google's per-image figure for the
@@ -138,7 +142,7 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm build
 ```
 
 CI runs the same four commands on Node 22 and 24, starts the built server for a smoke test (the pages, and
-what the ByteDance and Replicate pass-throughs refuse), and builds the Docker image. Please also:
+what the ByteDance, Replicate and Wivy pass-throughs refuse), and builds the Docker image. Please also:
 
 - Describe what you tested manually (which model, which mode, which browser).
 - Add screenshots for UI changes (dark theme, 1400px-wide content area).

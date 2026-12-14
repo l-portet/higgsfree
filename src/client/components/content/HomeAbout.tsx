@@ -25,8 +25,8 @@ export function HomeAbout({ prices }: { prices: ClipPrices }) {
     <AboutSection id="about-higgsfree" title="What is higgsfree?">
       <P>
         higgsfree is a free, open-source AI image and video studio that runs in your browser. It runs models like Veo 3.1, Kling 3.0, Seedance 2.5 and Nano Banana
-        Pro on your own keys from OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance or Replicate. You pay the provider for each run at its own price: no
-        account, no subscription, no markup.
+        Pro on your own keys from OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance, Replicate or Wivy. You pay the provider for each run at its own
+        price: no account, no subscription, no markup.
       </P>
       <P>
         It covers {counts.image} image models and {counts.video} video models ({counts.videoEditors} of them video editors): text and image to video, first and
@@ -58,7 +58,7 @@ export function HomeAbout({ prices }: { prices: ClipPrices }) {
             a: (
               <p>
                 A free, open-source studio for AI images and video that runs in your browser on your own API keys. One OpenRouter key covers many models; fal,
-                kie.ai, APIMart, Revana, ByteDance and Replicate keys add more, and cheaper routes for some.
+                kie.ai, APIMart, Revana, ByteDance, Replicate and Wivy keys add more, and cheaper routes for some.
               </p>
             ),
           },

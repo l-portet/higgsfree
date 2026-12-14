@@ -730,6 +730,7 @@ export const VIDEO_MODELS: VideoModel[] = [
     apimart: { family: "seedance", model: "seedance-2.5" },
     bytedance: { model: "dreamina-seedance-2-5-260628" },
     replicate: { model: "bytedance/seedance-2.5" },
+    wivy: { model: "seedance-2.5", verified: false },
   },
   {
     kind: "video",

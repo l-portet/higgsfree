@@ -8,6 +8,7 @@ import { vi } from "vitest";
 import { bytesToBase64 } from "@/lib/data-url";
 import { handleBytedanceProxy } from "../../server/bytedance-proxy";
 import { handleReplicateProxy } from "../../server/replicate-proxy";
+import { handleWivyProxy } from "../../server/wivy-proxy";
 // OpenRouter's public catalogs as they were on 14 Oct 2026 (descriptions trimmed).
 import IMAGES_MODELS from "./fixtures/images-models.json";
 import VIDEOS_MODELS from "./fixtures/videos-models.json";
@@ -59,6 +60,8 @@ export interface Seen {
   body?: Record<string, unknown>;
   /** A multipart body's text fields, and its file field's name and size. */
   form?: Record<string, string>;
+  /** The `Idempotency-Key` header, when one was sent (Wivy's generation start). */
+  idempotency?: string;
 }
 
 export interface MockOpenRouter {
@@ -77,6 +80,7 @@ export interface MockOpenRouter {
     revanaUploads: number;
     bytedanceTasks: Record<string, { polls: number; model: string; resolution: string }>;
     replicatePredictions: Record<string, { polls: number; model: string; input: unknown }>;
+    wivyGenerations: Record<string, { polls: number; results: number; idempotency: string; body: unknown }>;
     falBillingForbidden?: boolean;
   };
   /** Calls to fal hosts (API, uploads, CDN), by path. */
@@ -91,7 +95,9 @@ export interface MockOpenRouter {
   bytedance(path: string): Seen[];
   /** Calls to Replicate hosts (its API, its file CDN), by path: what the pass-through sent on, and the file downloads. */
   replicate(path: string): Seen[];
-  /** Calls the browser made to the app's own origin (the ByteDance and Replicate pass-throughs), by path. */
+  /** Calls to Wivy hosts (its API, its file host), by path: what the pass-through sent on, and the file reads. */
+  wivy(path: string): Seen[];
+  /** Calls the browser made to the app's own origin (the ByteDance, Replicate and Wivy pass-throughs), by path. */
   app(path: string): Seen[];
   calls(url: string): Seen[];
   last(url: string): Seen | undefined;
@@ -102,7 +108,7 @@ const json = (status: number, payload: unknown): Response => new Response(JSON.s
 /** Replace `fetch` for the current test (undone by `vi.unstubAllGlobals()` in the setup's afterEach). */
 export function installMockOpenRouter(): MockOpenRouter {
   const seen: Seen[] = [];
-  const state: MockOpenRouter["state"] = { pollCount: 0, unknownPolls: 0, catalogDown: false, falPolls: 0, uploads: 0, kieTasks: {}, kieUploads: 0, apimartTasks: {}, apimartUploads: 0, revanaGenerations: {}, revanaUploads: 0, bytedanceTasks: {}, replicatePredictions: {} };
+  const state: MockOpenRouter["state"] = { pollCount: 0, unknownPolls: 0, catalogDown: false, falPolls: 0, uploads: 0, kieTasks: {}, kieUploads: 0, apimartTasks: {}, apimartUploads: 0, revanaGenerations: {}, revanaUploads: 0, bytedanceTasks: {}, replicatePredictions: {}, wivyGenerations: {} };
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     if (init?.signal?.aborted) throw init.signal.reason;
     // A path alone is a call to the app's own origin, as in a browser.
@@ -115,19 +121,26 @@ export function installMockOpenRouter(): MockOpenRouter {
     const entry: Seen = { method: init?.method ?? "GET", url, host: u.hostname };
     const auth = headers.get("authorization");
     if (auth) entry.auth = auth;
+    const idempotency = headers.get("idempotency-key");
+    if (idempotency) entry.idempotency = idempotency;
     if (body) entry.body = body;
     if (init?.body instanceof FormData) {
       entry.form = {};
       for (const [k, v] of init.body.entries()) entry.form[k] = typeof v === "string" ? v : `${v.name} (${v.size} bytes)`;
     }
     seen.push(entry);
-    // The app's own server: the real pass-throughs, whose calls to ModelArk and Replicate come back through this mock.
-    if (u.origin === APP_ORIGIN) return u.pathname.startsWith("/api/replicate/") ? handleReplicateProxy(new Request(u, init)) : handleBytedanceProxy(new Request(u, init));
+    // The app's own server: the real pass-throughs, whose calls to ModelArk, Replicate and Wivy come back through this mock.
+    if (u.origin === APP_ORIGIN) {
+      if (u.pathname.startsWith("/api/replicate/")) return handleReplicateProxy(new Request(u, init));
+      if (u.pathname.startsWith("/api/wivy/")) return handleWivyProxy(new Request(u, init));
+      return handleBytedanceProxy(new Request(u, init));
+    }
     if (KIE_HOSTS.includes(u.hostname)) return kieRoute(u, entry, state);
     if (APIMART_HOSTS.includes(u.hostname)) return apimartRoute(u, entry, state);
     if (REVANA_HOSTS.includes(u.hostname)) return revanaRoute(u, entry, state);
     if (BYTEDANCE_HOSTS.includes(u.hostname)) return bytedanceRoute(u, entry, state);
     if (REPLICATE_HOSTS.includes(u.hostname)) return replicateRoute(u, entry, state);
+    if (WIVY_HOSTS.includes(u.hostname)) return wivyRoute(u, entry, state);
     if (u.hostname !== "openrouter.ai") return falRoute(u, entry, state);
     // The two catalogs are public: no key needed.
     if (url === "/api/v1/videos/models" || url === "/api/v1/images/models") {
@@ -171,10 +184,11 @@ export function installMockOpenRouter(): MockOpenRouter {
     seen,
     state,
     fal: (path) =>
-      seen.filter((s) => s.host !== "openrouter.ai" && ![...KIE_HOSTS, ...APIMART_HOSTS, ...REVANA_HOSTS, ...BYTEDANCE_HOSTS, ...REPLICATE_HOSTS, APP_HOST].includes(s.host) && s.url === path),
+      seen.filter((s) => s.host !== "openrouter.ai" && ![...KIE_HOSTS, ...APIMART_HOSTS, ...REVANA_HOSTS, ...BYTEDANCE_HOSTS, ...REPLICATE_HOSTS, ...WIVY_HOSTS, APP_HOST].includes(s.host) && s.url === path),
     revana: (path) => seen.filter((s) => REVANA_HOSTS.includes(s.host) && s.url.split("?")[0] === path),
     bytedance: (path) => seen.filter((s) => BYTEDANCE_HOSTS.includes(s.host) && s.url.split("?")[0] === path),
     replicate: (path) => seen.filter((s) => REPLICATE_HOSTS.includes(s.host) && s.url.split("?")[0] === path),
+    wivy: (path) => seen.filter((s) => WIVY_HOSTS.includes(s.host) && s.url.split("?")[0] === path),
     app: (path) => seen.filter((s) => s.host === APP_HOST && s.url.split("?")[0] === path),
     apimart: (path) => seen.filter((s) => APIMART_HOSTS.includes(s.host) && s.url.split("?")[0] === path),
     kie: (path) => seen.filter((s) => KIE_HOSTS.includes(s.host) && s.url.split("?")[0] === path),
@@ -492,3 +506,56 @@ function replicateRoute(u: URL, entry: Seen, state: MockOpenRouter["state"]): Re
   }
   return json(404, { title: "Not found", detail: `no Replicate route ${path}`, status: 404 });
 }
+
+export const WIVY_KEY = "wivy_test_key";
+/** Where the mock's results are: a made-up public host, since Wivy's docs do not name its file host. */
+export const WIVY_FILES = "https://files.wivy-cdn.example";
+const WIVY_HOSTS = ["wivy.ai", new URL(WIVY_FILES).hostname];
+
+/**
+ * Wivy, as the pass-through reaches it: `wivy.ai/api/v1` (one-step generations, their status and result, the balance
+ * as the key test) and its file host (no key). Errors are `{ error: { code, message, requestId } }`. A generation is
+ * `preparing` on its first poll, `running` on its second and `succeeded` after; its result answers `RESULT_PENDING`
+ * the first time it is read, then lists the output. Starting one again with the same `Idempotency-Key` answers with
+ * the same generation. Prompts containing WIVY_FAIL make it fail, WIVY_INVALID makes the start a 422, and WIVY_BLOCKED
+ * puts the output on a host the pass-through does not fetch (an IP address).
+ */
+function wivyRoute(u: URL, entry: Seen, state: MockOpenRouter["state"]): Response {
+  const path = u.pathname;
+  const error = (status: number, code: string, message: string): Response => json(status, { error: { code, message, requestId: `req-${seenRequest++}` } });
+  if (u.hostname !== "wivy.ai") {
+    if (entry.auth) return json(403, { error: { code: "FORBIDDEN", message: "the key never goes here" } });
+    return new Response(new Blob([MP4]), { status: 200, headers: { "content-type": "video/mp4" } });
+  }
+  if (entry.auth !== `Bearer ${WIVY_KEY}`) return error(401, "INVALID_API_KEY", "A valid API key is required.");
+  if (path === "/api/v1/balance" && entry.method === "GET") return json(200, { data: { currency: "USD" }, requestId: "req-balance" });
+  if (path === "/api/v1/generations" && entry.method === "POST") {
+    if (!entry.idempotency) return error(400, "IDEMPOTENCY_KEY_REQUIRED", "Idempotency-Key is required.");
+    const replay = Object.entries(state.wivyGenerations).find(([, g]) => g.idempotency === entry.idempotency);
+    if (replay) return json(202, { data: { id: replay[0], status: "preparing", stage: "references", operation: null }, requestId: "req-replay" });
+    const prompt = String((entry.body?.input as { prompt?: unknown } | undefined)?.prompt ?? "");
+    if (prompt.includes("WIVY_INVALID")) return error(422, "VALIDATION_ERROR", "input.aspect_ratio must be one of the published values");
+    const n = String(Object.keys(state.wivyGenerations).length + 1).padStart(4, "0");
+    const id = prompt.includes("WIVY_FAIL") ? `gen-fail-${n}` : prompt.includes("WIVY_BLOCKED") ? `gen-blocked-${n}` : `gen-${n}-0000`;
+    state.wivyGenerations[id] = { polls: 0, results: 0, idempotency: entry.idempotency, body: entry.body };
+    return json(202, { data: { id, status: "preparing", stage: "references", operation: null }, requestId: "req-start" });
+  }
+  const match = path.match(/^\/api\/v1\/generations\/([^/]+)(\/result)?$/);
+  const g = match ? state.wivyGenerations[match[1] ?? ""] : undefined;
+  if (match && g && entry.method === "GET") {
+    const id = match[1] ?? "";
+    if (!match[2]) {
+      g.polls++;
+      if (id.startsWith("gen-fail")) return json(200, { data: { id, status: "failed", error: { code: "CONTENT_REFUSED", message: "The prompt was refused by the model" }, operation: { id: "op-1" } } });
+      const status = g.polls === 1 ? "preparing" : g.polls === 2 ? "running" : "succeeded";
+      return json(200, { data: { id, status, stage: g.polls === 1 ? "quote" : null, operation: g.polls === 1 ? null : { id: `op-${id}` } }, requestId: "req-status" });
+    }
+    if (g.polls < 3) return error(409, "RESULT_PENDING", "The output is not ready yet.");
+    g.results++;
+    if (g.results === 1) return error(409, "RESULT_PENDING", "The output is not ready yet.");
+    const file = id.startsWith("gen-blocked") ? "https://10.0.0.8/out/blocked.mp4" : `${WIVY_FILES}/out/${id}.mp4?X-Signature=abc`;
+    return json(200, { data: { outputs: [{ url: file }], pending: false }, requestId: "req-result" });
+  }
+  return error(404, "NOT_FOUND", `no Wivy route ${path}`);
+}
+let seenRequest = 1;
