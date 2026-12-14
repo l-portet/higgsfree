@@ -1,6 +1,6 @@
 /**
- * What the server's pass-throughs share (`bytedance-proxy.ts`, `replicate-proxy.ts`): reading a request body up to a
- * size, and telling a timeout from an unreachable host. Nothing here keeps state or writes to the console.
+ * What the server's pass-throughs share (`bytedance-proxy.ts`, `replicate-proxy.ts`, `wivy-proxy.ts`): reading a
+ * request body up to a size, and telling a timeout from an unreachable host. Nothing here keeps state or writes to the console.
  */
 
 /** On every answer: nothing a pass-through returns may be cached. */

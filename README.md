@@ -6,7 +6,7 @@
 
 <p align="center">Free, open-source AI image and video studio: Veo 3.1, Kling 3.0, Seedance 2.5, Nano Banana Pro and more on your own OpenRouter or fal key. You pay the provider per clip, at its own price, with no account and no subscription. An open-source Higgsfield alternative: use it at <a href="https://higgsfree.com">higgsfree.com</a>, or host it yourself.</p>
 
-<p align="center">It runs in your browser: only ByteDance and Replicate calls go through a stateless pass-through on the server. One click on Vercel, or any host that runs Next.js.</p>
+<p align="center">It runs in your browser: only ByteDance, Replicate and Wivy calls go through a stateless pass-through on the server. One click on Vercel, or any host that runs Next.js.</p>
 
 <p align="center"><sub>Not the talking-avatar pipeline also called higgsfree (kunal12203/higgsfree), an unrelated project.</sub></p>
 
@@ -26,7 +26,7 @@
 - **Favorites**: press the heart on any run to keep it in one place, with folders you create: drag runs onto a folder, or pick one from the heart's menu.
 - **AI Prompt Editor** (video): ask GPT-6 Luna to rewrite your prompt ("more cinematic", "add rain"), preview the shot as six frames in one picture with GPT Image 2.5 Flare, or drop in a clip and have Gemini 4 Argon write the prompt that recreates it, with your instructions. All run on your OpenRouter key and show what they cost.
 - **Video ready alerts**: a ding and / or a system notification when a video finishes, switched on in Settings › Notifications. They work while the site is open in a tab, even in the background.
-- **Your keys, your browser**: one OpenRouter key for every provider, billed at provider price, and an optional [fal](https://fal.ai) key for the models only fal has. The keys stay in this browser's localStorage, the library (every generation and its file) in its IndexedDB, and you can export it all as a zip any time. No account, no database, nothing in between, with one exception: ByteDance's and Replicate's APIs refuse browser calls, so those two keys and their requests pass through the app's server, which forwards them and stores nothing.
+- **Your keys, your browser**: one OpenRouter key for every provider, billed at provider price, and an optional [fal](https://fal.ai) key for the models only fal has. The keys stay in this browser's localStorage, the library (every generation and its file) in its IndexedDB, and you can export it all as a zip any time. No account, no database, nothing in between, with one exception: ByteDance's, Replicate's and Wivy's APIs refuse browser calls, so those three keys and their requests pass through the app's server, which forwards them and stores nothing.
 
 ## Quick start (local)
 
@@ -39,7 +39,7 @@ pnpm install
 pnpm dev
 ```
 
-Open http://localhost:3000 and paste your key behind **Add key** (top right). That's it: no database and no environment variable to set (`pnpm dev` also serves the ByteDance and Replicate pass-throughs).
+Open http://localhost:3000 and paste your key behind **Add key** (top right). That's it: no database and no environment variable to set (`pnpm dev` also serves the ByteDance, Replicate and Wivy pass-throughs).
 
 ## fal (optional)
 
@@ -77,20 +77,26 @@ ByteDance runs its own Seedance models (2.5, 2.0, 2.0 Fast and 2.0 Mini) on [Byt
 
 **Like ByteDance's, your Replicate key is sent to the higgsfree server**: Replicate's API answers browsers from replicate.com only, so the browser sends Replicate calls to `/api/replicate/…` on its own origin and the server forwards each one. It only forwards the three calls the app makes (run an official model, read a prediction, read the account as the key test), and it never stores or logs the key or anything else. Finished files are read by the browser straight from Replicate's CDN. Settings says so next to the key field. Not tried with a real key yet. The rules are in [docs/REPLICATE.md](docs/REPLICATE.md).
 
+## Wivy (optional)
+
+[Wivy](https://wivy.ai) bills a prepaid USD balance at its published API rates. One model runs there for now: **Seedance 2.5, from text only** (the one model whose Wivy id is in its public docs). At 480p its published rate, $0.04 a second, is the cheapest of every provider, so with a key a 480p Seedance 2.5 clip from text goes there; at 720p Wivy publishes no API rate, so a provider with a price runs it (an unpriced route never wins over a priced one). Add a workspace API key with the `requests:write` and `requests:read` scopes in Settings › Keys (create one at [wivy.ai/dashboard/api-keys](https://wivy.ai/dashboard/api-keys)). Frames, references and the sound switch go to other providers: Wivy's media fields take its own asset ids or public urls, and its docs show no sound switch. Its docs do not say which fields hold a run's cost, so none is recorded.
+
+**Like ByteDance's and Replicate's, your Wivy key is sent to the higgsfree server**: Wivy's API refuses browser calls, so the browser sends Wivy calls to `/api/wivy/…` on its own origin and the server forwards each one. It only forwards the four calls the app makes (start a generation, read its status, read its result, read the balance as the key test), and reads the finished video from the url Wivy's result gives (without the key), since Wivy's file host is not documented. It never stores or logs the key or anything else. Settings says so next to the key field. Not tried with a real key yet. The rules are in [docs/WIVY.md](docs/WIVY.md).
+
 ## Deploy
 
-`pnpm build` is a normal Next.js build: every page is prerendered as a static file, plus two server routes, the ByteDance and Replicate pass-throughs (`src/app/api/bytedance`, `src/app/api/replicate`).
+`pnpm build` is a normal Next.js build: every page is prerendered as a static file, plus three server routes, the ByteDance, Replicate and Wivy pass-throughs (`src/app/api/bytedance`, `src/app/api/replicate`, `src/app/api/wivy`).
 
 The build reads two things from the network: OpenRouter's public video and image catalogs (`GET /api/v1/videos/models` and `/api/v1/images/models`, no key). They price the per-clip tables on `/pay-per-clip` and the home page the way the app prices a run, and set which models the guide pages (`/openrouter`, `/fal`, `/video-editing`, `/motion-control`) list on an OpenRouter key. If they can't be reached, the build goes on with the bundled catalog, and the pages say so or name no OpenRouter model.
 
-- **Vercel**: import the repo at [vercel.com/new](https://vercel.com/new). Nothing to configure: Vercel serves the pages and runs the pass-through as a function. The checked-in `vercel.json` only adds the `X-Content-Type-Options: nosniff` and `frame-ancestors 'none'` headers.
+- **Vercel**: import the repo at [vercel.com/new](https://vercel.com/new). Nothing to configure: Vercel serves the pages and runs the pass-throughs as functions. The checked-in `vercel.json` only adds the `X-Content-Type-Options: nosniff` and `frame-ancestors 'none'` headers.
 - **Any Node host**: `pnpm build && pnpm start` (Node 22+; `PORT` picks the port).
 - **Docker**: see [Self-hosting with Docker](#self-hosting-with-docker).
 - **Other hosts that run Next.js** (Netlify, Cloudflare and others, through their Next.js adapters) should work the same way, but have not been tried.
 
 A host that only serves files (GitHub Pages, S3, a plain nginx) can no longer run the app: since the build has a server route, there is no static export any more.
 
-The host never sees your library, nor any key but ByteDance's and Replicate's: the browser talks to OpenRouter, fal, kie.ai, APIMart and Revana directly and keeps everything else on your machine. ByteDance and Replicate calls (key, prompt, images) pass through the host's server on their way to ModelArk and Replicate, and nothing of them is kept. [SECURITY.md](SECURITY.md) spells out what a hosted copy can and cannot see.
+The host never sees your library, nor any key but ByteDance's, Replicate's and Wivy's: the browser talks to OpenRouter, fal, kie.ai, APIMart and Revana directly and keeps everything else on your machine. ByteDance, Replicate and Wivy calls (key, prompt, images) pass through the host's server on their way to ModelArk, Replicate and Wivy, as do ByteDance's and Wivy's finished videos, and nothing of them is kept. [SECURITY.md](SECURITY.md) spells out what a hosted copy can and cannot see.
 
 ## Configuration
 
@@ -111,6 +117,7 @@ Everything lives in the browser profile you use the app in:
 - **The fal key**, if you add one, is in localStorage (`higgsfree.falKey`) and is only ever sent to fal's API hosts. **Remove key** in Settings › Keys deletes it. The kie.ai, APIMart and Revana keys work the same way.
 - **The ByteDance key**, if you add one, is in localStorage (`higgsfree.bytedanceKey`) too, but it goes with each ByteDance call to the app's own server, which forwards it to ModelArk's API (`ark.ap-southeast.bytepluses.com`) and never stores or logs it.
 - **The Replicate key**, if you add one, is in localStorage (`higgsfree.replicateKey`) and travels the same way: with each Replicate call to the app's own server, which forwards it to Replicate's API (`api.replicate.com`) and never stores or logs it.
+- **The Wivy key**, if you add one, is in localStorage (`higgsfree.wivyKey`) and travels the same way: with each Wivy call to the app's own server, which forwards it to Wivy's API (`wivy.ai/api/v1`) and never stores or logs it.
 - **The library** (records, generated images and clips, reference images and videos) is in IndexedDB (database `higgsfree`). Media are displayed through object urls. Nothing is uploaded anywhere, except a video you run a fal model on (a motion-control reference, or a video to edit), which goes to fal's storage when you run it.
 
 Production builds also load Microsoft Clarity, which records sessions, including text shown on screen that it does not mask, such as your saved prompts. It never runs under `pnpm dev` or on `localhost`, and setting `window.CLARITY_DISABLED_ENV = true` before the app hydrates keeps it off. See [SECURITY.md](SECURITY.md).
@@ -133,7 +140,7 @@ Cost estimates are shown before you generate, from the prices of whichever provi
 
 ## How it works
 
-Next.js (App Router): `next build` prerenders every page as plain HTML, CSS and JS, and the only server code is the two pass-throughs: ByteDance's (`src/server/bytedance-proxy.ts`, mounted at `src/app/api/bytedance/[...path]/route.ts`) and Replicate's (`src/server/replicate-proxy.ts`, at `src/app/api/replicate/[...path]/route.ts`). The pages are thin shells; the React client does everything else.
+Next.js (App Router): `next build` prerenders every page as plain HTML, CSS and JS, and the only server code is the three pass-throughs: ByteDance's (`src/server/bytedance-proxy.ts`, mounted at `src/app/api/bytedance/[...path]/route.ts`), Replicate's (`src/server/replicate-proxy.ts`, at `src/app/api/replicate/[...path]/route.ts`) and Wivy's (`src/server/wivy-proxy.ts`, at `src/app/api/wivy/[...path]/route.ts`). The pages are thin shells; the React client does everything else.
 
 - **OpenRouter** is called straight from the browser with your key (`src/client/lib/openrouter.ts`, request bodies in `payloads.ts`). OpenRouter allows cross-origin requests on every endpoint the app uses. Provider errors are kept verbatim so the supported values show on the card. The rules are in [docs/OPENROUTER.md](docs/OPENROUTER.md).
 - **fal** is called straight from the browser too, with the fal key (`src/client/lib/fal.ts`, request bodies in `fal-payloads.ts`): images in one request to `fal.run`, videos through fal's queue, polled like OpenRouter's. Results come from fal's CDN without the key. With both keys, `providers.ts` picks who runs a model both offer. The rules are in [docs/FAL.md](docs/FAL.md).
@@ -142,6 +149,7 @@ Next.js (App Router): `next build` prerenders every page as plain HTML, CSS and 
 - **Revana** through the same task flow (`src/client/lib/revana.ts`, request bodies in `revana-payloads.ts`, its model list and prices in `src/shared/revana-models.ts`). The rules are in [docs/REVANA.md](docs/REVANA.md).
 - **ByteDance** (BytePlus ModelArk) through the same task flow, for videos only (`src/client/lib/bytedance.ts`, request bodies in `bytedance-payloads.ts`, its models and token prices in `src/shared/bytedance-prices.ts`), but not from the browser: ModelArk refuses browser calls, so the client calls the pass-through on its own origin, which forwards exactly the task submit, the task poll and the key test to ModelArk's API with the key it was sent, and streams finished videos from ModelArk's storage. It keeps nothing. The rules are in [docs/BYTEDANCE.md](docs/BYTEDANCE.md).
 - **Replicate** through the same task flow, images and videos (`src/client/lib/replicate.ts`, request bodies in `replicate-payloads.ts`, each model's fields and prices in `src/shared/replicate-models.ts`), and through a pass-through too: Replicate's API answers browsers from its own site only, so the client calls `/api/replicate/…`, which forwards exactly the prediction submit, the prediction poll and the key test with the key it was sent, and keeps nothing. Results are fetched by the browser from Replicate's CDN. The rules are in [docs/REPLICATE.md](docs/REPLICATE.md).
+- **Wivy** through the same task flow, for Seedance 2.5 from text only (`src/client/lib/wivy.ts`, request bodies in `wivy-payloads.ts`, its models' fields and published prices in `src/shared/wivy-models.ts`), and through a pass-through: Wivy's API refuses browser calls, so the client calls `/api/wivy/…`, which forwards exactly the generation start (with its idempotency key), its status, its result and the key test with the key it was sent, and streams the finished video from the url Wivy's result names. It keeps nothing. The rules are in [docs/WIVY.md](docs/WIVY.md).
 - **Storage** is IndexedDB: a `generations` store for the records and a `media` store for the Blobs (`gen_abc.png`, `gen_abc.mp4`, `up_xyz.jpg`), shown through object urls.
 - **Image jobs** are N parallel calls in the tab that submitted them. A call cannot be resumed: if that tab closes, the job is lost (OpenRouter still charges) and the next visit marks it failed as "Interrupted…" with a Retry button. The tab warns before unloading while images are in flight.
 - **Video jobs** are submitted to `/api/v1/videos` (or fal's queue), then polled every 6 seconds by whichever open tab holds the job's Web Lock. The finished clip is downloaded straight into IndexedDB (with the key from OpenRouter, without it from fal's CDN). A steward in every tab adopts video jobs nobody is driving, so closing and reopening the app resumes polling. Jobs only advance while a tab is open; nothing runs when the site is closed.
@@ -151,7 +159,7 @@ Next.js (App Router): `next build` prerenders every page as plain HTML, CSS and 
 
 ## Self-hosting with Docker
 
-The image runs Next's standalone Node server (`node:22-slim`, as the unprivileged `node` user) on port 80 inside the container: the pages, and the ByteDance and Replicate pass-throughs. It sends the same security headers as `vercel.json`. No volumes, no environment: the container holds nothing of yours.
+The image runs Next's standalone Node server (`node:22-slim`, as the unprivileged `node` user) on port 80 inside the container: the pages, and the ByteDance, Replicate and Wivy pass-throughs. It sends the same security headers as `vercel.json`. No volumes, no environment: the container holds nothing of yours.
 
 ```bash
 docker compose up -d   # http://localhost:3000 (set PORT to change the host port)
@@ -161,7 +169,7 @@ docker compose up -d   # http://localhost:3000 (set PORT to change the host port
 
 ```bash
 pnpm dev        # Next.js dev server on :3000
-pnpm build      # production build: prerendered pages + the ByteDance and Replicate pass-throughs
+pnpm build      # production build: prerendered pages + the ByteDance, Replicate and Wivy pass-throughs
 pnpm start      # serve that build (pnpm preview does the same)
 pnpm test       # vitest in Node with fake-indexeddb; the engine runs against a mocked OpenRouter and fal
 pnpm typecheck

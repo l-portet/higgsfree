@@ -2,7 +2,7 @@
   "name": "higgsfree",
   "version": "0.2.0",
   "private": true,
-  "description": "Open-source AI image & video studio powered by your OpenRouter API key. Runs in the browser; the server only passes ByteDance calls through, storing nothing.",
+  "description": "Open-source AI image & video studio powered by your OpenRouter API key. Runs in the browser; the server only passes ByteDance, Replicate and Wivy calls through, storing nothing.",
   "license": "Beerware",
   "type": "module",
   "engines": {

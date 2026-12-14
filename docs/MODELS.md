@@ -575,6 +575,23 @@ Seedream 5.5 is not on ModelArk. Not verified with a real key.
 | Seedance 2.0 Fast | `dreamina-seedance-2-0-fast-260128` | 480p, 720p | 4–15 s |
 | Seedance 2.0 Mini | `dreamina-seedance-2-0-mini-260615` | 480p, 720p | 4–15 s |
 
+### Wivy
+
+With a Wivy key, **Seedance 2.5 from text** also runs on Wivy ([WIVY.md](WIVY.md)), and a run goes there whenever it
+is the cheapest. It is the one catalog model whose Wivy id (`seedance-2.5`) is in Wivy's public docs; the others Wivy
+lists (Seedance 2.0, Veo 3.1, Kling 4.0, Wan 3.0, Grok Imagine 1.5, Gemini Omni Flash 1.1, Nano Banana 2 and Pro,
+GPT Image 2 and 2.6) are not wired until their ids can be read. Priced only at Wivy's published API rate, 480p text to
+video at $0.04 a second (`WIVY_MODELS`, read 14 Dec 2026), which is the cheapest of every provider, so with a Wivy key
+a 480p clip from text goes there. At 720p Wivy publishes no API rate: the route is unpriced and never wins over a
+priced provider (it runs only when Wivy is the one key). Frames, references and the sound switch are refused there
+(Wivy takes media as its own asset ids or public urls). Its calls, and its finished videos, go through the app's
+server, as ByteDance's and Replicate's do (Wivy refuses browser calls). Wivy's docs do not name the fields of a run's
+cost, so none is recorded. Not verified with a real key.
+
+| Model | Wivy id | Mode | Resolutions | Durations | Price |
+|---|---|---|---|---|---|
+| Seedance 2.5 | `seedance-2.5` | `text-to-video` | 480p, 720p | 4–30 s | 480p $0.04/s; 720p unpriced |
+
 ### APIMart
 
 With an APIMart key, these also run on APIMart ([APIMART.md](APIMART.md)), at its Gold-tier prices
@@ -909,7 +926,8 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | `revana` | How Revana serves the model (`RevanaRoute`): Revana's `model` id. See [REVANA.md](REVANA.md). |
 | `bytedance` | How ByteDance serves the model on BytePlus ModelArk (`BytedanceRoute`): ModelArk's `model` id, whose options and token prices are in `BYTEDANCE_VIDEO_MODELS`. Videos only. See [BYTEDANCE.md](BYTEDANCE.md). |
 | `replicate` | How Replicate serves the model (`ReplicateRoute`): the official model's `owner/name`, and a `variant` when two catalog models share one (Kling 3.0's `mode`). Its fields and prices are in `REPLICATE_MODELS`. See [REPLICATE.md](REPLICATE.md). |
-| `offOpenRouter` | Not on OpenRouter: runs only on the providers its routes name (`fal`, `kie`, `apimart`, `revana`, `bytedance`, `replicate`), and is never looked up in OpenRouter's catalogs. The browser also sets it on a curated model with another provider's route that OpenRouter stopped listing. |
+| `wivy` | How Wivy serves the model (`WivyRoute`): Wivy's `model` id and `verified` (it has run end to end with a real key; none has yet). Its documented fields and published API prices are in `WIVY_MODELS`. Videos only, text to video only. See [WIVY.md](WIVY.md). |
+| `offOpenRouter` | Not on OpenRouter: runs only on the providers its routes name (`fal`, `kie`, `apimart`, `revana`, `bytedance`, `replicate`, `wivy`), and is never looked up in OpenRouter's catalogs. The browser also sets it on a curated model with another provider's route that OpenRouter stopped listing. |
 
 ## Verification checklist
 

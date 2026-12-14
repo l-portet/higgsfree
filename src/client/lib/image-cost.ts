@@ -81,6 +81,9 @@ function priceOn(provider: ProviderId, model: ImageModel, req: ImageQuoteRequest
       const why = refusal(() => buildReplicateImagePayload(model, { prompt: "", aspectRatio: req.aspectRatio, size: req.size, upscale: req.upscale }, refs));
       return why ? { refusal: why } : usd(estimateReplicateImageCost(model, req, req.count, withRefs));
     }
+    case "wivy":
+      // No image model has a Wivy route yet: none of Wivy's image model ids is in its public docs (docs/WIVY.md).
+      return { refusal: "Runs videos only" };
   }
 }
 

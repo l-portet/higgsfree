@@ -71,8 +71,8 @@ export function faqKeysAndData(what: string): FaqItem {
           you can export it as a zip.
         </p>
         <p>
-          Two exceptions: ByteDance&apos;s and Replicate&apos;s APIs refuse browser calls, so those requests pass through higgsfree&apos;s server, which forwards
-          them and keeps nothing. And the hosted site loads Google Analytics and Microsoft Clarity, which records sessions, including on-screen text it
+          Two exceptions: ByteDance&apos;s, Replicate&apos;s and Wivy&apos;s APIs refuse browser calls, so those requests pass through higgsfree&apos;s server,
+          which forwards them and keeps nothing. And the hosted site loads Google Analytics and Microsoft Clarity, which records sessions, including on-screen text it
           doesn&apos;t mask, such as saved prompts. Run your own copy to avoid both; see{" "}
           <TextLink href="https://github.com/l-portet/higgsfree/blob/main/SECURITY.md">SECURITY.md</TextLink>.
         </p>

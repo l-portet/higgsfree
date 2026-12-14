@@ -6,7 +6,7 @@ as **official models** can run there, and a run goes there whenever it is the ch
 so it is rarely the cheapest; it is the cheapest today on Krea 2 Medium ($0.03 an image), and ties OpenRouter or fal
 on FLUX.1 [schnell] and [dev], Runway Gen-4.5, Grok Imagine Video and FLUX.3 Video Draft.
 
-**Unlike every provider but ByteDance, Replicate is not called from the browser.** Its API refuses browser calls, so
+**Unlike every provider but ByteDance (and, since, Wivy), Replicate is not called from the browser.** Its API refuses browser calls, so
 the browser sends them to this site's own server, which forwards each one. Everything below was read from Replicate's
 docs (`replicate.com/docs`, `api.replicate.com/openapi.json`), its model pages, and probed without a key on
 19 Nov 2026. **No run has been verified end to end with a real key yet.**
@@ -52,7 +52,7 @@ proxy**: it forwards three calls to `https://api.replicate.com/v1` and nothing e
 - Finished files do not go through the server: the browser reads them from `replicate.delivery` (and its
   subdomains), without the key. The production CSP allows exactly those hosts for it.
 
-The shared helpers of the two pass-throughs (reading a body up to a size, the `Bearer` check) are in
+The shared helpers of the pass-throughs (reading a body up to a size, the `Bearer` check) are in
 `src/server/pass-through.ts`.
 
 ## Client (`src/client/lib/replicate.ts`)

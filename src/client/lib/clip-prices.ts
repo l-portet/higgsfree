@@ -93,6 +93,10 @@ export const CLIP_TABLES: ClipTableSpec[] = [
   },
 ];
 
+/**
+ * The rows, in order. Wivy is left out: its one published API rate (Seedance 2.5 at 480p, from text) is not a clip these
+ * tables price, so its row would only say "No price".
+ */
 export const PROVIDER_ORDER: ProviderId[] = ["openrouter", "fal", "kie", "apimart", "revana", "bytedance", "replicate"];
 /** Every provider "has a key", so each one is quoted and none is skipped for want of one. */
 export const ALL_KEYS: ProviderKeys = Object.fromEntries(PROVIDER_ORDER.map((p) => [p, true]));

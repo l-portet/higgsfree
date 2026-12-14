@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1.7
 # ---------------------------------------------------------------------------
-# higgsfree: self-hosted image. Next's standalone Node server serves the prerendered pages and the two server
-# routes, the ByteDance and Replicate pass-throughs (src/app/api/bytedance, src/app/api/replicate), which forward
+# higgsfree: self-hosted image. Next's standalone Node server serves the prerendered pages and the three server
+# routes, the ByteDance, Replicate and Wivy pass-throughs (src/app/api/bytedance, src/app/api/replicate,
+# src/app/api/wivy), which forward
 # those providers' calls with the key they carry and store nothing. Nothing is stored in the container: your keys and your library live in your browser.
 #
 #   docker build -t higgsfree .

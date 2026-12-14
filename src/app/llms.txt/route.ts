@@ -19,7 +19,7 @@ export function GET(): Response {
     "",
     "It's not the talking-avatar pipeline also called higgsfree on GitHub (kunal12203/higgsfree), an unrelated project.",
     "",
-    "Keys and generated files stay in the browser: requests go from the browser to each provider, except ByteDance's and Replicate's, which pass through the site's server without being stored. The same app can be self-hosted from the GitHub repository.",
+    "Keys and generated files stay in the browser: requests go from the browser to each provider, except ByteDance's, Replicate's and Wivy's, which pass through the site's server without being stored. The same app can be self-hosted from the GitHub repository.",
     "",
     "## The app",
     "",
