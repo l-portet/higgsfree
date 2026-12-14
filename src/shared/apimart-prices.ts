@@ -13,7 +13,9 @@ export const APIMART_PRICES: Record<string, ListPrice> = {
   "veo3.1-quality": { unit: "video", amount: { "720p": 1, "1080p": 1, "4K": 1.5 } },
   "veo3.1-fast": { unit: "video", amount: { "720p": 0.14, "1080p": 0.14, "4K": 0.64 } },
   "veo3.1-lite": { unit: "video", amount: { "720p": 0.07, "1080p": 0.07, "4K": 0.57 } },
-  "seedance-2.5": { unit: "second", amount: { "480p": 0.09608, "720p": 0.216, "1080p": 0.38488 } },
+  // Read 14 Dec 2026 (the catalog and `api.apimart.ai/api/pricing/model?model=seedance-2.5`). 4K is priced here only:
+  // neither the catalog nor OpenRouter's live list (480p to 1080p) offers it for Seedance 2.5.
+  "seedance-2.5": { unit: "second", amount: { "480p": 0.09608, "720p": 0.216, "1080p": 0.5346, "4K": 0.86088 } },
   "seedance-2.0": { unit: "second", amount: { "480p": 0.066, "720p": 0.142, "1080p": 0.3544, "4K": 0.722 } },
   "seedance-2.0-fast": { unit: "second", amount: { "480p": 0.03984, "720p": 0.0856 } },
   "seedance-2.0-mini": { unit: "second", amount: { "480p": 0.01815, "720p": 0.03903 } },
