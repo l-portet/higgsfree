@@ -1562,7 +1562,7 @@ export const VIDEO_MODELS: VideoModel[] = [
     name: "PixVerse 6",
     revana: { model: "pixverse-v6" },
     provider: "pixverse",
-    description: "PixVerse's latest, with sound",
+    description: "PixVerse at up to 15s and 1080p, with sound",
     featured: false,
     badges: ["new"],
     caps: { textToVideo: true, imageToVideo: true, lastFrame: false, audio: true, references: false },
