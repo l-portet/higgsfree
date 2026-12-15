@@ -1397,11 +1397,35 @@ export const VIDEO_MODELS: VideoModel[] = [
   },
   {
     kind: "video",
+    id: "fal/kling-v4.5",
+    name: "Kling 4.5",
+    provider: "kwaivgi",
+    description: "Kling's newest, in preview: up to 45s at 1080p",
+    featured: true,
+    badges: ["new"],
+    // fal has no sound field and does not say whether the clip has sound, so there is no toggle (`audio: false`).
+    // fal is its only provider and takes no style references.
+    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: false, references: false },
+    durations: { min: 3, max: 45, step: 1 },
+    defaultDuration: 5,
+    // 1080p only: fal's 480p is Draft Mode, whose `draft_id` converts to 1080p on `kling/v4.5-preview/draft-to-video`; not wired.
+    resolutions: ["1080p"],
+    defaultResolution: "1080p",
+    aspectRatios: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+    omitAspectRatioOnI2v: true,
+    estCostPerSecUsd: {},
+    verified: false,
+    // A first frame, a last frame or both go to image-to-video.
+    fal: { textToVideo: "kling/v4.5-preview/text-to-video", imageToVideo: "kling/v4.5-preview/image-to-video", imageField: "start_image_url", endImage: true, duration: "number", aspect: "text", resolutions: { "1080p": "1080p" } },
+    offOpenRouter: true,
+  },
+  {
+    kind: "video",
     id: "fal/kling-v4",
     name: "Kling 4.0",
     revana: { model: "kling-4.0" },
     provider: "kwaivgi",
-    description: "Kling's newest, up to 30s at 1080p, always with sound",
+    description: "Kling at up to 30s and 1080p, always with sound",
     featured: true,
     badges: ["new"],
     // Sound is always on and no provider can turn it off, so there is no toggle (`audio: false`).

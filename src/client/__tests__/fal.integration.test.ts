@@ -211,6 +211,19 @@ describe("fal videos", () => {
     await waitFor(completed(g.id));
   });
 
+  it("Kling 4.5 on fal: a last frame alone, without a prompt, goes to image-to-video as `end_image_url`; fal is its only provider", async () => {
+    setStoredKey("test-key");
+    await expect(api.generateVideo({ prompt: "a fox", model: "fal/kling-v4.5", duration: 5 })).rejects.toMatchObject({ error: "Kling 4.5 runs on fal. Add a fal key in Settings to use it." });
+    setStoredFalKey(FAL_KEY);
+    const frame = await uploadImage();
+    const g = (await api.generateVideo({ prompt: "", model: "fal/kling-v4.5", duration: 45, resolution: "1080p", aspectRatio: "21:9", lastFrame: frame })).generations[0];
+    if (!g) throw new Error("no generation");
+    expect(g).toMatchObject({ provider: "fal", params: { duration: 45, resolution: "1080p" } });
+    expect(mock.fal("/kling/v4.5-preview/image-to-video")[0]?.body).toEqual({ prompt: "", duration: 45, end_image_url: PNG_DATA_URL, resolution: "1080p" });
+    await waitFor(completed(g.id));
+    expect(mock.calls("/api/v1/videos")).toHaveLength(0);
+  });
+
   it("FLUX 3.1 Video on fal: style references go to its reference endpoint as `image_urls`; with an OpenRouter key too, OpenRouter runs it", async () => {
     setStoredFalKey(FAL_KEY);
     const ref = await uploadImage();

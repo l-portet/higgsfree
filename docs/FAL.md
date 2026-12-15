@@ -170,8 +170,8 @@ is stored in the record's `params`.
 - `duration` is snapped to the catalog's values (`snapDuration`), then written as the route says:
   `"number"` → `5`, `"string"` → `"5"`, `"seconds"` → `"5s"`. No `duration` on the route: not sent.
 - Frames are data URLs. The first frame goes in `imageField` (`image_url` by default, `start_image_url`
-  for Kling 3.0 Pro and Standard, and HappyWan and Prime), the last frame in `end_image_url`, only with `endImage: true`
-  (otherwise a 400). On the `firstLastFrameToVideo` endpoint they are `start_image_url` and
+  for Kling 3.0 Pro and Standard, Kling 4.0 and 4.5, and HappyWan and Prime), the last frame in `end_image_url`, only with `endImage: true`
+  (otherwise a 400). A last frame alone goes there too, without a first frame (Kling 4.5 takes either or both). On the `firstLastFrameToVideo` endpoint they are `start_image_url` and
   `end_image_url`. `endImageMaxSec` caps the clip with a last frame (10 s on Gemini Omni Flash 1.2): a
   longer one is a 400 before anything is created.
 - `aspect_ratio`: `aspect: "always"` sends it with or without a frame, `aspect: "text"` only for
@@ -296,7 +296,8 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   14 Dec 2026, 00:00 UTC), HappyWan Prime's on 9 Dec 2026 ($0.068 / $0.14 / $0.28 a second, the same offer), FLUX 3.1
   Video's on 10 Dec 2026 ($0.12 / $0.22 / $0.28 / $0.41 a second at 720p / 1080p / 1440p / 2160p on text-to-video and
   image-to-video, sound included; $0.13 / $0.23 / $0.30 / $0.44 on reference-to-video, the references not billed),
-  MAGI-2's on 10 Dec 2026 ($0.10 a second at 1080p on all three endpoints).
+  MAGI-2's on 10 Dec 2026 ($0.10 a second at 1080p on all three endpoints), Kling 4.5's on 15 Dec 2026 ($0.197 a second at
+  1080p on text-to-video and image-to-video; its 480p Draft Mode, $0.049 a second, is not offered).
   Ideogram 4.6's (20 Nov 2026) are per image by quality and by size: at medium (fal's default, the app sends no
   `quality`) $0.06 up to 2K (4,194,304 px), $0.12 above it ($0.20 for an edit). Every size the app sends is under 2K.
   Kling Image 4.0's (18 Nov 2026) say "$0.063 per units", Kling's own price for one image at 2K (fal's default),

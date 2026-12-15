@@ -79,6 +79,15 @@ describe("quoteVideo", () => {
     expect(refs.quotes[0]).toMatchObject({ provider: "fal", refusal: "Takes no style references" });
   });
 
+  it("Kling 4.5, on fal only: fal runs it at its price, and no other key helps", () => {
+    const kling = video("fal/kling-v4.5");
+    // 10 s at 1080p: $1.97 on fal.
+    const q = quoteVideo(kling, { prompt: "a fox", duration: 10, resolution: "1080p", aspectRatio: "21:9" }, { openrouter: true, fal: true, kie: true, apimart: true }, NOW);
+    expect(q).toMatchObject({ provider: "fal", reason: "only" });
+    expect(usd(q)).toEqual({ fal: expect.closeTo(1.97) });
+    expect(quoteVideo(kling, { prompt: "", duration: 5, lastFrame: true }, { openrouter: true, kie: true, apimart: true }, NOW)).toMatchObject({ quotes: [{ provider: "fal", noKey: true }], reason: "none" });
+  });
+
   it("PixVerse 6 Max, on fal, kie.ai and APIMart: APIMart is the cheapest and takes a frame without a prompt, fal the dearest", () => {
     const max = video("pixverse/pixverse-v6-max");
     const all = { fal: true, kie: true, apimart: true };

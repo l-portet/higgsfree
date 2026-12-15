@@ -566,6 +566,25 @@ describe("buildFalVideoPayload", () => {
     });
   });
 
+  it("Kling 4.5: 3–45 whole seconds at 1080p, no sound field; either frame alone or both on image-to-video, no ratio there", () => {
+    const kling = video("fal/kling-v4.5");
+    expect(buildFalVideoPayload(kling, { prompt: "p", duration: 60, aspectRatio: "3:4", audio: true }, {})).toEqual({
+      endpoint: "kling/v4.5-preview/text-to-video",
+      input: { prompt: "p", duration: 45, aspect_ratio: "3:4", resolution: "1080p" },
+      params: { duration: 45, aspectRatio: "3:4", resolution: "1080p" },
+    });
+    expect(buildFalVideoPayload(kling, { prompt: "p", duration: 2, aspectRatio: "9:16", resolution: "480p" }, { firstFrame: "data:f", lastFrame: "data:l" })).toEqual({
+      endpoint: "kling/v4.5-preview/image-to-video",
+      input: { prompt: "p", duration: 3, start_image_url: "data:f", end_image_url: "data:l", resolution: "1080p" },
+      params: { duration: 3, resolution: "1080p" },
+    });
+    expect(buildFalVideoPayload(kling, { prompt: "", duration: 10, aspectRatio: "16:9" }, { lastFrame: "data:l" })).toEqual({
+      endpoint: "kling/v4.5-preview/image-to-video",
+      input: { prompt: "", duration: 10, end_image_url: "data:l", resolution: "1080p" },
+      params: { duration: 10, resolution: "1080p" },
+    });
+  });
+
   it("FLUX.3 Video Draft: one endpoint per job, both frames to the first-last-frame one", () => {
     const draft = video("fal/flux-3-video-draft");
     expect(buildFalVideoPayload(draft, { prompt: "p", duration: 12, aspectRatio: "21:9", resolution: "720p", audio: true }, {})).toEqual({
