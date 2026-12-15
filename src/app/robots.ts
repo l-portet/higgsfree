@@ -5,19 +5,21 @@ import { siteHref } from "@shared/site";
 export const dynamic = "force-static";
 
 /**
- * robots.txt, prerendered by `next build`.
+ * robots.txt, prerendered by `next build`. Where an allow and a disallow both match, the longer rule wins.
  *
- * `/_next/` and the `.txt` files are the build's own artefacts — the chunk graph and the RSC payloads
- * (`/index.txt`, `/video.txt`, `/__next.*.txt`), which are served as plain text and would otherwise be
- * crawlable duplicates of every page. Crawlers fetch `/robots.txt` itself without consulting these rules,
- * so the `.txt` pattern matching it is harmless. `/llms.txt` is allowed back: it is meant to be read, and the longer
- * rule wins over `/*.txt$`.
+ * `/_next/` is the build's own output. Its stylesheets and fonts are allowed back, by file type because the folder
+ * differs between hosts (`/_next/static/media/` here, `/_next/static/immutable/media/` on Vercel): a crawler that
+ * renders a page without them sees unstyled text. The scripts stay blocked for now: with them, `/` and `/image` render
+ * for a crawler as for a first-time visitor, under the welcome dialog and with an empty feed's heading as their only h1.
+ *
+ * `/*.txt$` dates from the static export, which served each page's RSC payload as `.txt`. Those files are gone; what it
+ * still covers is the IndexNow key file, which is not a page. `/llms.txt` is allowed back: it is meant to be read.
  */
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/llms.txt"],
+      allow: ["/", "/llms.txt", "/_next/static/*.css", "/_next/static/*.woff2"],
       disallow: ["/_next/", "/*.txt$", "/settings"],
     },
     sitemap: siteHref("/sitemap.xml"),
