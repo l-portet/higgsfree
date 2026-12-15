@@ -77,6 +77,8 @@ describe("estimateFalVideoCost", () => {
     expect(estimateFalVideoCost(video("google/gemini-omni-flash-1.2"), { duration: 10, resolution: "1080p" })).toBeCloseTo(1.229);
     expect(estimateFalVideoCost(video("google/gemini-omni-flash-1.2"), { duration: 15, resolution: "4K", firstFrame: true })).toBeCloseTo(3.6855);
     expect(estimateFalVideoCost(video("fal/kling-v4"), { duration: 10, resolution: "1080p", firstFrame: true })).toBeCloseTo(2.35);
+    expect(estimateFalVideoCost(video("fal/kling-v4.5"), { duration: 10, resolution: "1080p" })).toBeCloseTo(1.97);
+    expect(estimateFalVideoCost(video("fal/kling-v4.5"), { duration: 45, lastFrame: true })).toBeCloseTo(8.865);
   });
 
   it("charges the audio rate unless audio is off, and a flat rate when the model has no resolution", () => {

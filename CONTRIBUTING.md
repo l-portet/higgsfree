@@ -121,6 +121,9 @@ the catalog. Field-by-field guidance and the verification checklist are in
 [docs/MODELS.md](docs/MODELS.md), including how to add a model on fal (a `fal` route, read from
 the endpoint's OpenAPI schema). Set `verified: true` only after you've actually run the model
 through the app end-to-end; otherwise leave it `false` and the UI will show a "best-effort" note.
+A model a provider sells as a preview (Kling 4.5, `kling/v4.5-preview/…` on fal) gets an id without "preview"
+(`fal/kling-v4.5`) and says it is a preview in its description, so the entry and earlier runs can keep the id when the
+preview ends.
 
 Please run the model once and paste the measured `usage.cost` and any provider error bodies into
 the PR description.

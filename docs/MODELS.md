@@ -16,8 +16,8 @@ The tables below are the curated catalog as OpenRouter listed it on 14 Oct 2026;
 [Live catalog and discovered models](#live-catalog-and-discovered-models) for what changes at
 runtime. Models that run on fal, only there or as well, are listed under [fal models](#fal-models).
 
-Curated today: 28 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 54 video models, of which 52 are offered
-(21 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 52 are [video editors](#video-editing)) and 2
+Curated today: 28 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 55 video models, of which 53 are offered
+(22 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 53 are [video editors](#video-editing)) and 2
 are hidden.
 
 **Legend**
@@ -241,7 +241,7 @@ parts but documents no inline data, and the app uploads only images to APIMart (
 Nov 2026, not wired yet; see [APIMART.md](APIMART.md#known-gaps)). MAGI-2's (5 videos and 5 audio clips, 30 s of each)
 run on fal, uploaded to fal's storage first (`referenceFields`, [FAL.md](FAL.md#video-fields-buildfalvideopayload)).
 
-Not on OpenRouter: Gemini Omni Flash 1.1, Kling 4.0, Kling 3.0 Motion Control, FLUX.3 Max and FLUX.3 Video Draft run on fal, Gemini Omni Flash 1.2 and PixVerse 6 Max on fal, kie.ai and APIMart,
+Not on OpenRouter: Gemini Omni Flash 1.1, Kling 4.5, Kling 4.0, Kling 3.0 Motion Control, FLUX.3 Max and FLUX.3 Video Draft run on fal, Gemini Omni Flash 1.2 and PixVerse 6 Max on fal, kie.ai and APIMart,
 MAGI-2, which kie.ai delisted on 29 Nov 2026, on fal and APIMart (see [fal models](#fal-models)); Seedance 1.5 Pro,
 which OpenRouter retired on 11 Nov 2026, runs on APIMart only (see [APIMart-only video models](#apimart-only-video-models)); Kling 3.0 Pro and
 Standard, Kling O1, Wan 2.7 and Wan 2.6, which OpenRouter delisted by 3 Dec 2026, run on other providers (see
@@ -304,6 +304,7 @@ brackets are the values fal receives when they differ from the app's.
 |---|---|---|:-:|:-:|:-:|:-:|---|---|---|
 | **Gemini Omni Flash 1.2** <sub>NEW</sub> | `google/gemini-omni-flash-1.2` | `google/gemini-omni-flash/v1.2/text-to-video` · `…/image-to-video` ⁵ | ✓ | ✓ | ✓ | – | 720p / 1080p / 4K [`4k`] (default 720p) | 3–15 (default 8), 3–10 with a last frame | 16:9, 9:16 |
 | **Gemini Omni Flash 1.1** <sub>NEW</sub> | `fal/gemini-omni-flash-1.1` | `google/gemini-omni-flash/v1.1/text-to-video` · `…/image-to-video` | ✓ | ✓ | ✓ | – | 720p / 1080p / 4K [`4k`] (default 720p) | 3–10 (default 8) | 16:9, 9:16 |
+| **Kling 4.5** <sub>NEW</sub> | `fal/kling-v4.5` | `kling/v4.5-preview/text-to-video` · `…/image-to-video` ⁸ | ✓ | ✓ | ✓ | – ⁸ | 1080p (default 1080p) | 3–45 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † |
 | **Kling 4.0** <sub>NEW</sub> | `fal/kling-v4` | `kling/v4/text-to-video` · `…/image-to-video` ⁴ | ✓ | ✓ | ✓ | – ⁴ | 720p / 1080p (default 720p) | 3–30 (default 5) | 21:9, 16:9, 1:1, 9:16 † |
 | **FLUX.3 Max** <sub>NEW</sub> | `fal/flux-3-max` | `blackforestlabs/flux-3-max/text-to-video` · `…/image-to-video` ³ | ✓ | ✓ | ✓ | ✓ | 720p / 1080p (default 720p) | 5–20 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † |
 | **FLUX.3 Video Draft** <sub>NEW</sub> <sub>FAST</sub> | `fal/flux-3-video-draft` | `blackforestlabs/flux-3/text-to-video/draft` · `…/image-to-video/draft` · `…/first-last-frame-to-video/draft` ² | ✓ | ✓ | ✓ | ✓ | 720p (not sent) | 5–20 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † |
@@ -376,8 +377,19 @@ without sound, the references not billed.
 On APIMart it is `magi-2` ([APIMART.md](APIMART.md) has the fields): every mode on one model, a prompt in every mode, no
 reference videos or audio (the app uploads only images there), $0.08 a second at Gold, its list price. So APIMart runs
 what both take, and fal what only it takes: a frame without a prompt, and reference videos and audio.
+⁸ Kuaishou's Kling 4.5, Kling 4.0's successor, listed on fal as a preview on 14 Dec 2026 (both endpoints `active`;
+schemas and prices read 15 Dec 2026); the description says it is a preview. The id has no "preview" in it, so it can stay
+when fal's endpoints change. fal only, as of 15 Dec 2026: kie.ai, Revana, Replicate, Wivy and Kling's own API docs do not
+list it, and APIMart's model page says "coming soon" (its pricing API answers `model_not_found`, and there is no docs
+page). On fal: `duration` as a number (3–45), `aspect_ratio` for text-to-video only (image-to-video has no such field:
+the clip follows the frame), `resolution` `1080p`. A first frame as `start_image_url`, a last one as `end_image_url`,
+either alone or both, the prompt optional with them. fal has no sound field and does not say whether the clip has
+sound, so there is no Sound toggle (`caps.audio: false`). No style references (fal's endpoints take none).
+$0.197 a second at 1080p on both endpoints. Not used: Draft Mode (480p at $0.049 a second, whose `draft_id`
+`kling/v4.5-preview/draft-to-video` turns into the 1080p clip within 14 days, at $0.197 a second; the app has no draft
+step), `aspect_ratio: "auto"`, a length read from the prompt (`duration: null`) and `enable_safety_checker`.
 
-Durations go out as numbers (Gemini Omni Flash, Kling 4.0, FLUX.3 Max, FLUX.3 Video Draft, PixVerse, Vidu, LTX), strings (`"5"`, Kling) or
+Durations go out as numbers (Gemini Omni Flash, Kling 4.0 and 4.5, FLUX.3 Max, FLUX.3 Video Draft, PixVerse, Vidu, LTX), strings (`"5"`, Kling) or
 seconds (`"5s"`, Luma). None of these takes style references (`caps.references: false`), except Kling 4.0,
 which takes them on kie.ai and APIMart, Gemini Omni Flash 1.2, on kie.ai and APIMart too (never on fal), and MAGI-2,
 on fal and APIMart.

@@ -480,6 +480,35 @@ describe("fal routes", () => {
     expect(mediaReferenceProviders(m)).toEqual(["fal"]);
   });
 
+  it("Kling 4.5 is Kling 4.0's successor on fal only, a preview: 1080p, 3–45 s, either frame or both, and is not verified", () => {
+    const m = findVideoModel("fal/kling-v4.5");
+    if (!m) throw new Error("catalog changed");
+    expect(m).toMatchObject({ name: "Kling 4.5", provider: "kwaivgi", verified: false, featured: true, badges: ["new"], offOpenRouter: true, estCostPerSecUsd: {} });
+    expect(m.description).toContain("preview");
+    // fal has no sound field and takes no style references; no other provider lists it (15 Dec 2026).
+    expect(m.caps).toEqual({ textToVideo: true, imageToVideo: true, lastFrame: true, audio: false, references: false });
+    expect(m.durations).toEqual({ min: 3, max: 45, step: 1 });
+    expect(m.defaultDuration).toBe(5);
+    // 480p is fal's Draft Mode, not offered.
+    expect(m.resolutions).toEqual(["1080p"]);
+    expect(m.defaultResolution).toBe("1080p");
+    expect(m.aspectRatios).toEqual(["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]);
+    expect(m.omitAspectRatioOnI2v).toBe(true);
+    expect(m.fal).toEqual({
+      textToVideo: "kling/v4.5-preview/text-to-video",
+      imageToVideo: "kling/v4.5-preview/image-to-video",
+      imageField: "start_image_url",
+      endImage: true,
+      duration: "number",
+      aspect: "text",
+      resolutions: { "1080p": "1080p" },
+    });
+    expect(m.kie ?? m.apimart ?? m.revana ?? m.bytedance ?? m.replicate ?? m.wivy).toBeUndefined();
+    // Kling 4.0 stays as it was, and the default video model is unchanged.
+    expect(findVideoModel("fal/kling-v4")?.kie).toBeDefined();
+    expect(DEFAULT_VIDEO_MODEL).toBe("bytedance/seedance-2.5");
+  });
+
   it("every model that takes reference videos or audio has a provider that takes them as files (kie.ai, or fal's reference fields)", () => {
     for (const m of VIDEO_MODELS.filter((v) => v.caps.mediaReferences)) expect(mediaReferenceProviders(m), m.id).not.toEqual([]);
     const takers = (id: string): string[] => {
