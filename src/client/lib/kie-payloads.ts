@@ -67,6 +67,7 @@ const VIDEO_LIMITS: Record<KieVideoRoute["family"], { durations?: number[]; aspe
   "gemini-omni": { durations: [4, 6, 8, 10], aspects: ["16:9", "9:16"], resolutions: { "720p": "720p", "1080p": "1080p", "4K": "4k" } },
   "gemini-omni12": { durations: range(3, 15), aspects: ["16:9", "9:16"], resolutions: { "720p": "720p", "1080p": "1080p", "4K": "4k" } },
   pixverse: { durations: range(1, 15), aspects: ["16:9", "4:3", "1:1", "3:4", "9:16", "2:3", "3:2", "21:9"], resolutions: { "720p": "720p", "1080p": "1080p" } },
+  pixverse7: { durations: range(3, 60), aspects: ["16:9", "4:3", "3:2", "21:9", "1:1", "9:16", "3:4", "2:3"], resolutions: { "480p": "480p", "720p": "720p", "1080p": "1080p", "2K": "2k" } },
   vidu: { durations: range(3, 16), resolutions: { "720p": "720p", "1080p": "1080p", "2K": "2k", "4K": "4k" } },
   "wan27-edit": { resolutions: { "720p": "720p", "1080p": "1080p" } },
   "topaz-video-upscale": {},
@@ -291,6 +292,18 @@ export function buildKieVideoPayload(model: VideoModel, req: KieVideoParams, med
       priceKey = max ? "pixverse-v6-max" : "pixverse-v6";
       break;
     }
+    case "pixverse7":
+      // PixVerse 6's field names, with 3–60 s, 480p to 2K and one rate with or without sound. kie defaults to 1080p, 10 s
+      // and sound on, so all three always go. The prompt is optional with a frame; with one there is no ratio.
+      if (!prompt && !frames) throw badRequest("Needs a prompt");
+      if (prompt) input.prompt = prompt;
+      Object.assign(input, { quality: kieResolution, duration: params.duration, generate_audio_switch: sound(false) });
+      if (frames) {
+        id = route.imageModel ?? route.model;
+        input.image_urls = [first];
+      } else input.aspect_ratio = aspect ?? "16:9";
+      priceKey = "pixverse-v7";
+      break;
     case "vidu":
       if (!first) throw badRequest("Needs a first frame");
       Object.assign(input, { image_url: first, duration: params.duration, resolution: kieResolution, audio: sound(true) });
@@ -301,7 +314,7 @@ export function buildKieVideoPayload(model: VideoModel, req: KieVideoParams, med
       Object.assign(input, { prompt, video_url: media.sourceVideo, resolution: kieResolution });
       break;
   }
-  if (last && (route.family === "grok" || route.family === "grok15" || route.family === "pixverse" || route.family === "vidu")) throw badRequest("Takes no last frame");
+  if (last && (route.family === "grok" || route.family === "grok15" || route.family === "pixverse" || route.family === "pixverse7" || route.family === "vidu")) throw badRequest("Takes no last frame");
   return { model: id, input, priceKey, params };
 }
 

@@ -30,7 +30,7 @@ const vid = (id: string, req: Partial<Parameters<typeof buildReplicateVideoPaylo
 describe("routes", () => {
   it("every Replicate route names an official model in the bundled list, of the same kind", () => {
     const routed = [...IMAGE_MODELS, ...VIDEO_MODELS].filter((m) => m.replicate);
-    expect(routed).toHaveLength(39);
+    expect(routed).toHaveLength(40);
     for (const m of routed) {
       const route = m.replicate;
       if (!route) continue;
@@ -187,6 +187,8 @@ describe("video requests", () => {
     expect(vid("minimax/hailuo-3", { resolution: "2K", aspectRatio: "4:3" }).input).toMatchObject({ resolution: "2K", ratio: "4:3" });
     expect(vid("minimax/hailuo-3", { resolution: "2K" }, { firstFrame: FRAME, lastFrame: FRAME }).input).toMatchObject({ first_frame_image: FRAME, last_frame_image: FRAME, ratio: "adaptive" });
     expect(vid("fal/pixverse-v6", { duration: 8, resolution: "1080p", audio: true }).input).toMatchObject({ quality: "1080p", generate_audio_switch: true, duration: 8 });
+    expect(vid("pixverse/pixverse-v7", { duration: 60, resolution: "2K", aspectRatio: "2:3", audio: false }).input).toEqual({ prompt: "a fox runs", duration: 60, quality: "2k", aspect_ratio: "2:3", generate_audio_switch: false });
+    expect(vid("pixverse/pixverse-v7", { duration: 3, resolution: "480p", aspectRatio: "16:9" }, { firstFrame: FRAME }).input).toEqual({ prompt: "a fox runs", duration: 3, quality: "480p", generate_audio_switch: true, image: FRAME });
     expect(vid("google/gemini-omni-flash-1.2", { duration: 10, resolution: "4K", aspectRatio: "9:16" }, { firstFrame: FRAME, lastFrame: FRAME }).input).toMatchObject({ resolution: "4k", aspect_ratio: "9:16", last_frame: FRAME });
     // Models with no resolution field are sent none.
     expect(Object.keys(vid("runway/gen-4.5", { duration: 10, aspectRatio: "21:9" }).input).sort()).toEqual(["aspect_ratio", "duration", "prompt"]);
@@ -201,6 +203,10 @@ describe("video requests", () => {
 
   it("refuses the lengths, frames and ratios a model does not make", () => {
     expect(() => vid("fal/pixverse-v6", { duration: 7, resolution: "720p" })).toThrow("Takes clips of 5, 8, 10 or 15 s");
+    // PixVerse V7: a prompt with a frame too (the other providers take a frame alone), no last frame, no references.
+    expect(() => vid("pixverse/pixverse-v7", { prompt: "", resolution: "720p" }, { firstFrame: FRAME })).toThrow("Needs a prompt");
+    expect(() => vid("pixverse/pixverse-v7", { resolution: "720p" }, { firstFrame: FRAME, lastFrame: FRAME })).toThrow("Takes no last frame");
+    expect(() => vid("pixverse/pixverse-v7", { resolution: "720p" }, { references: [FRAME] })).toThrow("Takes no style references");
     expect(() => vid("runway/gen-4.5", { duration: 7 })).toThrow("Takes clips of 5 or 10 s");
     expect(() => vid("google/gemini-omni-flash-1.2", { duration: 12, resolution: "720p" }, { firstFrame: FRAME, lastFrame: FRAME })).toThrow("up to 10 s between two frames");
     expect(() => vid("x-ai/grok-imagine-video-1.5", { resolution: "720p" })).toThrow("Needs a first frame");
@@ -225,6 +231,9 @@ describe("prices", () => {
     expect(estimateReplicateVideoCost(video("kwaivgi/kling-v3.0-std"), { prompt: "p", duration: 5, audio: false })).toBeCloseTo(0.84);
     expect(estimateReplicateVideoCost(video("kwaivgi/kling-v3.0-pro"), { prompt: "p", duration: 5, audio: true })).toBeCloseTo(1.68);
     expect(estimateReplicateVideoCost(video("fal/pixverse-v6"), { prompt: "p", duration: 5, resolution: "720p", audio: true })).toBeCloseTo(0.6);
+    // PixVerse V7: per second of output by resolution, sound included.
+    expect(estimateReplicateVideoCost(video("pixverse/pixverse-v7"), { prompt: "p", duration: 5, resolution: "720p", audio: true })).toBeCloseTo(0.3556);
+    expect(estimateReplicateVideoCost(video("pixverse/pixverse-v7"), { prompt: "p", duration: 10, resolution: "2K", audio: false })).toBeCloseTo(2.6667, 3);
     expect(estimateReplicateVideoCost(video("runway/gen-4.5"), { prompt: "p", duration: 10 })).toBeCloseTo(1.2);
     expect(estimateReplicateVideoCost(video("minimax/hailuo-2.3"), { prompt: "p", duration: 6, resolution: "1080p" })).toBeCloseTo(0.49);
     // No price for what it refuses; an unknown prompt is priced as if there were one.

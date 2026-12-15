@@ -379,7 +379,7 @@ export interface KieVideoRoute {
 }
 
 export type KieVideoFamily =
-  | "veo" | "kling3" | "kling4" | "seedance" | "minimax-h3" | "wan3" | "happywan" | "wan27" | "grok" | "grok15" | "gemini-omni" | "gemini-omni12" | "pixverse" | "vidu" | "wan27-edit" | "topaz-video-upscale";
+  | "veo" | "kling3" | "kling4" | "seedance" | "minimax-h3" | "wan3" | "happywan" | "wan27" | "grok" | "grok15" | "gemini-omni" | "gemini-omni12" | "pixverse" | "pixverse7" | "vidu" | "wan27-edit" | "topaz-video-upscale";
 
 export interface KieImageRoute {
   family: KieImageFamily;
@@ -443,7 +443,7 @@ export interface ApimartVideoRoute {
 }
 
 export type ApimartVideoFamily =
-  | "veo" | "seedance" | "seedance15" | "minimax-h3" | "hailuo23" | "wan3" | "happywan" | "wan27" | "wan26" | "kling" | "kling4" | "pixverse" | "pixverse-max" | "gemini-omni" | "gemini-omni12" | "flux3" | "vidu" | "magi2";
+  | "veo" | "seedance" | "seedance15" | "minimax-h3" | "hailuo23" | "wan3" | "happywan" | "wan27" | "wan26" | "kling" | "kling4" | "pixverse" | "pixverse-max" | "pixverse7" | "gemini-omni" | "gemini-omni12" | "flux3" | "vidu" | "magi2";
 
 export interface ApimartImageRoute {
   family: ApimartImageFamily;

@@ -177,8 +177,8 @@ is stored in the record's `params`.
 - `aspect_ratio`: `aspect: "always"` sends it with or without a frame, `aspect: "text"` only for
   text-to-video, no `aspect` never. `omitAspectRatioOnI2v` still drops it when a frame is attached.
 - `resolution`: the requested one if the model lists it, else the model's default, mapped through
-  `resolutions` (`480p` → `"480P"` on MiniMax H3 Max, `4K` → `"4k"` on Gemini Omni Flash, `2K` / `4K` →
-  `"1440p"` / `"2160p"` on LTX 2.3). No map, or a resolution the map does not list: not sent.
+  `resolutions` (`480p` → `"480P"` on MiniMax H3 Max, `4K` → `"4k"` on Gemini Omni Flash, `2K` → `"2k"` on PixVerse V7,
+  `2K` / `4K` → `"1440p"` / `"2160p"` on LTX 2.3). No map, or a resolution the map does not list: not sent.
 - Audio: only for a model with `caps.audio`, a route `audio` field and a value the user set, as
   `generate_audio`, `generate_audio_switch` (PixVerse) or `audio` (HappyWan and Prime). MiniMax H3 has audio but no field on fal, so
   the toggle is not sent there.
@@ -297,7 +297,9 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   Video's on 10 Dec 2026 ($0.12 / $0.22 / $0.28 / $0.41 a second at 720p / 1080p / 1440p / 2160p on text-to-video and
   image-to-video, sound included; $0.13 / $0.23 / $0.30 / $0.44 on reference-to-video, the references not billed),
   MAGI-2's on 10 Dec 2026 ($0.10 a second at 1080p on all three endpoints), Kling 4.5's on 15 Dec 2026 ($0.197 a second at
-  1080p on text-to-video and image-to-video; its 480p Draft Mode, $0.049 a second, is not offered).
+  1080p on text-to-video and image-to-video; its 480p Draft Mode, $0.049 a second, is not offered), PixVerse V7's on 15 Dec 2026 ($0.03552 /
+  $0.07104 / $0.14208 / $0.2664 a second at 480p / 720p / 1080p / 2K on text-to-video and image-to-video, sound
+  included; its reference-to-video, at the same rates plus the reference videos' seconds, is not routed).
   Ideogram 4.6's (20 Nov 2026) are per image by quality and by size: at medium (fal's default, the app sends no
   `quality`) $0.06 up to 2K (4,194,304 px), $0.12 above it ($0.20 for an edit). Every size the app sends is under 2K.
   Kling Image 4.0's (18 Nov 2026) say "$0.063 per units", Kling's own price for one image at 2K (fal's default),
@@ -305,7 +307,7 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   $0.094 at 4K and $0.003 for each reference image; fal does not say whether it passes either on). fal's
   pricing API needs a key and gives one unit price per endpoint, without the tiers below, so the app does not read it.
 - A price is per second of video (one rate, or one per resolution; a higher one with audio on, as on
-  Kling and PixVerse; a promotional rate up to a date, as on Vidu Q4, FLUX.3 Max, HappyWan and HappyWan Prime), per image (by size, or by the
+  Kling and PixVerse 6 and 6 Max, not PixVerse V7; a promotional rate up to a date, as on Vidu Q4, FLUX.3 Max, HappyWan and HappyWan Prime), per image (by size, or by the
   output size the ratio asks for, as on GPT Image; plus each reference image, as on Seedream 5.5's edits:
   `inputImageUsd`), or per started megapixel of 1024 x 1024 (FLUX.1
   [dev] and [schnell], Z-Image, Qwen).

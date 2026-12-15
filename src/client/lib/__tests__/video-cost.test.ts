@@ -103,6 +103,28 @@ describe("quoteVideo", () => {
     expect(quoteVideo(max, { prompt: "a fox", duration: 5 }, BOTH, NOW)).toMatchObject({ provider: "fal" });
   });
 
+  it("PixVerse V7, on fal, kie.ai, APIMart and Replicate: APIMart is the cheapest; the other three tie within half a cent, except at 480p and 2K", () => {
+    const v7 = video("pixverse/pixverse-v7");
+    const all = { fal: true, kie: true, apimart: true, replicate: true };
+    // 10 s at 1080p, sound included everywhere: $1.4208 on fal, $1.42 on kie, $1.136 on APIMart, $1.4223 on Replicate.
+    const q = quoteVideo(v7, { prompt: "a fox", duration: 10, resolution: "1080p", audio: true }, all, NOW);
+    expect(q).toMatchObject({ provider: "apimart", reason: "cheaper" });
+    expect(usd(q)).toEqual({ fal: expect.closeTo(1.4208), kie: expect.closeTo(1.42), apimart: expect.closeTo(1.136), replicate: expect.closeTo(1.4223) });
+    const three = { fal: true, kie: true, replicate: true };
+    // 5 s at 720p: $0.3552, $0.355, $0.3556, a tie, so fal (first in the catalog's order) runs it.
+    expect(quoteVideo(v7, { prompt: "a fox", duration: 5, resolution: "720p", audio: false }, three, NOW)).toMatchObject({ provider: "fal", reason: "tie" });
+    // 60 s at 1080p: kie.ai is $0.0048 under fal, still the same price.
+    expect(quoteVideo(v7, { prompt: "a fox", duration: 60, resolution: "1080p" }, { fal: true, kie: true }, NOW)).toMatchObject({ provider: "fal", reason: "tie" });
+    // 30 s at 2K: $7.992 on fal, $8.01 on kie, $8.0001 on Replicate; 60 s at 480p: $2.1312 on fal, $2.16 on kie.
+    expect(quoteVideo(v7, { prompt: "a fox", duration: 30, resolution: "2K" }, three, NOW)).toMatchObject({ provider: "fal", reason: "cheaper" });
+    expect(quoteVideo(v7, { prompt: "a fox", duration: 60, resolution: "480p" }, { kie: true, fal: true }, NOW)).toMatchObject({ provider: "fal", reason: "cheaper" });
+    // A frame without a prompt: Replicate wants one, the others do not.
+    const noPrompt = quoteVideo(v7, { prompt: "", duration: 5, firstFrame: true }, { kie: true, replicate: true }, NOW);
+    expect(noPrompt).toMatchObject({ provider: "kie", reason: "one-ready" });
+    expect(noPrompt.quotes.find((x) => x.provider === "replicate")).toMatchObject({ refusal: "Needs a prompt" });
+    expect(quoteVideo(v7, { prompt: "", duration: 5, firstFrame: true }, all, NOW)).toMatchObject({ provider: "apimart", reason: "cheaper" });
+  });
+
   it("Seedance 1.5 Pro, on APIMart only since OpenRouter retired it: APIMart runs it at its price, and no other key helps", () => {
     const s15 = video("bytedance/seedance-1-5-pro");
     // 5 s at 720p: $0.22 on APIMart.

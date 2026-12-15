@@ -30,6 +30,7 @@ describe("provider choice", () => {
     expect(modelProviders(video("kwaivgi/kling-v3.0-pro"))).toEqual(["fal", "kie", "apimart", "replicate"]);
     expect(modelProviders(video("google/gemini-omni-flash-1.2"))).toEqual(["fal", "kie", "apimart", "replicate"]);
     expect(modelProviders(video("pixverse/pixverse-v6-max"))).toEqual(["fal", "kie", "apimart", "revana", "replicate"]);
+    expect(modelProviders(video("pixverse/pixverse-v7"))).toEqual(["fal", "kie", "apimart", "replicate"]);
     expect(modelProviders(video("bytedance/seedance-1-5-pro"))).toEqual(["apimart"]);
     expect(modelProviders(image("openai/gpt-image-2.6-flare"))).toEqual(["openrouter", "fal", "kie", "apimart"]);
     expect(modelProviders(image("openai/gpt-image-2.6-sunburst"))).toEqual(["openrouter", "fal", "kie", "apimart"]);
@@ -461,6 +462,22 @@ describe("buildFalVideoPayload", () => {
       params: { duration: 5, resolution: "720p", audio: true },
     });
     expect(() => buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "data:f", lastFrame: "data:l" })).toThrow("does not take a last frame");
+  });
+
+  it("PixVerse V7: `pixverse/v7` endpoints, 480p to 2K (`2k`), 3–60 s, a first frame only, no references", () => {
+    const m = video("pixverse/pixverse-v7");
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 60, resolution: "2K", aspectRatio: "3:2", audio: true }, {})).toEqual({
+      endpoint: "pixverse/v7/text-to-video",
+      input: { prompt: "p", duration: 60, aspect_ratio: "3:2", resolution: "2k", generate_audio_switch: true },
+      params: { duration: 60, aspectRatio: "3:2", resolution: "2K", audio: true },
+    });
+    expect(buildFalVideoPayload(m, { prompt: "", duration: 1, resolution: "480p", aspectRatio: "16:9", audio: false }, { firstFrame: "data:f" })).toEqual({
+      endpoint: "pixverse/v7/image-to-video",
+      input: { prompt: "", duration: 3, image_url: "data:f", resolution: "480p", generate_audio_switch: false },
+      params: { duration: 3, resolution: "480p", audio: false },
+    });
+    expect(() => buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "data:f", lastFrame: "data:l" })).toThrow("does not take a last frame");
+    expect(() => buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { references: ["data:r"] })).toThrow("Takes no style references");
   });
 
   it("FLUX.3 Max: resolution and audio; aspect ratio only without a frame; the last frame beside the first", () => {

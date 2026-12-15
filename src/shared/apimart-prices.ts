@@ -45,6 +45,9 @@ export const APIMART_PRICES: Record<string, ListPrice> = {
   "pixverse-v6": { unit: "second", amount: { "720p": 0.032, "1080p": 0.064 }, audioAmount: { "720p": 0.04, "1080p": 0.08 } },
   // Read 26 Oct 2026.
   "pixverse-v6-max": { unit: "second", amount: { "720p": 0.0391112, "1080p": 0.0782224 }, audioAmount: { "720p": 0.0533336, "1080p": 0.0995552 } },
+  // PixVerse V7 (read 15 Dec 2026, the catalog and `api.apimart.ai/api/pricing/model?model=pixverse-v7`): Gold is 80% of
+  // the list price ($0.036 / $0.071 / $0.142 / $0.267), the same with sound (`720P-audio` etc.).
+  "pixverse-v7": { unit: "second", amount: { "480p": 0.0288, "720p": 0.0568, "1080p": 0.1136, "2K": 0.2136 } },
   "gemini-omni-1.1-flash-ext": {
     unit: "video",
     byDuration: {

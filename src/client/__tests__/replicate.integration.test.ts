@@ -77,6 +77,13 @@ describe("Replicate videos", () => {
     expect(mock.replicate("/v1/models/kwaivgi/kling-v3-video/predictions")[0]?.body).toEqual({ input: { prompt: "a red kite", mode: "pro", duration: 5, aspect_ratio: "1:1", generate_audio: false } });
   });
 
+  it("runs PixVerse V7 on its official model: the resolution as `quality` (2K as `2k`), the sound as `generate_audio_switch`", async () => {
+    setProviderKey("replicate", REPLICATE_KEY);
+    const g = (await api.generateVideo({ prompt: "a red kite", model: "pixverse/pixverse-v7", duration: 40, resolution: "2K", aspectRatio: "21:9", audio: true })).generations[0];
+    expect(g).toMatchObject({ provider: "replicate", params: { duration: 40, resolution: "2K", aspectRatio: "21:9", audio: true } });
+    expect(mock.replicate("/v1/models/pixverse/pixverse-v7/predictions")[0]?.body).toEqual({ input: { prompt: "a red kite", duration: 40, quality: "2k", aspect_ratio: "21:9", generate_audio_switch: true } });
+  });
+
   it("a failed prediction ends with Replicate's reason; a refused input is a 400 with what Replicate said", async () => {
     setProviderKey("replicate", REPLICATE_KEY);
     const g = (await api.generateVideo({ prompt: "REPLICATE_FAIL", model: "runway/gen-4.5", duration: 5, aspectRatio: "16:9" })).generations[0];

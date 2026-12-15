@@ -89,6 +89,12 @@ describe("estimateFalVideoCost", () => {
     expect(estimateFalVideoCost(video("fal/pixverse-v6"), { duration: 10, resolution: "1080p", audio: true })).toBeCloseTo(1.15);
     expect(estimateFalVideoCost(video("pixverse/pixverse-v6-max"), { duration: 10, resolution: "1080p", audio: true })).toBeCloseTo(2.52);
     expect(estimateFalVideoCost(video("pixverse/pixverse-v6-max"), { duration: 5, resolution: "720p", audio: false, firstFrame: true })).toBeCloseTo(0.495);
+    // PixVerse V7: sound included, the same rate on both endpoints.
+    const v7 = video("pixverse/pixverse-v7");
+    expect(estimateFalVideoCost(v7, { duration: 5, resolution: "720p", audio: true })).toBeCloseTo(0.3552);
+    expect(estimateFalVideoCost(v7, { duration: 5, resolution: "720p", audio: false, firstFrame: true })).toBeCloseTo(0.3552);
+    expect(estimateFalVideoCost(v7, { duration: 60, resolution: "2K", audio: true })).toBeCloseTo(15.984);
+    expect(estimateFalVideoCost(v7, { duration: 10, resolution: "480p" })).toBeCloseTo(0.3552);
   });
 
   it("follows the endpoint the frames pick, and refuses what the run would refuse", () => {

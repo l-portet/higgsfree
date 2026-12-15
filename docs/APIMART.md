@@ -64,6 +64,7 @@ returns a task id, the task url polled until the result urls are there.
 | `kling4` | Kling 4.0 → `kling-v4` | `duration` 3–30, `resolution` 720p / 1080p, `aspect_ratio` (not with frames), `image_urls` [first, last], references as `image_with_roles` (`reference_image`); no `mode` and no sound field (always on; `audio: false` is a 400) | an empty prompt without frames, frames and references together |
 | `pixverse` | PixVerse 6 → `pixverse-v6` | `resolution`, `duration`, `audio`, `size` (text-to-video), `image_urls` [first] or `first_frame_image` + `last_frame_image` (5 or 8 s) | |
 | `pixverse-max` | PixVerse 6 Max → `pixverse-v6-max` | `resolution`, `duration` 1–15, `audio`, `aspect_ratio` (text-to-video; not `size`), `image_urls` [first]; the prompt is optional with a frame | a last frame, an empty prompt without a frame |
+| `pixverse7` | PixVerse V7 → `pixverse-v7` (every mode, picked by the inputs) | `resolution` 480p / 720p / 1080p / `2k`, `duration` 3–60, `audio`, `aspect_ratio` (text-to-video), `image_urls` [first]; the prompt is optional with a frame; its Fusion references (`image_references` etc.) and `nsfw_check` are not sent | a last frame, an empty prompt without a frame |
 | `gemini-omni` | Gemini Omni Flash 1.1 → `gemini-omni-1.1-flash-ext` | `duration` 4 / 6 / 8 / 10, `resolution` (`4k`), `aspect_ratio`, `generation_type: "frame"` + `image_urls` [first] | a last frame, other durations |
 | `gemini-omni12` | Gemini Omni Flash 1.2 → `gemini-omni-1.2-flash` | no `duration` (the prompt sets the length, about 3–10 s), `resolution` (`4k`), `aspect_ratio` (with frames too), `first_frame_image`, `last_frame_image`, references as `image_urls`; no `metadata.task` (APIMart picks the task) | an empty prompt, frames and references together, any length but the catalog's default (8 s, a placeholder) |
 | `flux3` | FLUX.3 Video → `flux-3-video` | `duration` 5–20, `resolution` `hd` / `fhd`, `aspect_ratio` (`auto`), `image_urls` [first], `audio` | a last frame |
@@ -179,10 +180,10 @@ OpenRouter and Replicate have a price, and fal comes before APIMart in the catal
 ## Cost estimates
 
 `APIMART_PRICES` (`src/shared/apimart-prices.ts`) has APIMart's price in USD for every model a route sends to,
-from its public catalog on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, MAGI-2 on 27 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec); a test checks every route is priced and every price is used. They are
+from its public catalog on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, MAGI-2 on 27 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec, PixVerse V7 on 15 Dec); a test checks every route is priced and every price is used. They are
 the **Gold tier**, the "current price" APIMart shows (80% of its list price; 65% for Seedream 5.5; the list price
 itself for MAGI-2): a Platinum or Diamond account pays 5–10% less. A price is per second (one rate or per resolution, a higher one with sound for
-Kling 3.0 and PixVerse), per clip (Veo, 8 s; Gemini Omni Flash 1.1 by length), or per image (by size; Seedream 5.5
+Kling 3.0 and PixVerse 6 and 6 Max, the same for PixVerse V7), per clip (Veo, 8 s; Gemini Omni Flash 1.1 by length), or per image (by size; Seedream 5.5
 also bills each reference image). The shared estimator (`list-pricing.ts`) prices the payload the run would send.
 
 Seedream 5.5 (`seedream-5-5`, read 13 Nov 2026) costs $0.013 an image at 1K (and 1.5K) and $0.02275 at 2K, plus

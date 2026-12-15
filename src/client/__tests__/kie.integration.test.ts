@@ -94,6 +94,18 @@ describe("kie.ai videos", () => {
     expect(await api.getGeneration(g.id)).toMatchObject({ status: "completed", provider: "kie", costUsd: 0.315 });
   });
 
+  it("PixVerse V7 with a kie key: a frame without a prompt goes to its image-to-video model, the sound off unless asked (kie's default is on)", async () => {
+    setProviderKey("kie", KIE_KEY);
+    const frame = await uploadImage();
+    const g = await video({ model: "pixverse/pixverse-v7", prompt: "", duration: 45, resolution: "1080p", aspectRatio: "9:16", firstFrame: frame });
+    expect(g).toMatchObject({ provider: "kie", params: { duration: 45, resolution: "1080p", audio: false } });
+    expect(mock.kie("/api/v1/jobs/createTask")[0]?.body).toEqual({
+      model: "pixverse-v7/image-to-video",
+      input: { quality: "1080p", duration: 45, generate_audio_switch: false, image_urls: ["https://tempfile.redpandaai.co/higgsfree/up-1.png"] },
+    });
+    await waitFor(completed(g.id));
+  });
+
   it("with every key: kie runs what it makes cheapest, the others what they do, and refusals go elsewhere", async () => {
     setStoredKey("test-key");
     setStoredFalKey(FAL_KEY);

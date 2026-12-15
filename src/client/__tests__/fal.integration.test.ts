@@ -224,6 +224,15 @@ describe("fal videos", () => {
     expect(mock.calls("/api/v1/videos")).toHaveLength(0);
   });
 
+  it("PixVerse V7 on fal: its `pixverse/v7` endpoints, 2K as `2k`, past 15 s, the sound as `generate_audio_switch`", async () => {
+    setStoredFalKey(FAL_KEY);
+    const g = (await api.generateVideo({ prompt: "a fox", model: "pixverse/pixverse-v7", duration: 30, resolution: "2K", aspectRatio: "4:3", audio: true })).generations[0];
+    if (!g) throw new Error("no generation");
+    expect(g).toMatchObject({ provider: "fal", params: { duration: 30, resolution: "2K", aspectRatio: "4:3", audio: true } });
+    expect(mock.fal("/pixverse/v7/text-to-video")[0]?.body).toEqual({ prompt: "a fox", duration: 30, aspect_ratio: "4:3", resolution: "2k", generate_audio_switch: true });
+    await waitFor(completed(g.id));
+  });
+
   it("FLUX 3.1 Video on fal: style references go to its reference endpoint as `image_urls`; with an OpenRouter key too, OpenRouter runs it", async () => {
     setStoredFalKey(FAL_KEY);
     const ref = await uploadImage();

@@ -16,8 +16,8 @@ The tables below are the curated catalog as OpenRouter listed it on 14 Oct 2026;
 [Live catalog and discovered models](#live-catalog-and-discovered-models) for what changes at
 runtime. Models that run on fal, only there or as well, are listed under [fal models](#fal-models).
 
-Curated today: 28 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 55 video models, of which 53 are offered
-(22 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 53 are [video editors](#video-editing)) and 2
+Curated today: 28 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 56 video models, of which 54 are offered
+(23 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 54 are [video editors](#video-editing)) and 2
 are hidden.
 
 **Legend**
@@ -241,7 +241,7 @@ parts but documents no inline data, and the app uploads only images to APIMart (
 Nov 2026, not wired yet; see [APIMART.md](APIMART.md#known-gaps)). MAGI-2's (5 videos and 5 audio clips, 30 s of each)
 run on fal, uploaded to fal's storage first (`referenceFields`, [FAL.md](FAL.md#video-fields-buildfalvideopayload)).
 
-Not on OpenRouter: Gemini Omni Flash 1.1, Kling 4.5, Kling 4.0, Kling 3.0 Motion Control, FLUX.3 Max and FLUX.3 Video Draft run on fal, Gemini Omni Flash 1.2 and PixVerse 6 Max on fal, kie.ai and APIMart,
+Not on OpenRouter: Gemini Omni Flash 1.1, Kling 4.5, Kling 4.0, Kling 3.0 Motion Control, FLUX.3 Max and FLUX.3 Video Draft run on fal, Gemini Omni Flash 1.2 and PixVerse 6 Max on fal, kie.ai and APIMart, PixVerse V7 on fal, kie.ai, APIMart and Replicate,
 MAGI-2, which kie.ai delisted on 29 Nov 2026, on fal and APIMart (see [fal models](#fal-models)); Seedance 1.5 Pro,
 which OpenRouter retired on 11 Nov 2026, runs on APIMart only (see [APIMart-only video models](#apimart-only-video-models)); Kling 3.0 Pro and
 Standard, Kling O1, Wan 2.7 and Wan 2.6, which OpenRouter delisted by 3 Dec 2026, run on other providers (see
@@ -312,6 +312,7 @@ brackets are the values fal receives when they differ from the app's.
 | **Kling 3.0 Turbo** <sub>FAST</sub> | `fal/kling-v3-turbo-pro` | `fal-ai/kling-video/v3/turbo/pro/text-to-video` · `…/image-to-video` | ✓ | ✓ | – | – | not sent | 3–15 (default 5) | 16:9, 1:1, 9:16 † |
 | **PixVerse 6** <sub>NEW</sub> | `fal/pixverse-v6` | `fal-ai/pixverse/v6/text-to-video` · `…/image-to-video` | ✓ | ✓ | – | ✓ ¹ | 720p / 1080p (default 720p) | 1–15 (default 5) | 21:9, 16:9, 3:2, 4:3, 1:1, 3:4, 2:3, 9:16 † |
 | **PixVerse 6 Max** <sub>NEW</sub> | `pixverse/pixverse-v6-max` | `pixverse/v6/max/text-to-video` · `…/image-to-video` ⁶ | ✓ | ✓ | – | ✓ ¹ | 720p / 1080p (default 720p) | 1–15 (default 5) | 21:9, 16:9, 3:2, 4:3, 1:1, 3:4, 2:3, 9:16 † |
+| **PixVerse V7** <sub>NEW</sub> | `pixverse/pixverse-v7` | `pixverse/v7/text-to-video` · `…/image-to-video` ⁹ | ✓ | ✓ | – | ✓ ¹ | 480p / 720p / 1080p / 2K [`2k`] (default 720p) | 3–60 (default 5) | 21:9, 16:9, 3:2, 4:3, 1:1, 3:4, 2:3, 9:16 † |
 | **Vidu Q4** <sub>NEW</sub> | `fal/vidu-q4` | `fal-ai/vidu/q4/image-to-video` | – | ✓ | – | – | 720p / 1080p / 2K / 4K (default 720p) | 3–16 (default 5) | not sent (follows the frame) |
 | **LTX 2.3** | `fal/ltx-2.3` | `fal-ai/ltx-2.3/text-to-video` · `…/image-to-video` | ✓ | ✓ | ✓ | ✓ | 1080p / 2K [`1440p`] / 4K [`2160p`] (default 1080p) | 6, 8, 10 (default 6) | 16:9, 9:16 |
 | **Luma Ray 3.2** | `fal/luma-ray-3.2` | `luma/agent/ray/v3.2/text-to-video` · `…/image-to-video` | ✓ | ✓ | ✓ | – | 720p / 1080p (default 720p) | 5, 10 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 |
@@ -388,6 +389,19 @@ sound, so there is no Sound toggle (`caps.audio: false`). No style references (f
 $0.197 a second at 1080p on both endpoints. Not used: Draft Mode (480p at $0.049 a second, whose `draft_id`
 `kling/v4.5-preview/draft-to-video` turns into the 1080p clip within 14 days, at $0.197 a second; the app has no draft
 step), `aspect_ratio: "auto"`, a length read from the prompt (`duration: null`) and `enable_safety_checker`.
+⁹ PixVerse V7 (released 14 Dec 2026, after PixVerse 6 and 6 Max), an entry of its own, on fal, kie.ai, APIMart and
+Replicate (all read 15 Dec 2026): text-to-video and a first frame only (no provider takes a last frame), 3–60 s,
+480p to 2K (sent as `2k` everywhere), optional sound (`generate_audio_switch`; `audio` on APIMart). fal's three
+`pixverse/v7/…` endpoints have been `active` since 14 Dec 2026; `seed` and `enable_safety_checker` stay at fal's
+defaults. The prompt is optional with a frame on fal, kie.ai and APIMart; Replicate (`pixverse/pixverse-v7`, official)
+wants one in every mode and takes clips from 1 s (the catalog keeps the others' 3 s floor). Its reference-to-video
+("Fusion": up to 30 images, 5 videos and 5 audio clips, each named and called as `@name` in the prompt) is not wired,
+as PixVerse 6 has none in the app either (`caps.references: false`). Per second, the same with or without sound, at
+480p / 720p / 1080p / 2K: fal $0.03552 / $0.07104 / $0.14208 / $0.2664; kie 7.2 / 14.2 / 28.4 / 53.4 credits ($0.036 /
+$0.071 / $0.142 / $0.267); APIMart $0.0288 / $0.0568 / $0.1136 / $0.2136 (Gold, 80% of its list price); Replicate
+$0.03556 / $0.07112 / $0.14223 / $0.26667. APIMart is the cheapest. fal, kie.ai and Replicate are within half a cent of
+each other on most clips, so fal (first in the order) runs them; on longer clips at 480p and 2K fal is the cheaper
+outright. Not on Revana (its catalog stops at PixVerse 6 Max) or Wivy (PixVerse v5.5 only) on 15 Dec 2026.
 
 Durations go out as numbers (Gemini Omni Flash, Kling 4.0 and 4.5, FLUX.3 Max, FLUX.3 Video Draft, PixVerse, Vidu, LTX), strings (`"5"`, Kling) or
 seconds (`"5s"`, Luma). None of these takes style references (`caps.references: false`), except Kling 4.0,
@@ -544,7 +558,7 @@ what each run cost.
 | Grok Imagine Video, Grok Imagine 1.5 | `grok-imagine/…`, `grok-imagine-video-1-5-preview` | Z-Image Turbo | `z-image` |
 | Gemini Omni Flash 1.1, 1.2 | `google/gemini-omni-flash-1-1`, `google/gemini-omni-flash-1-2` | GPT Image 2.6 Flare ¹ | `gpt-image-2-6/flare-text-to-image` / `flare-image-to-image` |
 | Kling 4.0 | `kling-4.0/reference-to-video` (text-to-video, style references), `kling-4.0/keyframe-to-video` (frames) | GPT Image 2.6 Sunburst ¹ | `gpt-image-2-6/sunburst-text-to-image` / `sunburst-image-to-image` |
-| PixVerse 6, PixVerse 6 Max, Vidu Q4 | `pixverse-v6/…`, `pixverse-v6-max/…`, `vidu-q4/image-to-video` | GPT Image 2.6 Economy (only here) | `gpt-image-2-6/economy-text-to-image` / `economy-image-to-image` |
+| PixVerse 6, PixVerse 6 Max, PixVerse V7, Vidu Q4 | `pixverse-v6/…`, `pixverse-v6-max/…`, `pixverse-v7/…`, `vidu-q4/image-to-video` | GPT Image 2.6 Economy (only here) | `gpt-image-2-6/economy-text-to-image` / `economy-image-to-image` |
 | Wan 2.7 Edit | `wan/2-7-videoedit` | Seedream 5.5 | `seedream/5-5-text-to-image` / `5-5-image-to-image` |
 | | | MiniMax H3 Image | `minimax-h3/text-to-image` / `image-edit` |
 | | | Kling Image 4.0 | `kling-4-0/image` (text to image and edits) |
@@ -562,7 +576,7 @@ list (`REVANA_MODELS`), and a run goes there whenever it is the cheapest. Revana
 
 ### Replicate
 
-With a Replicate key, 39 of these models also run on Replicate as official models ([REPLICATE.md](REPLICATE.md)), at
+With a Replicate key, 40 of these models also run on Replicate as official models ([REPLICATE.md](REPLICATE.md)), at
 the list prices on its model pages (`REPLICATE_MODELS`), and a run goes there whenever it is the cheapest. GPT Image
 1.5 runs only there ([Replicate-only image models](#replicate-only-image-models)). That is
 rare: most of its prices equal OpenRouter's or fal's, which win the tie, and Kling 3.0 costs twice as much there.
@@ -617,7 +631,7 @@ run cost. It takes no video input, so editing and motion control never go there.
 | MiniMax H3, H3 Max, Hailuo 2.3 | `MiniMax-H3`, `MiniMax-H3-Max`, `MiniMax-Hailuo-2.3` | Nano Banana 2 Lite | `gemini-3.1-flash-lite-image-ext` |
 | HappyWan, HappyWan Prime, Wan 3.0, Prime, 2.7, 2.6 | `happywan`, `happywan-prime`, `wan3.0-video`, `wan3.0-video-prime`, `wan2.7`, `wan2.6` | Nano Banana | `gemini-2.5-flash-image-preview` |
 | Kling 4.0, Kling 3.0 Pro / Standard, Kling O1 | `kling-v4`, `kling-v3` (`pro` / `std`), `kling-video-o1` | GPT Image 2, 2.6 (only here), 2.6 Flare, 2.6 Sunburst | `gpt-image-2`, `gpt-image-2.6`, `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst` |
-| PixVerse 6, PixVerse 6 Max, Vidu Q4 | `pixverse-v6`, `pixverse-v6-max`, `viduq4-preview` | FLUX.1 Kontext Pro | `flux-kontext-pro` |
+| PixVerse 6, PixVerse 6 Max, PixVerse V7, Vidu Q4 | `pixverse-v6`, `pixverse-v6-max`, `pixverse-v7`, `viduq4-preview` | FLUX.1 Kontext Pro | `flux-kontext-pro` |
 | Gemini Omni Flash 1.1, 1.2, FLUX.3 Video | `gemini-omni-1.1-flash-ext`, `gemini-omni-1.2-flash`, `flux-3-video` | Z-Image Turbo | `z-image-turbo` |
 | MAGI-2 | `magi-2` | Seedream 5.5 | `seedream-5-5` |
 | | | MiniMax H3 Image | `minimax-h3-image` |

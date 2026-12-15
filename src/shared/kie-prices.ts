@@ -49,6 +49,9 @@ export const KIE_PRICES: Record<string, ListPrice> = {
   "pixverse-v6": { unit: "second", amount: { "720p": 7.2, "1080p": 14.4 }, audioAmount: { "720p": 9.6, "1080p": 18.4 } },
   // Read 26 Oct 2026.
   "pixverse-v6-max": { unit: "second", amount: { "720p": 8.8, "1080p": 17.6 }, audioAmount: { "720p": 12, "1080p": 22.4 } },
+  // PixVerse V7 (read 15 Dec 2026): one rate for text-to-video and image-to-video, with or without sound ($0.036 / $0.071 /
+  // $0.142 / $0.267).
+  "pixverse-v7": { unit: "second", amount: { "480p": 7.2, "720p": 14.2, "1080p": 28.4, "2K": 53.4 } },
   "vidu-q4/image-to-video": { unit: "second", amount: { "720p": 15.2, "1080p": 19.2, "2K": 30.4, "4K": 62.4 } },
 
   // ---------- image ----------

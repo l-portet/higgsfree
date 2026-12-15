@@ -80,6 +80,9 @@ const KLING_V4_5: FalPrice = { unit: "second", usd: { "1080p": 0.197 } };
 const PIXVERSE_6: FalPrice = { unit: "second", usd: { "720p": 0.045, "1080p": 0.09 }, audioUsd: { "720p": 0.06, "1080p": 0.115 } };
 // Read 12 Nov 2026. fal's 360p and 540p are not listed, the app has neither.
 const PIXVERSE_6_MAX: FalPrice = { unit: "second", usd: { "720p": 0.099, "1080p": 0.198 }, audioUsd: { "720p": 0.135, "1080p": 0.252 } };
+// PixVerse V7 (read 15 Dec 2026): per second by `resolution`, sound included, the same on text-to-video and
+// image-to-video. Its reference-to-video endpoint (same rates, plus the reference videos' seconds) is not routed.
+const PIXVERSE_7: FalPrice = { unit: "second", usd: { "480p": 0.03552, "720p": 0.07104, "1080p": 0.14208, "2K": 0.2664 } };
 // HappyWan (read 8 Dec 2026): per second of output, sound and frames included, the same on text-to-video and
 // image-to-video. Launch offer: 50% off on both until 14 Dec 2026, 00:00 UTC.
 const HAPPYWAN: FalPrice = {
@@ -181,6 +184,8 @@ export const FAL_PRICES: Record<string, FalPrice> = {
   "fal-ai/pixverse/v6/image-to-video": PIXVERSE_6,
   "pixverse/v6/max/text-to-video": PIXVERSE_6_MAX,
   "pixverse/v6/max/image-to-video": PIXVERSE_6_MAX,
+  "pixverse/v7/text-to-video": PIXVERSE_7,
+  "pixverse/v7/image-to-video": PIXVERSE_7,
   "fal-ai/vidu/q4/image-to-video": {
     unit: "second",
     usd: { "720p": 0.095, "1080p": 0.12, "2K": 0.19, "4K": 0.39 },

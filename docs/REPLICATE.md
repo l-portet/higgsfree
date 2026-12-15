@@ -127,7 +127,7 @@ Videos:
 ## Prices (`replicate-pricing.ts`)
 
 From each model page's price tiers (read 19 Nov 2026; Nano Banana 3's on 9 Dec 2026): per image (by size on Nano Banana Pro, 3 and 2), per second of
-video by resolution (dearer with sound on Veo 3.1, Kling 3.0 and PixVerse 6), or per clip (Hailuo 2.3). Seedance is
+video by resolution (dearer with sound on Veo 3.1, Kling 3.0 and PixVerse 6; the same for PixVerse V7), or per clip (Hailuo 2.3). Seedance is
 priced for runs with no video attached, the only ones sent from here. **Replicate's API does not say what a run
 cost**, so nothing is recorded on the run: the estimate is all the app shows.
 
@@ -141,7 +141,7 @@ Worth knowing:
 
 ## Models
 
-39 catalog models have a `replicate` route (`replicate: { model, variant? }` in `models.ts`):
+40 catalog models have a `replicate` route (`replicate: { model, variant? }` in `models.ts`):
 
 | Catalog model | Replicate model |
 | --- | --- |
@@ -162,7 +162,7 @@ Worth knowing:
 | HappyHorse 1.0, 1.1 | `alibaba/happyhorse-1.0`, `alibaba/happyhorse-1.1` |
 | Runway Gen-4.5 | `runwayml/gen-4.5` |
 | Gemini Omni Flash 1.2 | `google/gemini-omni-1.2-flash` |
-| PixVerse 6, 6 Max | `pixverse/pixverse-v6`, `pixverse/pixverse-v6-max` |
+| PixVerse 6, 6 Max, V7 ³ | `pixverse/pixverse-v6`, `pixverse/pixverse-v6-max`, `pixverse/pixverse-v7` |
 | FLUX.3 Video, FLUX.3 Video Draft | `black-forest-labs/flux-3` (`draft: true` for the draft) |
 
 ¹ fal delisted GPT Image 1.5 around 1 Dec 2026, so Replicate is its only provider (its catalog id is still
@@ -175,6 +175,13 @@ notice, but its model calls OpenAI, so a run may now fail. See
 `generate_audio`, at $0.068 / $0.14 / $0.28 a second. `task_type` is left on `auto` (reference images alone can only be
 the `reference` task). Not sent: `reference_videos` and `reference_audios` (Replicate gets no video or audio from
 here), and `duration: -1`. The prompt is optional on Replicate with media; the app sends one in every mode.
+
+³ PixVerse V7, read 15 Dec 2026 (official, published that day): `image` (the first frame; no last frame), `duration`
+1–60 (the catalog offers 3–60, as its other providers), `quality` 480p / 720p / 1080p / `2k`, `aspect_ratio` (left out
+with a frame, which sets the shape), `generate_audio_switch`, at $0.03556 / $0.07112 / $0.14223 / $0.26667 a second,
+the same with sound. A prompt in every mode, unlike fal, kie.ai and APIMart, which take a frame alone. Not sent:
+`reference_images`, `reference_videos` and `reference_audios` (its Fusion mode, called as @image1 etc. in the prompt),
+which the catalog wires for no provider.
 
 Not routed, though Replicate has them:
 
