@@ -412,6 +412,22 @@ describe("fal routes", () => {
     expect(m?.verified).toBe(false);
   });
 
+  it("PixVerse V7 is its own entry on fal, kie.ai, APIMart and Replicate (not Revana), 3–60 s up to 2K, a first frame only, and is not verified", () => {
+    const m = findVideoModel("pixverse/pixverse-v7");
+    expect(m).toMatchObject({ name: "PixVerse V7", provider: "pixverse", featured: false, verified: false, offOpenRouter: true, durations: { min: 3, max: 60 }, defaultDuration: 5, defaultResolution: "720p" });
+    expect(m?.caps).toEqual({ textToVideo: true, imageToVideo: true, lastFrame: false, audio: true, references: false });
+    expect(m?.resolutions).toEqual(["480p", "720p", "1080p", "2K"]);
+    expect(m?.aspectRatios).toEqual(findVideoModel("pixverse/pixverse-v6-max")?.aspectRatios);
+    expect(m?.fal).toMatchObject({ textToVideo: "pixverse/v7/text-to-video", imageToVideo: "pixverse/v7/image-to-video", audio: "generate_audio_switch" });
+    expect(m?.fal?.referenceToVideo).toBeUndefined();
+    expect(m?.kie).toEqual({ family: "pixverse7", model: "pixverse-v7/text-to-video", imageModel: "pixverse-v7/image-to-video" });
+    expect(m?.apimart).toEqual({ family: "pixverse7", model: "pixverse-v7" });
+    expect(m?.replicate).toEqual({ model: "pixverse/pixverse-v7" });
+    expect(m?.revana).toBeUndefined();
+    expect(m?.estCostPerSecUsd).toEqual({});
+    expect(DEFAULT_VIDEO_MODEL).toBe("bytedance/seedance-2.5");
+  });
+
   it("HappyWan is on OpenRouter, fal, kie.ai, APIMart and Revana (not Replicate), 2–45 s with a last frame, and is not verified", () => {
     const m = findVideoModel("alibaba/happywan");
     expect(m).toMatchObject({ name: "HappyWan", provider: "alibaba", verified: false, durations: { min: 2, max: 45 }, defaultResolution: "1080p" });

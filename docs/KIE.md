@@ -66,6 +66,7 @@ family cannot take throws a 400 whose message is what the price tooltip shows ("
 | `gemini-omni` | Gemini Omni Flash 1.1 → `google/gemini-omni-flash-1-1` | `duration` "4" / "6" / "8" / "10", `aspect_ratio`, `resolution` (`4k`), `first_frame_url`, `last_frame_url` | other durations, an empty prompt |
 | `gemini-omni12` | Gemini Omni Flash 1.2 → `google/gemini-omni-flash-1-2` | `duration` 3–15 as a number (3–10 with a last frame), `aspect_ratio` (with a frame too), `resolution` (`4k`), `first_frame_url`, `last_frame_url`, `image_urls` (references, ≤ 6) | an empty prompt, frames and references together, over 10 s between two frames |
 | `pixverse` | PixVerse 6 → `pixverse-v6/text-to-video` / `image-to-video`, PixVerse 6 Max → `pixverse-v6-max/text-to-video` / `image-to-video` | `aspect_ratio` (text-to-video), `quality`, `duration`, `generate_audio_switch`, `image_urls` [first] | a prompt under 3 characters (6 Max: an empty prompt), a last frame |
+| `pixverse7` | PixVerse V7 → `pixverse-v7/text-to-video` / `image-to-video` | `prompt` (left out when empty), `aspect_ratio` (text-to-video), `quality` `480p` / `720p` / `1080p` / `2k`, `duration` 3–60, `generate_audio_switch` (always sent: kie defaults to 1080p, 10 s and sound on), `image_urls` [first] | an empty prompt without a frame, a last frame |
 | `vidu` | Vidu Q4 → `vidu-q4/image-to-video` | `image_url`, `duration` 3–16, `resolution` (`2k`, `4k`), `audio` | no first frame, a last frame |
 | `wan27-edit` | Wan 2.7 Edit → `wan/2-7-videoedit` | `video_url` (stream upload), `resolution` | |
 
@@ -168,9 +169,9 @@ picked in the composer: picked onto kie, a FLUX.1 Kontext run at 3:2 still goes 
 
 `KIE_PRICES` (`src/shared/kie-prices.ts`) has kie's list price in credits ($0.005 each) for every model a
 route sends to, read from kie's pricing page (`kie.ai/pricing`, backed by the public
-`POST api.kie.ai/client/v1/model-pricing/page`) on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, GPT Image 2.6 Economy on 6 Nov, Gemini Omni Flash 1.2 on 10 Nov, Seedream 5.5 on 11 Nov, MiniMax H3 Image on 12 Nov, Kling Image 4.0 on 20 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec, Nano Banana 3 on 10 Dec); a test checks every route is priced and
+`POST api.kie.ai/client/v1/model-pricing/page`) on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, GPT Image 2.6 Economy on 6 Nov, Gemini Omni Flash 1.2 on 10 Nov, Seedream 5.5 on 11 Nov, MiniMax H3 Image on 12 Nov, Kling Image 4.0 on 20 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec, Nano Banana 3 on 10 Dec, PixVerse V7 on 15 Dec); a test checks every route is priced and
 every price is used. A price is per second (one rate or per resolution, a higher one with sound for Kling 3.0
-and PixVerse; with reference videos, one rate on the clip and its reference videos together, or the reference videos
+and PixVerse 6 and 6 Max, the same for PixVerse V7; with reference videos, one rate on the clip and its reference videos together, or the reference videos
 on top at a rate of their own for HappyWan Prime), per clip (Veo, whatever its length: not verified for 4 and 6 s; Gemini Omni Flash 1.1, by length),
 or per image (by size; Seedream 5.5's, MiniMax H3 Image's and Kling Image 4.0's edits also bill each reference image). `estimateKieVideoCost` / `estimateKieImageCost` build the payload the run would send
 and price it, so the estimate follows the model id, tier, resolution, duration and sound sent.

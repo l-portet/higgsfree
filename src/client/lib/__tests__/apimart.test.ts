@@ -140,6 +140,27 @@ describe("buildApimartVideoPayload", () => {
     expect(() => buildApimartVideoPayload(m, { prompt: "", duration: 5 }, {})).toThrow("Needs a prompt");
   });
 
+  it("PixVerse V7: PixVerse 6 Max's shape, 3–60 s, 480p to 2K (`2k`), a first frame only, no prompt needed with it, no references", () => {
+    const m = video("pixverse/pixverse-v7");
+    expect(buildApimartVideoPayload(m, { prompt: "p", duration: 60, aspectRatio: "3:2", resolution: "2K", audio: true }, {})).toEqual({
+      kind: "videos",
+      body: { model: "pixverse-v7", prompt: "p", resolution: "2k", duration: 60, audio: true, aspect_ratio: "3:2" },
+      priceKey: "pixverse-v7",
+      params: { duration: 60, resolution: "2K", aspectRatio: "3:2", audio: true },
+    });
+    expect(buildApimartVideoPayload(m, { prompt: "", duration: 5, aspectRatio: "16:9", resolution: "480p" }, { firstFrame: "https://a" }).body).toEqual({
+      model: "pixverse-v7",
+      prompt: "",
+      resolution: "480p",
+      duration: 5,
+      audio: false,
+      image_urls: ["https://a"],
+    });
+    expect(() => buildApimartVideoPayload(m, { prompt: "", duration: 5 }, {})).toThrow("Needs a prompt");
+    expect(() => buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "https://a", lastFrame: "https://b" })).toThrow("Takes no last frame");
+    expect(() => buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { references: ["https://r"] })).toThrow("Takes no style references");
+  });
+
   it("MAGI-2: one model for every mode, 4–30 s at 1080p, frames in their own fields, references as roles, a prompt always", () => {
     const m = video("sand-ai/magi-2");
     expect(buildApimartVideoPayload(m, { prompt: "p", duration: 30, aspectRatio: "21:9" }, {})).toEqual({
@@ -402,6 +423,10 @@ describe("APIMart prices", () => {
     expect(estimateApimartVideoCost(video("fal/kling-v4"), { prompt: "p", duration: 10, resolution: "1080p" })).toBeCloseTo(2.35);
     expect(estimateApimartVideoCost(video("pixverse/pixverse-v6-max"), { prompt: "p", duration: 10, resolution: "1080p", audio: true })).toBeCloseTo(0.9956);
     expect(estimateApimartVideoCost(video("pixverse/pixverse-v6-max"), { prompt: "p", duration: 5, resolution: "720p", audio: false })).toBeCloseTo(0.1956);
+    // PixVerse V7: $0.0568 a second at 720p (Gold), sound or not; $0.2136 at 2K.
+    expect(estimateApimartVideoCost(video("pixverse/pixverse-v7"), { prompt: "p", duration: 5, resolution: "720p", audio: true })).toBeCloseTo(0.284);
+    expect(estimateApimartVideoCost(video("pixverse/pixverse-v7"), { prompt: "p", duration: 5, resolution: "720p", audio: false })).toBeCloseTo(0.284);
+    expect(estimateApimartVideoCost(video("pixverse/pixverse-v7"), { prompt: "p", duration: 10, resolution: "2K" })).toBeCloseTo(2.136);
     expect(estimateApimartVideoCost(video("bytedance/seedance-1-5-pro"), { prompt: "p", duration: 10, resolution: "1080p" })).toBeCloseTo(1.08);
     // MAGI-2: $0.08 a second at 1080p, with or without sound, with frames or reference images.
     const magi = video("sand-ai/magi-2");

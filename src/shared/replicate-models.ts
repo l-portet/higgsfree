@@ -245,6 +245,15 @@ export const REPLICATE_MODELS: Record<string, ReplicateModelInfo> = {
     aspect: { field: "aspect_ratio", values: ["16:9", "9:16", "1:1"] }, audio: "generate_audio_switch",
     price: { unit: "second", usd: { "720p": 0.11, "1080p": 0.22 }, usdAudio: { "720p": 0.15, "1080p": 0.28 } },
   },
+  // PixVerse V7 (official, read 15 Dec 2026): per second of output by `quality`, sound included. A prompt in every mode.
+  // It takes 1–60 s (the catalog's 3 s floor is every other provider's). `reference_images` / `_videos` / `_audios`, called
+  // as @image1 etc. in the prompt, are not sent: the catalog wires no references for it.
+  "pixverse/pixverse-v7": {
+    kind: "video", firstFrame: "image",
+    duration: { values: { min: 1, max: 60 } }, resolution: { field: "quality", values: { "480p": "480p", ...HD, "2K": "2k" } },
+    aspect: { field: "aspect_ratio", values: ["16:9", "4:3", "3:2", "21:9", "1:1", "9:16", "3:4", "2:3"] }, audio: "generate_audio_switch",
+    price: { unit: "second", usd: { "480p": 0.03556, "720p": 0.07112, "1080p": 0.14223, "2K": 0.26667 } },
+  },
   // FLUX.3 Video: frames go in `images` (one opens the clip, two start and end it), the duration is a string.
   "black-forest-labs/flux-3": {
     kind: "video", frameList: { field: "images", max: 2 },

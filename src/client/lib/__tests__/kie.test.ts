@@ -78,6 +78,26 @@ describe("buildKieVideoPayload", () => {
     expect(buildKieVideoPayload(video("fal/pixverse-v6"), { prompt: "a cat", duration: 5 }, {}).priceKey).toBe("pixverse-v6");
   });
 
+  it("PixVerse V7: its own models and price, 3–60 s, 480p to 2K (`2k`), quality, length and sound always sent, no prompt needed with a frame", () => {
+    const m = video("pixverse/pixverse-v7");
+    expect(buildKieVideoPayload(m, { prompt: "p", duration: 60, aspectRatio: "21:9", resolution: "2K", audio: true }, {})).toEqual({
+      model: "pixverse-v7/text-to-video",
+      input: { prompt: "p", quality: "2k", duration: 60, generate_audio_switch: true, aspect_ratio: "21:9" },
+      priceKey: "pixverse-v7",
+      params: { duration: 60, resolution: "2K", aspectRatio: "21:9", audio: true },
+    });
+    expect(buildKieVideoPayload(m, { prompt: " ", duration: 5, aspectRatio: "16:9" }, { firstFrame: "https://a" })).toEqual({
+      model: "pixverse-v7/image-to-video",
+      input: { quality: "720p", duration: 5, generate_audio_switch: false, image_urls: ["https://a"] },
+      priceKey: "pixverse-v7",
+      params: { duration: 5, resolution: "720p", audio: false },
+    });
+    expect(buildKieVideoPayload(m, { prompt: "p", duration: 2, resolution: "480p" }, {}).input).toMatchObject({ duration: 3, quality: "480p", aspect_ratio: "16:9" });
+    expect(() => buildKieVideoPayload(m, { prompt: "", duration: 5 }, {})).toThrow("Needs a prompt");
+    expect(() => buildKieVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "https://a", lastFrame: "https://b" })).toThrow("Takes no last frame");
+    expect(() => buildKieVideoPayload(m, { prompt: "p", duration: 5 }, { references: ["https://r"] })).toThrow("Takes no style references");
+  });
+
   it("Gemini Omni Flash 1.2: a number duration up to 15 s, 10 s between two frames, the ratio with a frame too, references as `image_urls`", () => {
     const m = video("google/gemini-omni-flash-1.2");
     expect(buildKieVideoPayload(m, { prompt: "p", duration: 15, aspectRatio: "9:16", resolution: "4K" }, {})).toEqual({
@@ -394,6 +414,10 @@ describe("kie prices", () => {
     expect(estimateKieVideoCost(video("fal/kling-v4"), { prompt: "p", duration: 10, resolution: "1080p", references: true })).toBeCloseTo(2.125);
     expect(estimateKieVideoCost(video("pixverse/pixverse-v6-max"), { prompt: "p", duration: 10, resolution: "1080p", audio: true })).toBeCloseTo(1.12);
     expect(estimateKieVideoCost(video("pixverse/pixverse-v6-max"), { prompt: "p", duration: 5, resolution: "720p", audio: false })).toBeCloseTo(0.22);
+    // PixVerse V7: 14.2 credits a second at 720p, 53.4 at 2K, sound or not.
+    expect(estimateKieVideoCost(video("pixverse/pixverse-v7"), { prompt: "p", duration: 5, resolution: "720p", audio: true })).toBeCloseTo(0.355);
+    expect(estimateKieVideoCost(video("pixverse/pixverse-v7"), { prompt: "p", duration: 5, resolution: "720p", audio: false })).toBeCloseTo(0.355);
+    expect(estimateKieVideoCost(video("pixverse/pixverse-v7"), { prompt: "p", duration: 10, resolution: "2K", firstFrame: true })).toBeCloseTo(2.67);
     expect(estimateKieVideoCost(video("fal/wan-2.7-edit"), { prompt: "p", duration: 5, resolution: "1080p", videoSec: 8 })).toBeCloseTo(0.96);
     expect(estimateKieVideoCost(video("fal/wan-2.7-edit"), { prompt: "p", duration: 5 })).toBeUndefined(); // the source's length is not known yet
     expect(estimateKieVideoCost(video("x-ai/grok-imagine-video-1.5"), { prompt: "p", duration: 5, resolution: "1080p" })).toBeUndefined(); // no price listed

@@ -108,6 +108,28 @@ describe("APIMart videos", () => {
     await waitFor(completed(g.id));
   });
 
+  it("PixVerse V7, on fal, kie.ai, APIMart and Replicate: APIMart is the cheapest, and takes a frame without a prompt; an OpenRouter key does not help", async () => {
+    setStoredKey("test-key");
+    await expect(video({ model: "pixverse/pixverse-v7", prompt: "p" })).rejects.toMatchObject({ status: 401, error: expect.stringContaining("APIMart") });
+    setStoredFalKey(FAL_KEY);
+    setProviderKey("kie", KIE_KEY);
+    setProviderKey("apimart", APIMART_KEY);
+    const frame = await uploadImage();
+    const g = await video({ model: "pixverse/pixverse-v7", prompt: "", duration: 20, resolution: "2K", aspectRatio: "16:9", audio: true, firstFrame: frame });
+    expect(g).toMatchObject({ provider: "apimart", params: { duration: 20, resolution: "2K", audio: true } });
+    expect(mock.apimart("/v1/videos/generations")[0]?.body).toEqual({
+      model: "pixverse-v7",
+      prompt: "",
+      resolution: "2k",
+      duration: 20,
+      audio: true,
+      image_urls: ["https://upload.apimart.ai/f/image/up-1.png"],
+    });
+    expect(mock.kie("/api/v1/jobs/createTask")).toHaveLength(0);
+    expect(mock.fal("/pixverse/v7/image-to-video")).toHaveLength(0);
+    await waitFor(completed(g.id));
+  });
+
   it("Seedance 1.5 Pro, on APIMart only since OpenRouter retired it: an OpenRouter key does not run it, an APIMart key does", async () => {
     setStoredKey("test-key");
     await expect(video({ model: "bytedance/seedance-1-5-pro" })).rejects.toMatchObject({ status: 401, error: expect.stringContaining("APIMart") });
