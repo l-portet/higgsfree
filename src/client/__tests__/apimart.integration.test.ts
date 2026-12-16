@@ -108,6 +108,32 @@ describe("APIMart videos", () => {
     await waitFor(completed(g.id));
   });
 
+  it("Kling 4.5, on fal and APIMart: APIMart runs 480p (fal's is Draft Mode, not offered) with both frames, fal the cheaper 1080p", async () => {
+    setStoredKey("test-key");
+    await expect(video({ model: "fal/kling-v4.5", resolution: "480p" })).rejects.toMatchObject({ status: 401, error: "Kling 4.5 needs a fal or APIMart key. Add one in Settings to use it." });
+    setStoredFalKey(FAL_KEY);
+    setProviderKey("apimart", APIMART_KEY);
+    const first = await uploadImage();
+    const last = await uploadImage();
+    const g = await video({ model: "fal/kling-v4.5", prompt: "a fox turns its head", duration: 30, resolution: "480p", aspectRatio: "9:16", firstFrame: first, lastFrame: last });
+    expect(g).toMatchObject({ provider: "apimart", params: { duration: 30, resolution: "480p" } });
+    expect(mock.apimart("/v1/videos/generations")[0]?.body).toEqual({
+      model: "kling-v4.5-preview",
+      prompt: "a fox turns its head",
+      duration: 30,
+      resolution: "480p",
+      image_urls: ["https://upload.apimart.ai/f/image/up-1.png", "https://upload.apimart.ai/f/image/up-2.png"],
+    });
+    expect(mock.fal("/kling/v4.5-preview/image-to-video")).toHaveLength(0);
+    await waitFor(completed(g.id));
+    // 1080p: $1.97 on fal against $1.985 on APIMart for 10 s.
+    const hd = await video({ model: "fal/kling-v4.5", prompt: "a fox", duration: 10, resolution: "1080p", aspectRatio: "21:9" });
+    expect(hd).toMatchObject({ provider: "fal", params: { duration: 10, resolution: "1080p", aspectRatio: "21:9" } });
+    expect(mock.fal("/kling/v4.5-preview/text-to-video")[0]?.body).toEqual({ prompt: "a fox", duration: 10, aspect_ratio: "21:9", resolution: "1080p" });
+    expect(mock.apimart("/v1/videos/generations")).toHaveLength(1);
+    await waitFor(completed(hd.id));
+  });
+
   it("PixVerse V7, on fal, kie.ai, APIMart and Replicate: APIMart is the cheapest, and takes a frame without a prompt; an OpenRouter key does not help", async () => {
     setStoredKey("test-key");
     await expect(video({ model: "pixverse/pixverse-v7", prompt: "p" })).rejects.toMatchObject({ status: 401, error: expect.stringContaining("APIMart") });

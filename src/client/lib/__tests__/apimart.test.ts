@@ -76,6 +76,29 @@ describe("buildApimartVideoPayload", () => {
     expect(() => buildApimartVideoPayload(m, { prompt: "", duration: 5 }, {})).toThrow("Needs a prompt");
   });
 
+  it("Kling 4.5: `kling-v4.5-preview`, 3–45 s at 480p or 1080p, frames as `image_urls`, a prompt always, no sound field, no references", () => {
+    const m = video("fal/kling-v4.5");
+    expect(buildApimartVideoPayload(m, { prompt: "p", duration: 60, aspectRatio: "4:3", resolution: "480p", audio: true }, {})).toEqual({
+      kind: "videos",
+      body: { model: "kling-v4.5-preview", prompt: "p", duration: 45, resolution: "480p", aspect_ratio: "4:3" },
+      priceKey: "kling-v4.5-preview",
+      params: { duration: 45, resolution: "480p", aspectRatio: "4:3" },
+    });
+    // With frames: no ratio (text-to-video only), 1080p by default.
+    expect(buildApimartVideoPayload(m, { prompt: "p", duration: 2, aspectRatio: "9:16" }, { firstFrame: "https://a", lastFrame: "https://b" })).toEqual({
+      kind: "videos",
+      body: { model: "kling-v4.5-preview", prompt: "p", duration: 3, resolution: "1080p", image_urls: ["https://a", "https://b"] },
+      priceKey: "kling-v4.5-preview",
+      params: { duration: 3, resolution: "1080p" },
+    });
+    expect(buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "https://a" }).body).toEqual({ model: "kling-v4.5-preview", prompt: "p", duration: 5, resolution: "1080p", image_urls: ["https://a"] });
+    // fal takes these, APIMart does not: a frame without a prompt, a last frame alone.
+    expect(() => buildApimartVideoPayload(m, { prompt: "", duration: 5 }, { firstFrame: "https://a" })).toThrow("Needs a prompt");
+    expect(() => buildApimartVideoPayload(m, { prompt: "", duration: 5 }, {})).toThrow("Needs a prompt");
+    expect(() => buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { lastFrame: "https://b" })).toThrow("needs a first frame with the last frame");
+    expect(() => buildApimartVideoPayload(m, { prompt: "p", duration: 5 }, { references: ["https://r"] })).toThrow("Takes no style references");
+  });
+
   it("PixVerse 6 Max: `aspect_ratio` (PixVerse 6 sends `size`), a first frame only, no prompt needed with it", () => {
     const m = video("pixverse/pixverse-v6-max");
     expect(buildApimartVideoPayload(m, { prompt: "p", duration: 15, aspectRatio: "2:3", resolution: "1080p", audio: true }, {})).toEqual({
@@ -421,6 +444,10 @@ describe("APIMart prices", () => {
     expect(estimateApimartVideoCost(video("google/veo-3.1"), { prompt: "p", duration: 8, resolution: "1080p" })).toBeCloseTo(1);
     expect(estimateApimartVideoCost(video("fal/gemini-omni-flash-1.1"), { prompt: "p", duration: 10, resolution: "4K" })).toBeCloseTo(0.9);
     expect(estimateApimartVideoCost(video("fal/kling-v4"), { prompt: "p", duration: 10, resolution: "1080p" })).toBeCloseTo(2.35);
+    // Kling 4.5 Preview: $0.0529416 a second at 480p, $0.1985296 at 1080p (Gold, sound included), with or without frames.
+    expect(estimateApimartVideoCost(video("fal/kling-v4.5"), { prompt: "p", duration: 10, resolution: "480p" })).toBeCloseTo(0.529416);
+    expect(estimateApimartVideoCost(video("fal/kling-v4.5"), { prompt: "p", duration: 45, resolution: "1080p", firstFrame: true, lastFrame: true })).toBeCloseTo(8.933832);
+    expect(estimateApimartVideoCost(video("fal/kling-v4.5"), { prompt: "p", duration: 5 })).toBeCloseTo(0.992648);
     expect(estimateApimartVideoCost(video("pixverse/pixverse-v6-max"), { prompt: "p", duration: 10, resolution: "1080p", audio: true })).toBeCloseTo(0.9956);
     expect(estimateApimartVideoCost(video("pixverse/pixverse-v6-max"), { prompt: "p", duration: 5, resolution: "720p", audio: false })).toBeCloseTo(0.1956);
     // PixVerse V7: $0.0568 a second at 720p (Gold), sound or not; $0.2136 at 2K.

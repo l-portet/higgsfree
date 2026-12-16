@@ -211,10 +211,12 @@ describe("fal videos", () => {
     await waitFor(completed(g.id));
   });
 
-  it("Kling 4.5 on fal: a last frame alone, without a prompt, goes to image-to-video as `end_image_url`; fal is its only provider", async () => {
+  it("Kling 4.5 on fal: a last frame alone, without a prompt, goes to image-to-video as `end_image_url`; 480p (APIMart's) is refused", async () => {
     setStoredKey("test-key");
-    await expect(api.generateVideo({ prompt: "a fox", model: "fal/kling-v4.5", duration: 5 })).rejects.toMatchObject({ error: "Kling 4.5 runs on fal. Add a fal key in Settings to use it." });
+    await expect(api.generateVideo({ prompt: "a fox", model: "fal/kling-v4.5", duration: 5 })).rejects.toMatchObject({ error: "Kling 4.5 needs a fal or APIMart key. Add one in Settings to use it." });
     setStoredFalKey(FAL_KEY);
+    // fal's 480p is Draft Mode, not offered: with a fal key only, a 480p run is refused rather than rendered at 1080p.
+    await expect(api.generateVideo({ prompt: "a fox", model: "fal/kling-v4.5", duration: 5, resolution: "480p" })).rejects.toMatchObject({ status: 400, error: "Takes no 480p" });
     const frame = await uploadImage();
     const g = (await api.generateVideo({ prompt: "", model: "fal/kling-v4.5", duration: 45, resolution: "1080p", aspectRatio: "21:9", lastFrame: frame })).generations[0];
     if (!g) throw new Error("no generation");

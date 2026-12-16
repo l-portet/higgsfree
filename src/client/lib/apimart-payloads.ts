@@ -56,6 +56,7 @@ const VIDEO_LIMITS: Record<ApimartVideoRoute["family"], { durations: number[]; a
   wan26: { durations: [5, 10, 15], aspects: ["16:9", "9:16", "1:1", "4:3", "3:4"], resolutions: { "720p": "720p", "1080p": "1080p" } },
   kling: { durations: range(3, 15), aspects: ["16:9", "9:16", "1:1"] },
   kling4: { durations: range(3, 30), aspects: ["16:9", "9:16", "1:1", "21:9"], resolutions: { "720p": "720p", "1080p": "1080p" } },
+  kling45: { durations: range(3, 45), aspects: RATIOS, resolutions: { "480p": "480p", "1080p": "1080p" } },
   pixverse: { durations: range(1, 15), aspects: ["16:9", "4:3", "1:1", "3:4", "9:16", "21:9"], resolutions: { "720p": "720p", "1080p": "1080p" } },
   "pixverse-max": { durations: range(1, 15), aspects: ["16:9", "9:16", "4:3", "3:4", "1:1", "2:3", "3:2", "21:9"], resolutions: { "720p": "720p", "1080p": "1080p" } },
   pixverse7: { durations: range(3, 60), aspects: ["16:9", "4:3", "3:2", "21:9", "1:1", "9:16", "3:4", "2:3"], resolutions: { "480p": "480p", "720p": "720p", "1080p": "1080p", "2K": "2k" } },
@@ -83,7 +84,7 @@ const ALWAYS_SOUND = new Set<ApimartVideoRoute["family"]>(["veo", "minimax-h3"])
 /** Families that take style references (as `reference_image` roles; Gemini Omni Flash 1.2 as `image_urls`). */
 const TAKES_REFERENCES = new Set<ApimartVideoRoute["family"]>(["seedance", "wan3", "happywan", "kling4", "gemini-omni12", "magi2"]);
 /** Families that take a last frame with the first. */
-const TAKES_LAST = new Set<ApimartVideoRoute["family"]>(["veo", "seedance", "seedance15", "minimax-h3", "wan3", "happywan", "wan27", "kling", "kling4", "pixverse", "gemini-omni12", "magi2"]);
+const TAKES_LAST = new Set<ApimartVideoRoute["family"]>(["veo", "seedance", "seedance15", "minimax-h3", "wan3", "happywan", "wan27", "kling", "kling4", "kling45", "pixverse", "gemini-omni12", "magi2"]);
 
 const roles = (first?: string, last?: string, refs: string[] = []): { url: string; role: string }[] => [
   ...(first ? [{ url: first, role: "first_frame" }] : []),
@@ -211,6 +212,15 @@ export function buildApimartVideoPayload(model: VideoModel, req: ApimartVideoPar
       if (aspect) body.aspect_ratio = aspect;
       if (frames) body.image_urls = [first, last].filter(Boolean);
       else if (refs.length) body.image_with_roles = roles(undefined, undefined, refs);
+      break;
+    case "kling45":
+      // Kling 4.5 Preview: a prompt in every mode (unlike Kling 4.0), frames as `image_urls` [first, last] and no ratio
+      // with them (text-to-video only), no references, 480p or 1080p. Always with sound: there is no sound field.
+      // `nsfw_check` (off by default) is not sent.
+      needsPrompt();
+      Object.assign(body, { duration: params.duration, resolution: res });
+      if (aspect) body.aspect_ratio = aspect;
+      if (frames) body.image_urls = [first, last].filter(Boolean);
       break;
     case "pixverse":
       needsPrompt();

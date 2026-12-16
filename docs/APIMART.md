@@ -62,6 +62,7 @@ returns a task id, the task url polled until the result urls are there.
 | `wan26` | Wan 2.6 → `wan2.6` | `image_urls` [first], `aspect_ratio` (text-to-video), `resolution`, `duration` 5 / 10 / 15, `audio` | a last frame |
 | `kling` | Kling 3.0 Pro / Standard → `kling-v3` (`mode` `pro` / `std`), Kling O1 → `kling-video-o1` (`std`) | `mode`, `duration`, `aspect_ratio`, `audio` (v3), `image_urls` [first, last] (v3) or `image_with_roles` (O1) | references |
 | `kling4` | Kling 4.0 → `kling-v4` | `duration` 3–30, `resolution` 720p / 1080p, `aspect_ratio` (not with frames), `image_urls` [first, last], references as `image_with_roles` (`reference_image`); no `mode` and no sound field (always on; `audio: false` is a 400) | an empty prompt without frames, frames and references together |
+| `kling45` | Kling 4.5 → `kling-v4.5-preview` (every mode, picked by the inputs) | `duration` 3–45, `resolution` 480p / 1080p, `aspect_ratio` (not with frames), `image_urls` [first, last]; no sound field (always on) and no references; `nsfw_check` is not sent | an empty prompt (with frames too), a last frame alone, references |
 | `pixverse` | PixVerse 6 → `pixverse-v6` | `resolution`, `duration`, `audio`, `size` (text-to-video), `image_urls` [first] or `first_frame_image` + `last_frame_image` (5 or 8 s) | |
 | `pixverse-max` | PixVerse 6 Max → `pixverse-v6-max` | `resolution`, `duration` 1–15, `audio`, `aspect_ratio` (text-to-video; not `size`), `image_urls` [first]; the prompt is optional with a frame | a last frame, an empty prompt without a frame |
 | `pixverse7` | PixVerse V7 → `pixverse-v7` (every mode, picked by the inputs) | `resolution` 480p / 720p / 1080p / `2k`, `duration` 3–60, `audio`, `aspect_ratio` (text-to-video), `image_urls` [first]; the prompt is optional with a frame; its Fusion references (`image_references` etc.) and `nsfw_check` are not sent | a last frame, an empty prompt without a frame |
@@ -89,6 +90,19 @@ needed in every mode, so a frame without one goes to fal, which takes it (and is
 `duration` is 4–30 s (5 by default), `resolution` only `1080p`, `generate_audio` on by default. Not sent: `seed`,
 `nsfw_check` (off by default), the `audio` and `seconds` aliases, and reference videos and audio (`video_urls`,
 `audio_urls`): the app uploads none here, so they run on fal ([MODELS.md](MODELS.md#fal-only-video-models)).
+
+Kling 4.5 (`kling-v4.5-preview`, Kuaishou's Kling 4.0 successor, in preview) runs here and on fal. APIMart listed it
+by 16 Dec 2026: its doc page (`docs.apimart.ai/en/api-reference/videos/kling-v4.5-preview/generation.md`, read that day)
+has text to video and image to video (a first frame, or a first and a last) on one model, picked by the inputs. The app
+sends `duration` (3–45 s, 5 by default), `resolution` (`480p` or `1080p`, 1080p by default; anything else is a 400),
+`aspect_ratio` for text to video only (21:9, 16:9, 4:3, 1:1, 3:4, 9:16; APIMart defaults to 16:9) and the frames as
+`image_urls` (one image is the first frame, two are first and last). The prompt is required in every mode, and a last
+frame needs a first, so those runs go to fal, which takes either frame alone and a frame without a prompt. The clip
+always has sound: there is no field to turn it off, so there is no Sound toggle. No references. Not sent:
+`nsfw_check` (off by default), the `seconds` alias, and the other frame shapes (`first_frame_image` /
+`last_frame_image`, `image_with_roles`). Its 480p is the only 480p the app offers for Kling 4.5: fal's 480p is Draft
+Mode (a preview with a `draft_id` to convert), which the app does not send there. kie.ai's pricing calls its own 480p a
+draft too; APIMart's doc presents 480p as an output resolution and mentions no draft id or conversion step.
 
 HappyWan (`happywan`, Alibaba's model after Wan 3.0) was read on 8 Dec 2026 from
 `docs.apimart.ai/en/api-reference/videos/happywan/generation.md` and `apimart.ai/model/happywan` ("available on
@@ -180,8 +194,8 @@ OpenRouter and Replicate have a price, and fal comes before APIMart in the catal
 ## Cost estimates
 
 `APIMART_PRICES` (`src/shared/apimart-prices.ts`) has APIMart's price in USD for every model a route sends to,
-from its public catalog on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, MAGI-2 on 27 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec, PixVerse V7 on 15 Dec); a test checks every route is priced and every price is used. They are
-the **Gold tier**, the "current price" APIMart shows (80% of its list price; 65% for Seedream 5.5; the list price
+from its public catalog on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, MAGI-2 on 27 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec, PixVerse V7 on 15 Dec, Kling 4.5 on 16 Dec); a test checks every route is priced and every price is used. They are
+the **Gold tier**, the "current price" APIMart shows (80% of its list price; 65% for Seedream 5.5; 90% for Kling 4.5; the list price
 itself for MAGI-2): a Platinum or Diamond account pays 5–10% less. A price is per second (one rate or per resolution, a higher one with sound for
 Kling 3.0 and PixVerse 6 and 6 Max, the same for PixVerse V7), per clip (Veo, 8 s; Gemini Omni Flash 1.1 by length), or per image (by size; Seedream 5.5
 also bills each reference image). The shared estimator (`list-pricing.ts`) prices the payload the run would send.
@@ -196,6 +210,13 @@ MAGI-2 (`magi-2`, read 27 Nov 2026 from the catalog and `api.apimart.ai/api/pric
 second at Gold, one rate (the catalog's `default` tier) for its one resolution, 1080p, with or without sound. Its
 entry has no `input_material_prices` (Grok Imagine's has a per-image and per-second input fee) and the per-model API no
 input fee, so reference images add nothing. That is below fal's $0.10, so with both keys APIMart runs what it takes.
+
+Kling 4.5 (`kling-v4.5-preview`, read 16 Dec 2026 from the catalog and
+`api.apimart.ai/api/pricing/model?model=kling-v4.5-preview`) costs $0.0529416 a second at 480p and $0.1985296 at 1080p
+at Gold (90% of the $0.058824 / $0.220588 list price), sound included. fal bills $0.197 a second at 1080p, $0.0015
+less: a 3 s clip is the same price (under half a cent apart), so fal, first in the catalog's order, runs it, and from
+4 s fal is the cheaper. So with both keys fal runs every 1080p clip and APIMart every 480p one; without a fal key (or
+when picked) APIMart runs 1080p too.
 
 The exceptions are Gemini Omni Flash 1.2 (`gemini-omni-1.2-flash`) and GPT Image 2.6 (`gpt-image-2.6`), which
 neither the catalog nor their model pages priced on 30 Oct 2026, and GPT Image 2.6 Flare (`gpt-image-2.6-flare`) and Sunburst (`gpt-image-2.6-sunburst`),
