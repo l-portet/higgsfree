@@ -75,7 +75,7 @@ const KLING_O3_PRO: FalPrice = { unit: "second", usd: 0.112, audioUsd: 0.14 };
 // Read 22 Oct 2026, while fal still says API access is "coming soon".
 const KLING_V4: FalPrice = { unit: "second", usd: { "720p": 0.157, "1080p": 0.235 } };
 // Kling 4.5 Preview (read 15 Dec 2026): $0.197 per second of output at 1080p, the same on text-to-video and image-to-video.
-// fal's 480p ($0.049 a second) is Draft Mode, which the app does not offer.
+// fal's 480p ($0.049 a second) is Draft Mode, which the app does not send to fal (its 480p runs on APIMart).
 const KLING_V4_5: FalPrice = { unit: "second", usd: { "1080p": 0.197 } };
 const PIXVERSE_6: FalPrice = { unit: "second", usd: { "720p": 0.045, "1080p": 0.09 }, audioUsd: { "720p": 0.06, "1080p": 0.115 } };
 // Read 12 Nov 2026. fal's 360p and 540p are not listed, the app has neither.

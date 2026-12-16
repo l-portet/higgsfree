@@ -583,14 +583,14 @@ describe("buildFalVideoPayload", () => {
     });
   });
 
-  it("Kling 4.5: 3–45 whole seconds at 1080p, no sound field; either frame alone or both on image-to-video, no ratio there", () => {
+  it("Kling 4.5: 3–45 whole seconds at 1080p, no sound field; either frame alone or both on image-to-video, no ratio there; 480p refused", () => {
     const kling = video("fal/kling-v4.5");
     expect(buildFalVideoPayload(kling, { prompt: "p", duration: 60, aspectRatio: "3:4", audio: true }, {})).toEqual({
       endpoint: "kling/v4.5-preview/text-to-video",
       input: { prompt: "p", duration: 45, aspect_ratio: "3:4", resolution: "1080p" },
       params: { duration: 45, aspectRatio: "3:4", resolution: "1080p" },
     });
-    expect(buildFalVideoPayload(kling, { prompt: "p", duration: 2, aspectRatio: "9:16", resolution: "480p" }, { firstFrame: "data:f", lastFrame: "data:l" })).toEqual({
+    expect(buildFalVideoPayload(kling, { prompt: "p", duration: 2, aspectRatio: "9:16", resolution: "1080p" }, { firstFrame: "data:f", lastFrame: "data:l" })).toEqual({
       endpoint: "kling/v4.5-preview/image-to-video",
       input: { prompt: "p", duration: 3, start_image_url: "data:f", end_image_url: "data:l", resolution: "1080p" },
       params: { duration: 3, resolution: "1080p" },
@@ -600,6 +600,18 @@ describe("buildFalVideoPayload", () => {
       input: { prompt: "", duration: 10, end_image_url: "data:l", resolution: "1080p" },
       params: { duration: 10, resolution: "1080p" },
     });
+    // fal's 480p is Draft Mode (not wired): the catalog's 480p runs on APIMart, and fal refuses it (`refuseUnmapped`) rather than render 1080p.
+    expect(() => buildFalVideoPayload(kling, { prompt: "p", duration: 5, resolution: "480p" }, {})).toThrow("Takes no 480p");
+    expect(() => buildFalVideoPayload(kling, { prompt: "", duration: 5, resolution: "480p" }, { firstFrame: "data:f" })).toThrow("Takes no 480p");
+  });
+
+  it("a resolution the model lists but the fal map leaves out is not sent, except on a `refuseUnmapped` route", () => {
+    // OpenRouter's live list can add one to a curated model (Seedance 2.5's 1080p, 16 Dec 2026): fal then gets no `resolution`.
+    const seedance = video("bytedance/seedance-2.5");
+    const live = { ...seedance, resolutions: [...seedance.resolutions, "1080p" as const] };
+    const payload = buildFalVideoPayload(live, { prompt: "p", duration: 5, resolution: "1080p" }, {});
+    expect(payload.input).not.toHaveProperty("resolution");
+    expect(payload.params.resolution).toBeUndefined();
   });
 
   it("FLUX.3 Video Draft: one endpoint per job, both frames to the first-last-frame one", () => {

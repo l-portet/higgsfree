@@ -115,10 +115,14 @@ export interface FalVideoPayload extends FalPayload {
   params: VideoParams;
 }
 
-/** The requested resolution if the model lists it, else its default, with fal's value for it; undefined when the route sends none. */
+/**
+ * The requested resolution if the model lists it, else its default, with fal's value for it; undefined when the route sends
+ * none. On a `refuseUnmapped` route, one the map leaves out is refused (another provider renders it: Kling 4.5's 480p).
+ */
 function falResolution(model: VideoModel, route: FalVideoRoute, requested: VideoResolution | undefined): { app: VideoResolution; fal: string } | undefined {
   const app = requested && model.resolutions.includes(requested) ? requested : model.defaultResolution;
   const fal = app ? route.resolutions?.[app] : undefined;
+  if (app && !fal && route.refuseUnmapped) throw badRequest(`Takes no ${app}`);
   return app && fal ? { app, fal } : undefined;
 }
 
