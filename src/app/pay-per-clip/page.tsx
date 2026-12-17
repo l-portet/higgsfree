@@ -82,7 +82,7 @@ export default async function PayPerClipPage() {
           expire. Higgsfield&apos;s pricing page says &ldquo;Subscription credits do not roll over and expire at the end of each credit cycle.&rdquo;
         </P>
         <Note>
-          Source: <TextLink href="https://higgsfield.ai/pricing">higgsfield.ai/pricing</TextLink>, US prices, read 2 December 2026. See also{" "}
+          Source: <TextLink href="https://higgsfield.ai/pricing">higgsfield.ai/pricing</TextLink>, US prices, read 17 December 2026. See also{" "}
           <TextLink href="/higgsfield-alternative">higgsfree and Higgsfield compared</TextLink>.
         </Note>
 
@@ -100,7 +100,7 @@ export default async function PayPerClipPage() {
             },
             {
               q: "Who do I pay?",
-              a: <p>The provider: OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance or Replicate, at their own prices. higgsfree adds nothing on top.</p>,
+              a: <p>The provider: OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance, Replicate or Wivy, at their own prices. higgsfree adds nothing on top.</p>,
             },
             {
               q: "Which provider runs my clip?",

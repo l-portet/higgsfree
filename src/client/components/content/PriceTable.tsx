@@ -17,6 +17,9 @@ function cellText(cell: ClipCell): string {
 /**
  * One model family's per-clip prices: a row per provider, a column per clip. The lowest price in each column is
  * set in the foreground colour (and said so to screen readers); "—" means the provider doesn't offer that clip.
+ *
+ * The scrolling box is `relative` so it also contains the `sr-only` "(lowest)" labels, which are absolutely positioned:
+ * without it they escape the scroller and make the whole page as wide as the table on a phone.
  */
 export function PriceTable({ table }: { table: ClipTable }) {
   const lows = table.columns.map((_, i) => lowest(table, i));
@@ -26,7 +29,7 @@ export function PriceTable({ table }: { table: ClipTable }) {
         <span className="text-heading">{table.title}</span>
         <span className="text-meta">{table.caption}</span>
       </figcaption>
-      <div className={cn("overflow-x-auto rounded-card border border-border bg-panel", table.columns.length === 1 && "max-w-[420px]")}>
+      <div className={cn("relative overflow-x-auto rounded-card border border-border bg-panel", table.columns.length === 1 && "max-w-[420px]")}>
         <table className={cn("w-full border-collapse text-left", table.columns.length > 2 && "min-w-[600px]")}>
           <thead>
             <tr className="border-b border-border">
