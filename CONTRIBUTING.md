@@ -133,6 +133,9 @@ Frames only some of a model's providers take work the same way. Muse Video 2's f
 catalog lists no `supported_frame_images` for it. Keep the frame in `caps` and set `framesOffOpenRouter` on the entry. The live
 merge then keeps the curated `caps.imageToVideo` rather than OpenRouter's, and OpenRouter refuses a run with a frame, so fal
 runs it. With an OpenRouter key alone, such a run is a 400 that names the missing key.
+A curated `native` image model whose OpenRouter catalog lists no `resolution` runs at the provider's default size, which the
+app lists as 1K. Put its per-image price under `"1K"` in `estCostUsd` (Muse Image 2: $0.01). The live merge keeps that price
+for the 1K it falls back to; before Muse Image 2 it filtered prices against the catalog's empty resolution list and dropped it.
 
 Please run the model once and paste the measured `usage.cost` and any provider error bodies into
 the PR description.

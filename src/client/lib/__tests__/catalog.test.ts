@@ -379,6 +379,29 @@ describe("fal routes", () => {
     expect(m.verified).toBe(false);
   });
 
+  it("Muse Image 2 is on OpenRouter and fal (not kie.ai, APIMart, Revana nor Replicate), at 1K with 8 of its 10 references, $0.01 an image, and is not verified", () => {
+    const m = findImageModel("meta/muse-image-2");
+    if (!m) throw new Error("catalog changed");
+    expect(m.endpoint).toBe("native");
+    expect(m.offOpenRouter).toBeUndefined();
+    expect(m.provider).toBe("meta");
+    expect(m.fal).toEqual({ textToImage: "meta/muse-image-2", edit: "meta/muse-image-2/edit", refs: "image_urls", aspect: "aspect_ratio" });
+    // Revana lists it too on 17 Dec 2026 (`muse-image-2.0`), not routed.
+    expect(m.kie ?? m.apimart ?? m.revana ?? m.replicate).toBeUndefined();
+    expect(m.sizes).toEqual(["1K"]);
+    expect(m.supportsImageSize).toBe(false);
+    expect(m.nativeQuality).toBeUndefined();
+    expect(m.caps).toEqual({ textToImage: true, imageToImage: true, maxReferenceImages: 8 });
+    expect(m.aspectRatios).toEqual(IMAGE_ASPECT_RATIOS);
+    // OpenRouter's flat $0.01 an image (its /endpoints, 17 Dec 2026); references are free.
+    expect(estimateImageCost(m, "1K", 1)).toBeCloseTo(0.01);
+    expect(estimateImageCost(m, "1K", 4, 8)).toBeCloseTo(0.04);
+    expect(m.estCostPerReferenceUsd).toBeUndefined();
+    expect(m.badges).toEqual(["new"]);
+    expect(m.featured).toBe(false);
+    expect(m.verified).toBe(false);
+  });
+
   it("Nano Banana 3 is on OpenRouter, fal, kie.ai, APIMart, Revana and Replicate, at 1K / 2K / 4K with 8 of its 14 references, and is not verified", () => {
     const m = findImageModel("google/gemini-nano-banana-3");
     if (!m) throw new Error("catalog changed");

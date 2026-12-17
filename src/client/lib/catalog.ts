@@ -261,13 +261,15 @@ export function buildImageModel(spec: LiveImageSpec, curated?: ImageModel): Imag
     verified: false,
     discovered: true,
   };
+  // No `resolution` in the catalog: the model runs at its one default size, listed as 1K, whose curated price stays (Muse Image 2).
+  const offered: ImageSize[] = sizes.length > 0 ? sizes : ["1K"];
   return {
     ...base,
     caps: { textToImage: (spec.references?.min ?? 0) === 0, imageToImage: maxRefs > 0, maxReferenceImages: maxRefs },
     aspectRatios,
-    sizes: sizes.length > 0 ? sizes : ["1K"],
+    sizes: offered,
     supportsImageSize: sizes.length > 0,
-    estCostUsd: Object.fromEntries(Object.entries(base.estCostUsd).filter(([size]) => sizes.includes(size as ImageSize))),
+    estCostUsd: Object.fromEntries(Object.entries(base.estCostUsd).filter(([size]) => offered.includes(size as ImageSize))),
   };
 }
 

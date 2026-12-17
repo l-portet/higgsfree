@@ -295,7 +295,8 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   and so are Nano Banana 3's (9 Dec 2026: $1.764 / $8.823 / $35.294 per 1M input / output text and thinking / output
   image tokens, no per-image figure).
   Seedream 5.5's were read on 13 Nov 2026, FLUX 3.1 Image's on 4 Dec 2026 (by `resolution` only: $0.03 / $0.06 / $0.28
-  at 1K / 2K / 4K, whatever the ratio or the number of references), HappyWan's on 8 Dec 2026 ($0.05 / $0.10 / $0.20 a
+  at 1K / 2K / 4K, whatever the ratio or the number of references), Muse Image 2's on 17 Dec 2026 ($0.01 a generated
+  image on `meta/muse-image-2` and `…/edit`, whatever the ratio or the number of references), HappyWan's on 8 Dec 2026 ($0.05 / $0.10 / $0.20 a
   second at 480p / 720p / 1080p on text-to-video and image-to-video, sound and frames included, and half that until
   14 Dec 2026, 00:00 UTC), HappyWan Prime's on 9 Dec 2026 ($0.068 / $0.14 / $0.28 a second, the same offer), FLUX 3.1
   Video's on 10 Dec 2026 ($0.12 / $0.22 / $0.28 / $0.41 a second at 720p / 1080p / 1440p / 2160p on text-to-video and

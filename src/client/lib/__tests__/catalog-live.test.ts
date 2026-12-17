@@ -335,6 +335,31 @@ describe("buildImageModel", () => {
     expect(m?.caps).toEqual(curated.caps);
   });
 
+  it("Muse Image 2: a curated native model at 1K (the catalog lists no resolution) that keeps its 1K price, 8 of its 10 references, and its fal route", () => {
+    const curated = findImageModel("meta/muse-image-2");
+    if (!curated) throw new Error("catalog changed");
+    const m = buildImageModel(imageSpec("meta/muse-image-2"), curated);
+    expect(m).toMatchObject({
+      endpoint: "native",
+      name: "Muse Image 2",
+      provider: "meta",
+      badges: ["new"],
+      verified: false,
+      sizes: ["1K"],
+      supportsImageSize: false,
+      caps: { textToImage: true, imageToImage: true, maxReferenceImages: 8 },
+      fal: curated.fal,
+    });
+    // OpenRouter's $0.01 an image stays: the price is kept for the 1K the model falls back to, not dropped with the
+    // catalog's (empty) resolution list.
+    expect(m?.estCostUsd).toEqual({ "1K": 0.01 });
+    expect(m?.discovered).toBeUndefined();
+    expect(m?.kie ?? m?.apimart ?? m?.revana ?? m?.replicate).toBeUndefined();
+    // The catalog's extra ratios (1:2, 9:19.5, 2.35:1 and more) are dropped; `auto` is added; the rest match the curated list.
+    expect(m?.aspectRatios).toEqual(curated.aspectRatios);
+    expect(m?.caps).toEqual(curated.caps);
+  });
+
   it("builds a native model from the catalog: ratios, sizes, reference limits", () => {
     const m = buildImageModel(imageSpec("bytedance-seed/seedream-5-0-pro"));
     expect(m).toMatchObject({

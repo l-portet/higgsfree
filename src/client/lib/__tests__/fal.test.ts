@@ -42,6 +42,7 @@ describe("provider choice", () => {
     expect(modelProviders(image("fal/gpt-image-1.5"))).toEqual(["replicate"]);
     expect(modelProviders(image("microsoft/mai-image-2.7"))).toEqual(["openrouter", "fal"]);
     expect(modelProviders(image("black-forest-labs/flux-3-1-image"))).toEqual(["openrouter", "fal"]);
+    expect(modelProviders(image("meta/muse-image-2"))).toEqual(["openrouter", "fal"]);
     expect(modelProviders(image("google/gemini-nano-banana-3"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana", "replicate"]);
     expect(modelProviders(video("alibaba/happywan"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana"]);
     expect(modelProviders(video("alibaba/happywan-prime"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana", "replicate"]);
@@ -219,6 +220,42 @@ describe("buildFalImagePayload", () => {
     expect(q.quotes.find((x) => x.provider === "openrouter")?.usd).toBeCloseTo(0.03);
     expect(q.quotes.find((x) => x.provider === "fal")?.usd).toBeCloseTo(0.06);
     expect(quoteImage(m, req, { fal: true })).toMatchObject({ provider: "fal", reason: "one-ready" });
+  });
+
+  it("Muse Image 2: `aspect_ratio` as is, none for `auto`, no `resolution`, references as `image_urls` on /edit", () => {
+    const m = image("meta/muse-image-2");
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "16:9", size: "1K" }, [])).toEqual({
+      endpoint: "meta/muse-image-2",
+      input: { prompt: "p", aspect_ratio: "16:9" },
+    });
+    // `auto`: fal's own choice of size without references.
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "auto", size: "1K" }, []).input).toEqual({ prompt: "p" });
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "21:9", size: "1K" }, ["data:a", "data:b"])).toEqual({
+      endpoint: "meta/muse-image-2/edit",
+      input: { prompt: "p", image_urls: ["data:a", "data:b"], aspect_ratio: "21:9" },
+    });
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "auto", size: "1K" }, ["data:a"]).input).toEqual({ prompt: "p", image_urls: ["data:a"] });
+    // fal takes any "width:height" from 1:4 to 4:1 (read 17 Dec 2026): every ratio the app offers is within it.
+    for (const ar of m.aspectRatios.filter((a) => a !== "auto")) {
+      const [w = 0, h = 0] = ar.split(":").map(Number);
+      expect(w / h, ar).toBeGreaterThanOrEqual(1 / 4);
+      expect(w / h, ar).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it("Muse Image 2: $0.01 an image on OpenRouter and fal, a tie that goes to OpenRouter with both keys", () => {
+    const m = image("meta/muse-image-2");
+    const usd = (q: ReturnType<typeof quoteImage>, p: string) => q.quotes.find((x) => x.provider === p)?.usd;
+    const one = quoteImage(m, { aspectRatio: "16:9", size: "1K", count: 1, references: 0 }, { openrouter: true, fal: true });
+    expect(one).toMatchObject({ provider: "openrouter", reason: "tie" });
+    expect(usd(one, "openrouter")).toBeCloseTo(0.01);
+    expect(usd(one, "fal")).toBeCloseTo(0.01);
+    // Four images with references: still the same price on both, references free.
+    const four = quoteImage(m, { aspectRatio: "auto", size: "1K", count: 4, references: 8 }, { openrouter: true, fal: true });
+    expect(four).toMatchObject({ provider: "openrouter", reason: "tie" });
+    expect(usd(four, "openrouter")).toBeCloseTo(0.04);
+    expect(usd(four, "fal")).toBeCloseTo(0.04);
+    expect(quoteImage(m, { aspectRatio: "1:1", size: "1K", count: 1, references: 2 }, { fal: true })).toMatchObject({ provider: "fal", reason: "one-ready" });
   });
 
   it("Nano Banana 3: `aspect_ratio` as is, none for `auto`, `resolution` 1K / 2K / 4K, references as `image_urls` on /edit", () => {
