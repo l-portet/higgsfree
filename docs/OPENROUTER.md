@@ -141,7 +141,9 @@ Two public catalogs, fetched by the browser at startup with or without a key (th
 there is one):
 - `GET /api/v1/videos/models` → per model `supported_durations`, `supported_resolutions`,
   `supported_aspect_ratios`, `supported_frame_images` (`first_frame`, `last_frame`),
-  `generate_audio` and `pricing_skus`. A model with no durations (upscaling, avatars, editors) is
+  `generate_audio` and `pricing_skus`. The frames set the model's image-to-video and last frame, except on a curated model
+  with `framesOffOpenRouter` (Muse Video 2, for which OpenRouter lists none): its curated frames stand and run on its fal
+  route, and OpenRouter refuses a run with a frame. A model with no durations (upscaling, avatars, editors) is
   hidden, except a curated editor (`caps.videoEdit`), which keeps its curated options and takes the
   price (`cents_per_second_output`, and `minimum_cents_per_generation` as `minCostUsd`). Unknown values (`8K`, `5:4`) are dropped; resolutions are matched case-insensitively.
 - `GET /api/v1/images/models` → per model `supported_parameters` as typed descriptors
@@ -152,7 +154,8 @@ there is one):
 `live.available` (what the picker marks unavailable) is the union of both lists. Video prices come
 from `pricing_skus` (`src/client/lib/catalog.ts` `perSecondUsd`): a with-audio SKU wins because
 audio is on by default, then the per-resolution one, then text-to-video, then cents SKUs (÷ 100),
-then a flat per-second price. The price with Sound off reads the without-audio SKUs
+then Muse Video 2's `video_output_seconds_<res>` (never its `video_input_seconds`, the rate for reference videos,
+which the app does not send), then a flat per-second price. The price with Sound off reads the without-audio SKUs
 (`duration_seconds_without_audio[_<res>]`, `video_tokens_without_audio`), a plain `duration_seconds`
 next to a with-audio one, or the resolution's own price first; it is kept (`estCostPerSecNoAudioUsd`)
 only where it is lower. Per-token SKUs (`video_tokens*`, Seedance) are converted at width ×

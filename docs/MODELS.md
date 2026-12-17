@@ -16,8 +16,8 @@ The tables below are the curated catalog as OpenRouter listed it on 14 Oct 2026;
 [Live catalog and discovered models](#live-catalog-and-discovered-models) for what changes at
 runtime. Models that run on fal, only there or as well, are listed under [fal models](#fal-models).
 
-Curated today: 28 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 56 video models, of which 54 are offered
-(23 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 54 are [video editors](#video-editing)) and 2
+Curated today: 28 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 57 video models, of which 55 are offered
+(23 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 55 are [video editors](#video-editing)) and 2
 are hidden.
 
 **Legend**
@@ -180,6 +180,7 @@ picker's: featured first, following Higgsfield's lineup where OpenRouter has the
 | **Seedance 2.0 Mini** <sub>FAST</sub> | `bytedance/seedance-2.0-mini` | ✓ | ✓ | ✓ | ✓ | ✗ | 480p / 720p (default 720p) | 4–15 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16, 9:21 † | 480p $0.0336 · 720p $0.0756 | – |
 | **MiniMax H3** | `minimax/hailuo-3` | ✓ | ✓ | ✓ | ✓ | ✓ | 2K (default 2K) | 5–15 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 | 2K $0.13 | ✓ |
 | **MiniMax H3 Max** | `minimax/hailuo-3-max` | ✓ | ✓ | ✓ | – | ? | 480p / 768p (default 768p) | 5–15 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 | 480p $0.05 · 768p $0.08 | ✓ |
+| **Muse Video 2** <sub>NEW</sub> ³ | `meta/muse-video-2` | ✓ | ✓ ³ | – | ✓ | ? | 720p (default 720p) | 4–30 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 | 720p $0.08 | – |
 | **FLUX 3.1 Video** <sub>NEW</sub> ² | `black-forest-labs/flux-3-1-video` | ✓ | ✓ | – | ✓ | ? | 720p / 1080p / 2K / 4K (default 1080p) | 5–20 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16, 9:21 | 720p $0.12 · 1080p $0.22 · 2K $0.28 · 4K $0.41 | – |
 | **FLUX.3 Video** ¹ | `black-forest-labs/flux-3-video` | ✓ | ✓ | ✓ | ✓ | ? | 720p / 1080p (default 1080p) | 5–20 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 | 720p $0.17 · 1080p $0.29 | – |
 | **Grok Imagine 1.5 Lite** <sub>NEW</sub> <sub>FAST</sub> | `x-ai/grok-imagine-video-1.5-lite` | ✓ | ✓ | – | – | ? | 480p / 720p / 1080p (default 720p) | 1–15 (default 5) | 16:9, 3:2, 4:3, 1:1, 3:4, 2:3, 9:16 | 480p $0.02 · 720p $0.03 · 1080p $0.14 | – |
@@ -202,6 +203,10 @@ picker's: featured first, following Higgsfield's lineup where OpenRouter has the
 so the app hides the style-reference strip and rejects `references` with a 400.
 
 ² Always with sound: BFL dropped `generate_audio` in FLUX 3.1, so the Sound toggle changes nothing.
+
+³ OpenRouter lists no `supported_frame_images` for it, so a first frame runs on fal (`framesOffOpenRouter`): the live
+merge keeps the curated image-to-video, OpenRouter refuses a run with a frame, and with an OpenRouter key alone that run is
+a 400 asking for a fal key.
 
 Grok Imagine 1.5 rejected text-only prompts with a 400 in Jul 2026. OpenRouter's catalog describes
 text-to-video again in Oct 2026, so it is offered; a rejection shows the provider's message.
@@ -232,6 +237,16 @@ estimates the high rate, $0.12 / $0.22 / $0.28 / $0.41 a second, or $0.13 / $0.2
 of these, with no end date; the estimate does not count it. fal charges the same rates, so with both keys it runs on
 OpenRouter. Reference videos and audio, which both take, are not wired; nor are 2:1, `duration: "auto"` and
 `safety_tolerance`. Not on kie.ai, APIMart, Revana or Replicate on 10 Dec 2026.
+
+Muse Video 2 (Meta, released 16 Dec 2026, read 17 Dec 2026), Meta's first model here: text to video, a first frame (on
+fal only, ³; no last frame), or style references (up to 20 on both; the composer sends 4), never a frame and references
+together, 4–30 s at 720p, always with sound, on OpenRouter and fal. $0.08 a second on both: OpenRouter's
+`video_output_seconds_720p`, which the live merge reads, and fal's list price on all three endpoints, so with both keys
+OpenRouter runs text and references and fal runs a frame. OpenRouter showed no launch discount. Its `video_input_seconds`
+($0.08) bills reference videos, which are not sent. Not wired: reference videos and audio (OpenRouter takes both; fal's
+reference endpoint takes up to 5 voice or music clips as `reference_audio_urls`), and fal's `…/video-to-video` (editing)
+and `…/continue-video`. Revana lists it (`muse-video-2.0`, $0.10 a second) and is not routed; kie.ai, Replicate and Wivy
+do not list it on 17 Dec 2026.
 
 **Reference videos and audio** (`caps.mediaReferences`): HappyWan and HappyWan Prime (10 videos and 10 audio clips, 45 s of each),
 Wan 3.0 and Wan 3.0 Prime (5 videos and 5 audio clips, 15 s of each), Seedance 2.0, 2.0 Fast and 2.0 Mini (3 and 3, 15 s), Seedance 2.5 (10 and 10, 30 s) and Kling 4.0
@@ -654,7 +669,8 @@ FLUX Video Edit cost the same on both, so Settings decides), and Settings decide
 images (OpenRouter by default); with one key, that provider does. The price next to Generate shows who
 runs it, and hovering it compares the two ([FAL.md](FAL.md#which-provider-runs-a-model)). The options are the same
 whoever runs them (OpenRouter's live values for video, the curated ones for images), mapped onto
-fal's fields. Style references are sent to fal only for FLUX 3.1 Video, on its reference endpoint.
+fal's fields. Style references are sent to fal only for FLUX 3.1 Video and Muse Video 2, on their reference endpoints.
+Muse Video 2's first frame runs on fal only (OpenRouter takes none for it).
 
 - **Nano Banana Pro**: `fal-ai/nano-banana-pro` · `fal-ai/nano-banana-pro/edit`; `image_urls`,
   `aspect_ratio`, `resolution` 1K / 2K / 4K.
@@ -729,6 +745,13 @@ fal's fields. Style references are sent to fal only for FLUX 3.1 Video, on its r
   No sound field: every clip has sound. `safety_tolerance` (2) and `duration: "auto"` are left alone; `video_urls` and
   `audio_urls` are not sent. $0.12 / $0.22 / $0.28 / $0.41 a second at 720p / 1080p / 2K / 4K, $0.13 / $0.23 / $0.30 /
   $0.44 on `…/reference-to-video`: OpenRouter's `high` rates, so with both keys it runs on OpenRouter.
+- **Muse Video 2**: `meta/muse-video-2/text-to-video` · `…/image-to-video` · `…/reference-to-video` (all `active`,
+  read 17 Dec 2026); `duration` as a number (4–30), `aspect_ratio` on every endpoint (image-to-video takes the ratio
+  closest to the frame without one; the composer's is sent), `resolution: "720p"`, the first frame as `image_url`, style
+  references as `reference_image_urls` on `…/reference-to-video` (`referenceToVideo` + `referenceFields`; up to 20
+  there, the composer sends 4), never with a frame. A prompt is required on every endpoint. No sound field: every clip
+  has sound. `reference_audio_urls`, `…/video-to-video` and `…/continue-video` are not used. $0.08 a second on all
+  three, OpenRouter's rate, so with both keys OpenRouter runs what it takes and fal the frames.
 
 Kling 3.0 Pro and Standard left OpenRouter in Dec 2026 ([Off OpenRouter, on other
 providers](#off-openrouter-on-other-providers)) and keep their fal routes:
@@ -935,12 +958,12 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | Field | Meaning |
 |---|---|
 | `kind` / `id` / `name` / `provider` / `description` / `featured` / `badges` | As above. |
-| `caps.textToVideo` / `caps.imageToVideo` | Modes offered. `imageToVideo` follows the live catalog's `first_frame`; `textToVideo` is curated (the catalog does not say). |
+| `caps.textToVideo` / `caps.imageToVideo` | Modes offered. `imageToVideo` follows the live catalog's `first_frame` (unless `framesOffOpenRouter`); `textToVideo` is curated (the catalog does not say). |
 | `caps.lastFrame` | Accepts `frame_images` with `frame_type: "last_frame"` in addition to `first_frame`. Enables the last-frame slot in the UI. |
 | `caps.audio` | Accepts `generate_audio` (the live catalog's `generate_audio: true`). Shows the speaker glyph in the picker; the `audio` request flag is sent as `generate_audio` only for these models (and only when the user set it explicitly). |
 | `caps.realFaces` | `true` = known to accept recognisable human faces on i2v, `false` = known to reject (Seedance moderation), `undefined` = unknown. Used for the "safe for real faces" hint. |
-| `caps.references` | `false` = the provider rejects `input_references` (FLUX.3 Video). The app then hides the style-reference strip and answers a request that still sends `references` with a 400. `undefined` = supported. fal gets them only on a route with `referenceToVideo` (FLUX 3.1 Video), whatever this says. |
-| `caps.promptRequired` | `true` = a prompt is needed with frames too, because every provider of the model refuses a frame without one (FLUX 3.1 Video on OpenRouter and fal). The composer then asks for a prompt in every mode and the engine answers a run without one with a 400. Absent = optional with a frame. |
+| `caps.references` | `false` = the provider rejects `input_references` (FLUX.3 Video). The app then hides the style-reference strip and answers a request that still sends `references` with a 400. `undefined` = supported. fal gets them only on a route with `referenceToVideo` (FLUX 3.1 Video, MAGI-2, Muse Video 2), whatever this says. |
+| `caps.promptRequired` | `true` = a prompt is needed with frames too, because every provider of the model refuses a frame without one (FLUX 3.1 Video and Muse Video 2 on OpenRouter and fal). The composer then asks for a prompt in every mode and the engine answers a run without one with a 400. Absent = optional with a frame. |
 | `caps.motionControl` | Motion control: a character image (`firstFrame`) and a reference video (`motionVideo`) are required, the prompt is optional, and duration, resolution and aspect ratio are not sent (the clip follows the video). Only on fal-only models with a `fal.motionControl` endpoint. |
 | `caps.videoEdit` | Video editing: a source video (`sourceVideo`) and a prompt are required; duration, aspect ratio, audio, frames and references are not sent, and the clip keeps the video's length. `durations` is then a placeholder. See [Video editing](#video-editing). |
 | `editSource` | Editors only: the provider's limits on the video (`minSec`, `maxSec`, `maxMb`), checked before a run; `truncates: true` = longer videos are cut to `maxSec` rather than refused (Grok Imagine). Absent = unknown, left to the provider. |
@@ -956,7 +979,7 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | `verified` | `true` only after the checklist below. |
 | `hidden` | Keep in the catalog but don't list it (upscaling, avatar models). |
 | `discovered` | Set by the browser (`src/client/lib/catalog.ts`), never in `models.ts`: OpenRouter lists the model but the curated catalog does not (see above). |
-| `fal` | How fal serves the model (`FalVideoRoute`): `textToVideo`, `imageToVideo`, `motionControl` and `edit` endpoint ids; `referenceToVideo` (style references go there as `image_urls`, never with a frame; FLUX 3.1 Video, MAGI-2); `referenceFields` (the fields it takes when not `image_urls` alone: `{ images, videos?, audios? }`, with `videos` / `audios` when it takes reference videos / audio, uploaded to fal's storage; MAGI-2); `imageField` (first frame as `image_url`, the default, or `start_image_url`); `endImage` (the last frame goes in `end_image_url`); `endImageMaxSec` (the longest clip with a last frame, when less than the model's longest); `duration` (`"number"` → `5`, `"string"` → `"5"`, `"seconds"` → `"5s"`, absent = never sent); `aspect` (`"always"`, `"text"` = text-to-video only, absent = never sent); `resolutions` (app value → fal's, e.g. `{ "480p": "480P" }`; absent = never sent; a listed resolution the map leaves out is not sent either); `refuseUnmapped` (refuse such a resolution instead, because another provider renders it: Kling 4.5's 480p, on APIMart); `audio` (`"generate_audio"`, `"generate_audio_switch"` or `"audio"`); `extra` (fixed fields). See [FAL.md](FAL.md#video-fields-buildfalvideopayload). |
+| `fal` | How fal serves the model (`FalVideoRoute`): `textToVideo`, `imageToVideo`, `motionControl` and `edit` endpoint ids; `referenceToVideo` (style references go there as `image_urls`, never with a frame; FLUX 3.1 Video, MAGI-2, Muse Video 2); `referenceFields` (the fields it takes when not `image_urls` alone: `{ images, videos?, audios? }`, with `videos` / `audios` when it takes reference videos / audio, uploaded to fal's storage; MAGI-2; Muse Video 2's `reference_image_urls` alone); `imageField` (first frame as `image_url`, the default, or `start_image_url`); `endImage` (the last frame goes in `end_image_url`); `endImageMaxSec` (the longest clip with a last frame, when less than the model's longest); `duration` (`"number"` → `5`, `"string"` → `"5"`, `"seconds"` → `"5s"`, absent = never sent); `aspect` (`"always"`, `"text"` = text-to-video only, absent = never sent); `resolutions` (app value → fal's, e.g. `{ "480p": "480P" }`; absent = never sent; a listed resolution the map leaves out is not sent either); `refuseUnmapped` (refuse such a resolution instead, because another provider renders it: Kling 4.5's 480p, on APIMart); `audio` (`"generate_audio"`, `"generate_audio_switch"` or `"audio"`); `extra` (fixed fields). See [FAL.md](FAL.md#video-fields-buildfalvideopayload). |
 | `kie` | How kie.ai serves the model (`KieVideoRoute`): its `family` (which builder maps the fields), the createTask `model`, an `imageModel` used with a frame where kie splits the two, a `tier` (Veo's `model`, Kling's `mode`). See [KIE.md](KIE.md#video-fields-buildkievideopayload). |
 | `apimart` | How APIMart serves the model (`ApimartVideoRoute`): its `family`, APIMart's `model` id and a `tier` (Kling's `mode`). See [APIMART.md](APIMART.md#video-fields-buildapimartvideopayload). |
 | `revana` | How Revana serves the model (`RevanaRoute`): Revana's `model` id. See [REVANA.md](REVANA.md). |
@@ -964,6 +987,7 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | `replicate` | How Replicate serves the model (`ReplicateRoute`): the official model's `owner/name`, and a `variant` when two catalog models share one (Kling 3.0's `mode`). Its fields and prices are in `REPLICATE_MODELS`. See [REPLICATE.md](REPLICATE.md). |
 | `wivy` | How Wivy serves the model (`WivyRoute`): Wivy's `model` id and `verified` (it has run end to end with a real key; none has yet). Its documented fields and published API prices are in `WIVY_MODELS`. Videos only, text to video only. See [WIVY.md](WIVY.md). |
 | `offOpenRouter` | Not on OpenRouter: runs only on the providers its routes name (`fal`, `kie`, `apimart`, `revana`, `bytedance`, `replicate`, `wivy`), and is never looked up in OpenRouter's catalogs. The browser also sets it on a curated model with another provider's route that OpenRouter stopped listing. |
+| `framesOffOpenRouter` | On OpenRouter, but OpenRouter lists no `supported_frame_images` for it: a frame goes to another route (Muse Video 2's fal image-to-video). The live merge keeps the curated `caps.imageToVideo` / `lastFrame` while OpenRouter lists no first frame, OpenRouter's quote refuses a run with a frame ("Takes no frames"), and the engine hands such a run to the model's other keyed route (whose own refusal, such as fal's "Takes frames or style references, not both", is then the 400), or answers it with a 400 naming the missing key when there is none. Dropped by the live merge once OpenRouter lists a first frame. |
 
 ## Verification checklist
 

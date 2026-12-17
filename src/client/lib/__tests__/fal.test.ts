@@ -47,6 +47,7 @@ describe("provider choice", () => {
     expect(modelProviders(video("alibaba/happywan-prime"))).toEqual(["openrouter", "fal", "kie", "apimart", "revana", "replicate"]);
     expect(modelProviders(video("black-forest-labs/flux-3-1-video"))).toEqual(["openrouter", "fal"]);
     expect(modelProviders(video("sand-ai/magi-2"))).toEqual(["fal", "apimart"]);
+    expect(modelProviders(video("meta/muse-video-2"))).toEqual(["openrouter", "fal"]);
   });
 
   it("before prices: the first provider of the model with a key", () => {
@@ -567,6 +568,30 @@ describe("buildFalVideoPayload", () => {
     expect(() => buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "data:f", referenceVideos: ["https://v"] })).toThrow("Takes frames or style references, not both");
     // FLUX 3.1 Video's route names no fields for them.
     expect(() => buildFalVideoPayload(video("black-forest-labs/flux-3-1-video"), { prompt: "p", duration: 5 }, { referenceVideos: ["https://v"] })).toThrow("Takes no reference video or audio");
+  });
+
+  it("Muse Video 2: whole seconds, 720p, the ratio on every endpoint, no sound field; the first frame as `image_url`, style references as `reference_image_urls` on their own endpoint", () => {
+    const m = video("meta/muse-video-2");
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 30, aspectRatio: "21:9", resolution: "720p", audio: false }, {})).toEqual({
+      endpoint: "meta/muse-video-2/text-to-video",
+      input: { prompt: "p", duration: 30, aspect_ratio: "21:9", resolution: "720p" },
+      params: { duration: 30, aspectRatio: "21:9", resolution: "720p" },
+    });
+    // The composer's ratio goes with a frame too (fal would otherwise take the one closest to the frame).
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 4, aspectRatio: "9:16" }, { firstFrame: "data:f" })).toEqual({
+      endpoint: "meta/muse-video-2/image-to-video",
+      input: { prompt: "p", duration: 4, image_url: "data:f", aspect_ratio: "9:16", resolution: "720p" },
+      params: { duration: 4, aspectRatio: "9:16", resolution: "720p" },
+    });
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 8, aspectRatio: "1:1" }, { references: ["data:a", "data:b"] })).toEqual({
+      endpoint: "meta/muse-video-2/reference-to-video",
+      input: { prompt: "p", reference_image_urls: ["data:a", "data:b"], duration: 8, aspect_ratio: "1:1", resolution: "720p" },
+      params: { duration: 8, aspectRatio: "1:1", resolution: "720p" },
+    });
+    expect(() => buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "data:f", lastFrame: "data:l" })).toThrow("Muse Video 2 on fal does not take a last frame");
+    expect(() => buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "data:f", references: ["data:a"] })).toThrow("Takes frames or style references, not both");
+    // Its reference audio (and videos) are not wired.
+    expect(() => buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { referenceAudios: ["https://a"] })).toThrow("Takes no reference video or audio");
   });
 
   it("Kling 4.0: whole seconds, 720p or 1080p, no sound field; aspect ratio only without a frame", () => {

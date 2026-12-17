@@ -98,7 +98,9 @@ export function perSecondUsd(pricing: Record<string, string>, res: VideoResoluti
     usd(`duration_seconds_${r}`) ??
     usd(`text_to_video_duration_seconds_${r}`) ??
     usd(`cents_per_video_output_second_${r}`, 0.01) ??
-    usd(`cents_per_second_output_${r}`, 0.01);
+    usd(`cents_per_second_output_${r}`, 0.01) ??
+    // Muse Video 2's output rate; its flat `video_input_seconds` bills reference videos, which OpenRouter never gets here.
+    usd(`video_output_seconds_${r}`);
   const flat = usd("duration_seconds") ?? usd("cents_per_second_output", 0.01);
   const perSecond = audio
     ? (usd(`duration_seconds_with_audio_${r}`) ?? usd("duration_seconds_with_audio") ?? atRes ?? flat ?? tokens(`video_tokens_${r}`) ?? tokens("video_tokens"))
@@ -202,12 +204,16 @@ export function buildVideoModel(spec: LiveVideoSpec, curated?: VideoModel): Vide
     verified: false,
     discovered: true,
   };
+  // Frames OpenRouter does not take for a `framesOffOpenRouter` model go to its other route (Muse Video 2 on fal): the
+  // curated caps stand while OpenRouter lists no first frame. Once it lists one, OpenRouter's frames are the model's.
+  const orFrames = spec.frames.includes("first_frame");
+  const framesElsewhere = Boolean(curated?.framesOffOpenRouter) && !orFrames;
   const model: VideoModel = {
     ...base,
     caps: {
       ...base.caps,
-      imageToVideo: spec.frames.includes("first_frame"),
-      lastFrame: spec.frames.includes("first_frame") && spec.frames.includes("last_frame"),
+      imageToVideo: framesElsewhere ? base.caps.imageToVideo : orFrames,
+      lastFrame: framesElsewhere ? base.caps.lastFrame : orFrames && spec.frames.includes("last_frame"),
       audio: spec.audio,
     },
     durations,
@@ -220,6 +226,7 @@ export function buildVideoModel(spec: LiveVideoSpec, curated?: VideoModel): Vide
   else delete model.defaultResolution;
   if (Object.keys(estCostPerSecNoAudioUsd).length > 0) model.estCostPerSecNoAudioUsd = estCostPerSecNoAudioUsd;
   else delete model.estCostPerSecNoAudioUsd;
+  if (!framesElsewhere) delete model.framesOffOpenRouter;
   if (!(model.caps.textToVideo || model.caps.imageToVideo)) model.hidden = true;
   return model;
 }

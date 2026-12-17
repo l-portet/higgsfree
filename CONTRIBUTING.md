@@ -129,6 +129,10 @@ A resolution only some of a model's providers render (Kling 4.5's 480p, on APIMa
 the others must refuse it rather than render another one: the other providers' builders refuse a resolution their route
 does not spell, and a fal route does when it sets `refuseUnmapped` (otherwise fal gets no `resolution` and renders its
 default).
+Frames only some of a model's providers take work the same way. Muse Video 2's first frame runs on fal, not OpenRouter, whose
+catalog lists no `supported_frame_images` for it. Keep the frame in `caps` and set `framesOffOpenRouter` on the entry. The live
+merge then keeps the curated `caps.imageToVideo` rather than OpenRouter's, and OpenRouter refuses a run with a frame, so fal
+runs it. With an OpenRouter key alone, such a run is a 400 that names the missing key.
 
 Please run the model once and paste the measured `usage.cost` and any provider error bodies into
 the PR description.

@@ -2,6 +2,62 @@
  "data": [
   {
    "allowed_passthrough_parameters": [],
+   "created": 1797460658,
+   "creativity": null,
+   "description": "Muse Video 2 is a video generation model from Meta that renders clips with synch",
+   "generate_audio": true,
+   "id": "meta/muse-video-2",
+   "name": "Meta: Muse Video 2",
+   "pricing_skus": {
+    "video_input_seconds": "0.08",
+    "video_output_seconds_720p": "0.08"
+   },
+   "seed": false,
+   "supported_aspect_ratios": [
+    "16:9",
+    "9:16",
+    "1:1",
+    "4:3",
+    "3:4",
+    "21:9"
+   ],
+   "supported_durations": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "supported_frame_images": [],
+   "supported_resolutions": [
+    "720p"
+   ],
+   "upscale_factor": null
+  },
+  {
+   "allowed_passthrough_parameters": [],
    "created": 1796831825,
    "creativity": null,
    "description": "FLUX 3.1 Video is Black Forest Labs' video generation model. It supports text-to",

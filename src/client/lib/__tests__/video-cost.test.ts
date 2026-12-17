@@ -342,6 +342,30 @@ describe("quoteVideo", () => {
     expect(quoteVideo(m, { ...req, referenceVideos: true }, BOTH, NOW).reason).toBe("none");
   });
 
+  it("Muse Video 2, on OpenRouter and fal at $0.08 a second: OpenRouter runs text and references, fal a first frame (OpenRouter takes none)", () => {
+    const m = video("meta/muse-video-2");
+    const req = { prompt: "p", duration: 10, resolution: "720p" as const, aspectRatio: "16:9" as const, audio: true };
+    const q = quoteVideo(m, req, BOTH, NOW);
+    expect(q.quotes.map((x) => x.provider)).toEqual(["openrouter", "fal"]);
+    expect(usd(q)).toEqual({ openrouter: expect.closeTo(0.8), fal: expect.closeTo(0.8) });
+    expect(q).toMatchObject({ provider: "openrouter", reason: "tie" });
+    const refs = quoteVideo(m, { ...req, references: true }, BOTH, NOW);
+    expect(usd(refs)).toEqual({ openrouter: expect.closeTo(0.8), fal: expect.closeTo(0.8) });
+    expect(refs).toMatchObject({ provider: "openrouter", reason: "tie" });
+    // A first frame: OpenRouter refuses it, so fal runs it.
+    const framed = quoteVideo(m, { ...req, firstFrame: true }, BOTH, NOW);
+    expect(framed.quotes.find((x) => x.provider === "openrouter")).toMatchObject({ refusal: "Takes no frames" });
+    expect(framed).toMatchObject({ provider: "fal", reason: "one-ready" });
+    expect(usd(framed).fal).toBeCloseTo(0.8);
+    // With an OpenRouter key alone, nobody takes it; with fal's alone, fal does.
+    expect(quoteVideo(m, { ...req, firstFrame: true }, { openrouter: true }, NOW).reason).toBe("none");
+    expect(quoteVideo(m, { ...req, firstFrame: true }, { fal: true }, NOW)).toMatchObject({ provider: "fal", reason: "one-ready" });
+    // A last frame: neither takes one (the composer offers no slot for it).
+    expect(quoteVideo(m, { ...req, firstFrame: true, lastFrame: true }, BOTH, NOW).reason).toBe("none");
+    // Reference audio is not wired for it.
+    expect(quoteVideo(m, { ...req, referenceAudios: true }, BOTH, NOW).reason).toBe("none");
+  });
+
   it("sends reference videos and audio to kie.ai only", () => {
     const wan = video("alibaba/wan-3.0");
     const all = { openrouter: true, kie: true, apimart: true };

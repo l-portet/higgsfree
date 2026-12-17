@@ -211,6 +211,18 @@ async function prepareVideo(req: VideoGenerateRequest): Promise<PreparedVideo> {
     provider = taker;
     key = takerKey;
   }
+  // OpenRouter lists no frames for a `framesOffOpenRouter` model (Muse Video 2): a run with one goes to its other keyed
+  // route, which runs it, or whose check below says why it refuses too (fal: "Takes frames or style references, not both").
+  if (provider === "openrouter" && model.framesOffOpenRouter && (inputs.firstFrame || inputs.lastFrame)) {
+    const others = modelProviders(model).filter((p) => p !== "openrouter");
+    const taker = others.find((p) => keyFor(p));
+    const takerKey = taker && keyFor(taker);
+    if (!taker || !takerKey) {
+      throw badRequest(`${model.name} on OpenRouter takes no frames. Remove them${others.length ? `, or add ${keyPhrase(others)} in Settings` : ""}.`);
+    }
+    provider = taker;
+    key = takerKey;
+  }
 
   const frames: { firstFrame?: string; lastFrame?: string } = {};
   if (inputs.firstFrame) frames.firstFrame = await inputDataUrl(inputs.firstFrame);
