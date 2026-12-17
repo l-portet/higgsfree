@@ -94,6 +94,8 @@ function priceOn(provider: ProviderId, model: VideoModel, req: VideoQuoteRequest
   switch (provider) {
     case "openrouter":
       if (req.referenceVideos || req.referenceAudios) return { refusal: "Takes no reference video or audio" };
+      // OpenRouter lists no frames for it: a frame goes to the model's other route (Muse Video 2 on fal).
+      if (model.framesOffOpenRouter && (req.firstFrame || req.lastFrame)) return { refusal: "Takes no frames" };
       return { usd: openRouterUsd(model, req) };
     case "fal":
       if ((req.referenceVideos && !model.fal?.referenceFields?.videos) || (req.referenceAudios && !model.fal?.referenceFields?.audios)) return { refusal: "Takes no reference video or audio" };

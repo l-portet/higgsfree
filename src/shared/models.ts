@@ -867,6 +867,46 @@ export const VIDEO_MODELS: VideoModel[] = [
   },
   {
     kind: "video",
+    id: "meta/muse-video-2",
+    name: "Muse Video 2",
+    provider: "meta",
+    description: "Meta's newest, up to 30s at 720p with sound, from a frame or references",
+    featured: true,
+    badges: ["new"],
+    // Text to video and style references (OpenRouter takes up to 20, fal 20 on its reference endpoint; the composer sends
+    // 4), on both. A first frame runs on fal only: OpenRouter lists no `supported_frame_images` for it
+    // (`framesOffOpenRouter`). No last frame anywhere, never a frame and references together (fal splits them by
+    // endpoint). Every clip has sound: fal has no field for it, so the Sound toggle reaches OpenRouter only. fal needs a
+    // prompt on every endpoint.
+    caps: { textToVideo: true, imageToVideo: true, lastFrame: false, audio: true, promptRequired: true },
+    durations: { min: 4, max: 30, step: 1 },
+    defaultDuration: 5,
+    resolutions: ["720p"],
+    defaultResolution: "720p",
+    aspectRatios: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+    // OpenRouter (pricing_skus, 17 Dec 2026): $0.08 a second of output at 720p (`video_output_seconds_720p`, which the
+    // live merge reads), sound included, no launch discount; its `video_input_seconds` ($0.08) bills reference videos,
+    // which are not sent. fal is priced from `FAL_PRICES`, at the same rate, so with both keys OpenRouter runs it.
+    estCostPerSecUsd: { "720p": 0.08 },
+    verified: false,
+    framesOffOpenRouter: true,
+    // fal (all `active`, read 17 Dec 2026): `duration` as a number (4–30), `aspect_ratio` on every endpoint (its
+    // image-to-video picks the ratio closest to the frame without one; the composer's is sent), `resolution` 720p, the
+    // first frame as `image_url`, style references as `reference_image_urls` on reference-to-video. Not wired: its
+    // `reference_audio_urls` (up to 5 voices or songs), `…/video-to-video` (editing) and `…/continue-video`. Revana lists
+    // it too (`muse-video-2.0`, $0.10 a second), not routed.
+    fal: {
+      textToVideo: "meta/muse-video-2/text-to-video",
+      imageToVideo: "meta/muse-video-2/image-to-video",
+      referenceToVideo: "meta/muse-video-2/reference-to-video",
+      referenceFields: { images: "reference_image_urls" },
+      duration: "number",
+      aspect: "always",
+      resolutions: { "720p": "720p" },
+    },
+  },
+  {
+    kind: "video",
     id: "black-forest-labs/flux-3-1-video",
     name: "FLUX 3.1 Video",
     provider: "black-forest-labs",

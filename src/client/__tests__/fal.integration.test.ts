@@ -250,6 +250,42 @@ describe("fal videos", () => {
     expect(mock.fal("/blackforestlabs/flux-3.1/reference-to-video")).toHaveLength(1);
   });
 
+  it("Muse Video 2: a first frame goes to fal (OpenRouter lists none), a 400 with an OpenRouter key alone; style references tie at $0.08 and go to OpenRouter", async () => {
+    setStoredKey("test-key");
+    const [frame, ref] = [await uploadImage(), await uploadImage()];
+    // OpenRouter alone: the frame is refused before anything is created.
+    await expect(api.generateVideo({ prompt: "a fox", model: "meta/muse-video-2", duration: 5, firstFrame: frame })).rejects.toMatchObject({
+      status: 400,
+      error: "Muse Video 2 on OpenRouter takes no frames. Remove them, or add a fal key in Settings.",
+    });
+    expect(mock.calls("/api/v1/videos")).toHaveLength(0);
+    expect((await api.listGenerations({})).items).toHaveLength(0);
+    // With a fal key too, fal runs it (the ratio sent with the frame).
+    setStoredFalKey(FAL_KEY);
+    const g = (await api.generateVideo({ prompt: "a fox", model: "meta/muse-video-2", duration: 6, aspectRatio: "9:16", firstFrame: frame })).generations[0];
+    if (!g) throw new Error("no generation");
+    expect(g).toMatchObject({ provider: "fal", params: { duration: 6, aspectRatio: "9:16", resolution: "720p" } });
+    expect(mock.fal("/meta/muse-video-2/image-to-video")[0]?.body).toEqual({ prompt: "a fox", duration: 6, image_url: PNG_DATA_URL, aspect_ratio: "9:16", resolution: "720p" });
+    await waitFor(completed(g.id));
+    // A frame and references, with both keys: fal refuses the pair and says so, rather than OpenRouter asking for a fal key.
+    await expect(api.generateVideo({ prompt: "a fox", model: "meta/muse-video-2", duration: 5, firstFrame: frame, references: [ref] })).rejects.toMatchObject({
+      status: 400,
+      error: "Takes frames or style references, not both",
+    });
+    expect(mock.calls("/api/v1/videos")).toHaveLength(0);
+    // Style references: the same $0.08 a second on both, a tie, so OpenRouter, as `input_references`.
+    const r = (await api.generateVideo({ prompt: "a fox", model: "meta/muse-video-2", duration: 12, aspectRatio: "21:9", references: [ref] })).generations[0];
+    expect(r?.provider).toBe("openrouter");
+    expect(mock.last("/api/v1/videos")?.body).toEqual({
+      model: "meta/muse-video-2", prompt: "a fox", duration: 12, aspect_ratio: "21:9", resolution: "720p", input_references: [{ type: "image_url", image_url: { url: PNG_DATA_URL } }],
+    });
+    // fal alone takes them on its reference endpoint.
+    setStoredKey("");
+    const f = (await api.generateVideo({ prompt: "a fox", model: "meta/muse-video-2", duration: 5, aspectRatio: "1:1", references: [ref, ref] })).generations[0];
+    expect(f?.provider).toBe("fal");
+    expect(mock.fal("/meta/muse-video-2/reference-to-video")[0]?.body).toEqual({ prompt: "a fox", reference_image_urls: [PNG_DATA_URL, PNG_DATA_URL], duration: 5, aspect_ratio: "1:1", resolution: "720p" });
+  });
+
   it("MAGI-2 on fal: a frame without a prompt, and reference images and videos on its reference endpoint, the videos uploaded first", async () => {
     setStoredFalKey(FAL_KEY);
     const frame = await uploadImage();

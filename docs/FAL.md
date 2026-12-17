@@ -21,7 +21,8 @@ turns out to behave differently, fix the code and this page in the same PR.
   with a `wivy` route (`modelProviders`, in that order). Every model is listed in the picker
   whichever keys are set.
 - Only providers with a stored key that can take the request count (a provider refuses what its payload
-  builder throws on: fal and style references without a reference endpoint, kie and a clip shorter than the model takes there…). None:
+  builder throws on: fal and style references without a reference endpoint, kie and a clip shorter than the model takes there,
+  OpenRouter and a frame for a `framesOffOpenRouter` model (Muse Video 2, whose frames run on fal)…). None:
   the model cannot run. One: that one runs it. Several:
   - **Auto: the cheapest runs it**, images and videos alike (`routeQuotes` in `src/client/lib/video-cost.ts`,
     through `quoteVideo` and `quoteImage`, used by the composer for the price it shows and by the engine to
@@ -164,7 +165,7 @@ is stored in the record's `params`.
   without the one it needs is a 400 ("… on fal does not take a first frame", "… on fal needs a first
   frame"). A route with `firstLastFrameToVideo` (FLUX.3 Video Draft) sends a job with a last frame there
   instead; it needs the first frame too ("… on fal needs a first frame with the last frame"). A route with
-  `referenceToVideo` (FLUX 3.1 Video, MAGI-2) sends a job with references there.
+  `referenceToVideo` (FLUX 3.1 Video, MAGI-2, Muse Video 2) sends a job with references there.
 - `prompt` (trimmed, sent even when empty), then the route's `extra` fields (MiniMax H3 Max:
   `prompt_expansion_mode: "balanced"`).
 - `duration` is snapped to the catalog's values (`snapDuration`), then written as the route says:
@@ -190,7 +191,8 @@ is stored in the record's `params`.
   fal does not take style references. Remove them, or add an OpenRouter key in Settings."; off OpenRouter,
   the model's other providers instead: "a kie.ai or APIMart key" for Kling 4.0 and
   Gemini Omni Flash 1.2). MAGI-2's route sends them to `sand-ai/magi-2/reference-to-video` under its own names
-  (`referenceFields`: `reference_image_urls`).
+  (`referenceFields`: `reference_image_urls`), and Muse Video 2's to `meta/muse-video-2/reference-to-video`, as
+  `reference_image_urls` too (its `reference_audio_urls` is not named, so fal gets no reference audio for it).
 - Reference videos and audio go to fal only on a route whose `referenceFields` name them (MAGI-2:
   `reference_video_urls`, `reference_audio_urls`), on the same reference endpoint. They are uploaded to fal's storage
   first, like a motion-control video, and never go with a frame. A run with them goes to a provider that takes them
@@ -301,7 +303,9 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   MAGI-2's on 10 Dec 2026 ($0.10 a second at 1080p on all three endpoints), Kling 4.5's on 15 Dec 2026 ($0.197 a second at
   1080p on text-to-video and image-to-video; its 480p Draft Mode, $0.049 a second, is not sent to fal: the app's 480p runs on APIMart), PixVerse V7's on 15 Dec 2026 ($0.03552 /
   $0.07104 / $0.14208 / $0.2664 a second at 480p / 720p / 1080p / 2K on text-to-video and image-to-video, sound
-  included; its reference-to-video, at the same rates plus the reference videos' seconds, is not routed).
+  included; its reference-to-video, at the same rates plus the reference videos' seconds, is not routed), Muse Video 2's
+  on 17 Dec 2026 ($0.08 a second at 720p on text-to-video, image-to-video and reference-to-video, sound included, the
+  frame and references not billed).
   Ideogram 4.6's (20 Nov 2026) are per image by quality and by size: at medium (fal's default, the app sends no
   `quality`) $0.06 up to 2K (4,194,304 px), $0.12 above it ($0.20 for an edit). Every size the app sends is under 2K.
   Kling Image 4.0's (18 Nov 2026) say "$0.063 per units", Kling's own price for one image at 2K (fal's default),
@@ -331,7 +335,7 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
 
 - **Runs on fal record no cost.** fal returns none with a result; only the estimate before the run
   says what it should cost.
-- **Style references are sent to fal for FLUX 3.1 Video and MAGI-2 only**, the routes with a reference endpoint
+- **Style references are sent to fal for FLUX 3.1 Video, MAGI-2 and Muse Video 2 only**, the routes with a reference endpoint
   (`referenceToVideo`), and reference videos and audio for MAGI-2 only (`referenceFields`). Any other video with them is
   refused on fal; prefer OpenRouter in Settings for it.
 - **No multipart uploads.** Videos above 90 MB are refused.

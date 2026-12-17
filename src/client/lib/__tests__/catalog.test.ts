@@ -479,6 +479,30 @@ describe("fal routes", () => {
     expect(m?.offOpenRouter ?? m?.kie ?? m?.apimart ?? m?.revana ?? m?.bytedance ?? m?.replicate).toBeUndefined();
   });
 
+  it("Muse Video 2 is on OpenRouter and fal (its reference endpoint too), a first frame on fal only, 4-30 s at 720p, and is not verified", () => {
+    const m = findVideoModel("meta/muse-video-2");
+    expect(m).toMatchObject({ name: "Muse Video 2", provider: "meta", verified: false, featured: true, badges: ["new"], durations: { min: 4, max: 30, step: 1 }, defaultDuration: 5 });
+    expect(m?.caps).toEqual({ textToVideo: true, imageToVideo: true, lastFrame: false, audio: true, promptRequired: true });
+    expect(m).toMatchObject({ resolutions: ["720p"], defaultResolution: "720p", estCostPerSecUsd: { "720p": 0.08 } });
+    expect(m?.aspectRatios).toEqual(["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]);
+    // OpenRouter lists no frames for it: a frame goes to fal.
+    expect(m?.framesOffOpenRouter).toBe(true);
+    expect(m?.fal).toEqual({
+      textToVideo: "meta/muse-video-2/text-to-video",
+      imageToVideo: "meta/muse-video-2/image-to-video",
+      referenceToVideo: "meta/muse-video-2/reference-to-video",
+      referenceFields: { images: "reference_image_urls" },
+      duration: "number",
+      aspect: "always",
+      resolutions: { "720p": "720p" },
+    });
+    // Revana lists it too on 17 Dec 2026 (not routed); kie.ai, APIMart, Replicate and Wivy do not.
+    expect(m?.offOpenRouter ?? m?.omitAspectRatioOnI2v ?? m?.kie ?? m?.apimart ?? m?.revana ?? m?.bytedance ?? m?.replicate ?? m?.wivy).toBeUndefined();
+    expect(m?.estCostPerSecReferenceUsd ?? m?.estCostPerSecNoAudioUsd ?? m?.caps.mediaReferences).toBeUndefined();
+    // No other model has its frames off OpenRouter.
+    expect(VIDEO_MODELS.filter((v) => v.framesOffOpenRouter).map((v) => v.id)).toEqual(["meta/muse-video-2"]);
+  });
+
   it("MAGI-2 is on APIMart and fal (kie.ai delisted it), with reference videos and audio on fal, a frame without a prompt, and is not verified", () => {
     const m = findVideoModel("sand-ai/magi-2");
     if (!m) throw new Error("catalog changed");
@@ -544,5 +568,6 @@ describe("fal routes", () => {
     };
     expect(takers("alibaba/happywan")).toEqual(["kie"]); // its fal route takes none
     expect(takers("black-forest-labs/flux-3-1-video")).toEqual([]); // style references only
+    expect(takers("meta/muse-video-2")).toEqual([]); // style references only: fal's reference audio is not wired
   });
 });

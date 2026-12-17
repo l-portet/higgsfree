@@ -166,6 +166,16 @@ describe("estimateFalVideoCost", () => {
     expect(estimateFalVideoCost(m, { duration: 5, firstFrame: true, referenceVideos: true })).toBeUndefined();
   });
 
+  it("Muse Video 2: $0.08 a second at 720p on all three endpoints, sound included, its references not billed", () => {
+    const m = video("meta/muse-video-2");
+    expect(estimateFalVideoCost(m, { duration: 5 })).toBeCloseTo(0.4);
+    expect(estimateFalVideoCost(m, { duration: 30, resolution: "720p", audio: false })).toBeCloseTo(2.4);
+    expect(estimateFalVideoCost(m, { duration: 4, firstFrame: true })).toBeCloseTo(0.32);
+    expect(estimateFalVideoCost(m, { duration: 10, references: true })).toBeCloseTo(0.8);
+    expect(estimateFalVideoCost(m, { duration: 5, firstFrame: true, lastFrame: true })).toBeUndefined();
+    expect(estimateFalVideoCost(m, { duration: 5, firstFrame: true, references: true })).toBeUndefined();
+  });
+
   it("motion control: by the reference video's length, none while it is unknown", () => {
     const motion = video("fal/kling-v3-pro-motion-control");
     expect(estimateFalVideoCost(motion, { duration: 0, videoSec: 7.5 })).toBeCloseTo(1.26);

@@ -284,6 +284,12 @@ export interface VideoModel {
   wivy?: WivyRoute;
   /** Not on OpenRouter: runs only on the providers its routes name (`fal`, `kie`, `apimart`, `revana`, `bytedance`, `replicate`, `wivy`). */
   offOpenRouter?: boolean;
+  /**
+   * On OpenRouter, but OpenRouter takes no frames for it (its catalog lists no `supported_frame_images`): a run with a
+   * frame goes to another route that takes one (Muse Video 2's fal image-to-video). The live merge keeps the curated
+   * `caps.imageToVideo` instead of OpenRouter's, until OpenRouter lists a first frame.
+   */
+  framesOffOpenRouter?: true;
 }
 
 export type CatalogModel = ImageModel | VideoModel;
