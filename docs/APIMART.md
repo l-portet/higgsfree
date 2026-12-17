@@ -91,18 +91,20 @@ needed in every mode, so a frame without one goes to fal, which takes it (and is
 `nsfw_check` (off by default), the `audio` and `seconds` aliases, and reference videos and audio (`video_urls`,
 `audio_urls`): the app uploads none here, so they run on fal ([MODELS.md](MODELS.md#fal-only-video-models)).
 
-Kling 4.5 (`kling-v4.5-preview`, Kuaishou's Kling 4.0 successor, in preview) runs here and on fal. APIMart listed it
+Kling 4.5 (`kling-v4.5-preview`, Kuaishou's Kling 4.0 successor, in preview) runs here, on fal and on kie.ai. APIMart listed it
 by 16 Dec 2026: its doc page (`docs.apimart.ai/en/api-reference/videos/kling-v4.5-preview/generation.md`, read that day)
 has text to video and image to video (a first frame, or a first and a last) on one model, picked by the inputs. The app
 sends `duration` (3–45 s, 5 by default), `resolution` (`480p` or `1080p`, 1080p by default; anything else is a 400),
 `aspect_ratio` for text to video only (21:9, 16:9, 4:3, 1:1, 3:4, 9:16; APIMart defaults to 16:9) and the frames as
 `image_urls` (one image is the first frame, two are first and last). The prompt is required in every mode, and a last
-frame needs a first, so those runs go to fal, which takes either frame alone and a frame without a prompt. The clip
+frame needs a first, so those runs go elsewhere: fal takes either frame alone and a frame without a prompt, kie.ai a
+frame without a prompt ([KIE.md](KIE.md)). The clip
 always has sound: there is no field to turn it off, so there is no Sound toggle. No references. Not sent:
 `nsfw_check` (off by default), the `seconds` alias, and the other frame shapes (`first_frame_image` /
-`last_frame_image`, `image_with_roles`). Its 480p is the only 480p the app offers for Kling 4.5: fal's 480p is Draft
-Mode (a preview with a `draft_id` to convert), which the app does not send there. kie.ai's pricing calls its own 480p a
-draft too; APIMart's doc presents 480p as an output resolution and mentions no draft id or conversion step.
+`last_frame_image`, `image_with_roles`). Its 480p and kie.ai's are the only 480p the app offers for Kling 4.5: fal's
+480p is Draft Mode (a preview with a `draft_id` to convert), which the app does not send there. APIMart's doc presents
+480p as an output resolution and mentions no draft id or conversion step; so do kie.ai's (17 Dec 2026), though its model
+page pitches 480p as a draft to iterate on.
 
 HappyWan (`happywan`, Alibaba's model after Wan 3.0) was read on 8 Dec 2026 from
 `docs.apimart.ai/en/api-reference/videos/happywan/generation.md` and `apimart.ai/model/happywan` ("available on
@@ -216,7 +218,8 @@ Kling 4.5 (`kling-v4.5-preview`, read 16 Dec 2026 from the catalog and
 at Gold (90% of the $0.058824 / $0.220588 list price), sound included. fal bills $0.197 a second at 1080p, $0.0015
 less: a 3 s clip is the same price (under half a cent apart), so fal, first in the catalog's order, runs it, and from
 4 s fal is the cheaper. So with both keys fal runs every 1080p clip and APIMart every 480p one; without a fal key (or
-when picked) APIMart runs 1080p too.
+when picked) APIMart runs 1080p too. With a kie.ai key, kie.ai runs what it takes instead: it is cheaper at both
+resolutions ($0.044 / $0.177 a second, [KIE.md](KIE.md#cost-estimates)).
 
 The exceptions are Gemini Omni Flash 1.2 (`gemini-omni-1.2-flash`) and GPT Image 2.6 (`gpt-image-2.6`), which
 neither the catalog nor their model pages priced on 30 Oct 2026, and GPT Image 2.6 Flare (`gpt-image-2.6-flare`) and Sunburst (`gpt-image-2.6-sunburst`),

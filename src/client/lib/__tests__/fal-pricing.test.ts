@@ -58,7 +58,7 @@ describe("fal prices", () => {
         const p = FAL_PRICES[e];
         expect(p?.unit, `${e} has no per-second price`).toBe("second");
         if (p?.unit !== "second") continue;
-        // Every resolution fal takes: a `refuseUnmapped` route leaves the ones it does not map to another provider (Kling 4.5's 480p, on APIMart).
+        // Every resolution fal takes: a `refuseUnmapped` route leaves the ones it does not map to another provider (Kling 4.5's 480p, on kie.ai and APIMart).
         const sent = m.resolutions.filter((r) => !m.fal?.refuseUnmapped || m.fal.resolutions?.[r]);
         for (const usd of [p.usd, p.audioUsd, p.promo?.usd]) {
           if (usd === undefined || typeof usd === "number") continue;
@@ -81,7 +81,7 @@ describe("estimateFalVideoCost", () => {
     expect(estimateFalVideoCost(video("fal/kling-v4"), { duration: 10, resolution: "1080p", firstFrame: true })).toBeCloseTo(2.35);
     expect(estimateFalVideoCost(video("fal/kling-v4.5"), { duration: 10, resolution: "1080p" })).toBeCloseTo(1.97);
     expect(estimateFalVideoCost(video("fal/kling-v4.5"), { duration: 45, lastFrame: true })).toBeCloseTo(8.865);
-    // 480p runs on APIMart only: fal refuses it, so it has no fal price.
+    // 480p runs on kie.ai and APIMart only: fal refuses it, so it has no fal price.
     expect(estimateFalVideoCost(video("fal/kling-v4.5"), { duration: 5, resolution: "480p" })).toBeUndefined();
   });
 

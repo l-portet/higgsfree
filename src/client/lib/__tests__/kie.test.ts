@@ -58,6 +58,30 @@ describe("buildKieVideoPayload", () => {
     expect(() => buildKieVideoPayload(m, { prompt: "", duration: 5 }, { firstFrame: "https://a" })).toThrow("Needs a prompt");
   });
 
+  it("Kling 4.5: text-to-video with a ratio, frames on image-to-video (the prompt optional, no ratio), 480p or 1080p, no sound field", () => {
+    const m = video("fal/kling-v4.5");
+    expect(buildKieVideoPayload(m, { prompt: "p", duration: 60, aspectRatio: "4:3", resolution: "480p", audio: true }, {})).toEqual({
+      model: "kling-4.5-preview/text-to-video",
+      input: { prompt: "p", resolution: "480p", duration: 45, aspect_ratio: "4:3" },
+      priceKey: "kling-4.5-preview",
+      params: { duration: 45, resolution: "480p", aspectRatio: "4:3" },
+    });
+    // No ratio picked: none is sent (kie's `auto` stands), 1080p by default, `duration` always.
+    expect(buildKieVideoPayload(m, { prompt: "p", duration: 2 }, {}).input).toEqual({ prompt: "p", resolution: "1080p", duration: 3 });
+    // Frames: image-to-video, no ratio, the prompt left out when empty.
+    expect(buildKieVideoPayload(m, { prompt: "", duration: 10, aspectRatio: "9:16" }, { firstFrame: "https://a", lastFrame: "https://b" })).toEqual({
+      model: "kling-4.5-preview/image-to-video",
+      input: { resolution: "1080p", duration: 10, first_frame_url: "https://a", last_frame_url: "https://b" },
+      priceKey: "kling-4.5-preview",
+      params: { duration: 10, resolution: "1080p" },
+    });
+    expect(buildKieVideoPayload(m, { prompt: "a fox", duration: 5, resolution: "480p" }, { firstFrame: "https://a" }).input).toEqual({ prompt: "a fox", resolution: "480p", duration: 5, first_frame_url: "https://a" });
+    // fal takes a last frame alone, kie does not; a text-only run needs a prompt everywhere.
+    expect(() => buildKieVideoPayload(m, { prompt: "p", duration: 5 }, { lastFrame: "https://b" })).toThrow("Kling 4.5 on kie.ai needs a first frame with the last frame");
+    expect(() => buildKieVideoPayload(m, { prompt: " ", duration: 5 }, {})).toThrow("Needs a prompt");
+    expect(() => buildKieVideoPayload(m, { prompt: "p", duration: 5 }, { references: ["https://r"] })).toThrow("Takes no style references");
+  });
+
   it("PixVerse 6 Max: PixVerse 6's fields on its own models and prices, any prompt, a first frame only", () => {
     const m = video("pixverse/pixverse-v6-max");
     expect(buildKieVideoPayload(m, { prompt: "p", duration: 15, aspectRatio: "2:3", resolution: "1080p", audio: true }, {})).toEqual({
@@ -412,6 +436,11 @@ describe("kie prices", () => {
     expect(estimateKieVideoCost(video("google/gemini-omni-flash-1.2"), { prompt: "p", duration: 15, resolution: "4K" })).toBeCloseTo(1.65);
     expect(estimateKieVideoCost(video("google/gemini-omni-flash-1.2"), { prompt: "p", duration: 8, firstFrame: true, lastFrame: true })).toBeCloseTo(0.36);
     expect(estimateKieVideoCost(video("fal/kling-v4"), { prompt: "p", duration: 10, resolution: "1080p", references: true })).toBeCloseTo(2.125);
+    // Kling 4.5 Preview: 8.8 credits a second at 480p, 35.4 at 1080p, with or without frames, sound included.
+    expect(estimateKieVideoCost(video("fal/kling-v4.5"), { prompt: "p", duration: 10, resolution: "480p" })).toBeCloseTo(0.44);
+    expect(estimateKieVideoCost(video("fal/kling-v4.5"), { prompt: "", duration: 45, resolution: "1080p", firstFrame: true, lastFrame: true })).toBeCloseTo(7.965);
+    expect(estimateKieVideoCost(video("fal/kling-v4.5"), { prompt: "p", duration: 5 })).toBeCloseTo(0.885);
+    expect(estimateKieVideoCost(video("fal/kling-v4.5"), { prompt: "p", duration: 5, lastFrame: true })).toBeUndefined(); // a last frame alone is refused
     expect(estimateKieVideoCost(video("pixverse/pixverse-v6-max"), { prompt: "p", duration: 10, resolution: "1080p", audio: true })).toBeCloseTo(1.12);
     expect(estimateKieVideoCost(video("pixverse/pixverse-v6-max"), { prompt: "p", duration: 5, resolution: "720p", audio: false })).toBeCloseTo(0.22);
     // PixVerse V7: 14.2 credits a second at 720p, 53.4 at 2K, sound or not.

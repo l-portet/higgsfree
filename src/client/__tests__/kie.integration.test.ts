@@ -12,7 +12,7 @@ import { limits, timing } from "@/lib/engine/constants";
 import { subscribeEvents } from "@/lib/live";
 import { resetLiveModels } from "@/lib/openrouter";
 import { setProviderKey, setStoredFalKey, setStoredKey } from "@/lib/settings";
-import { FAL_KEY, installMockOpenRouter, KIE_KEY, MP4, PNG_2X2, PNG_DATA_URL, sleep, waitFor, type MockOpenRouter } from "./mock-openrouter";
+import { APIMART_KEY, FAL_KEY, installMockOpenRouter, KIE_KEY, MP4, PNG_2X2, PNG_DATA_URL, sleep, waitFor, type MockOpenRouter } from "./mock-openrouter";
 
 let mock: MockOpenRouter;
 const received: Generation[] = [];
@@ -77,6 +77,38 @@ describe("kie.ai videos", () => {
     });
     expect(mock.fal("/kling/v4/text-to-video")).toHaveLength(0);
     await waitFor(completed(g.id));
+  });
+
+  it("Kling 4.5, on fal, kie.ai and APIMart: kie runs 1080p and 480p, being the cheapest, frames without a prompt on image-to-video; a last frame alone goes to fal", async () => {
+    setStoredFalKey(FAL_KEY);
+    setProviderKey("kie", KIE_KEY);
+    setProviderKey("apimart", APIMART_KEY);
+    // 10 s at 1080p: $1.77 on kie, $1.97 on fal, $1.985 on APIMart.
+    const hd = await video({ model: "fal/kling-v4.5", prompt: "a fox", duration: 10, resolution: "1080p", aspectRatio: "21:9" });
+    expect(hd).toMatchObject({ provider: "kie", params: { duration: 10, resolution: "1080p", aspectRatio: "21:9" } });
+    expect(mock.kie("/api/v1/jobs/createTask")[0]?.body).toEqual({
+      model: "kling-4.5-preview/text-to-video",
+      input: { prompt: "a fox", resolution: "1080p", duration: 10, aspect_ratio: "21:9" },
+    });
+    await waitFor(completed(hd.id));
+    // 480p with both frames and no prompt: only kie takes it (fal's 480p is Draft Mode, APIMart wants a prompt).
+    const first = await uploadImage();
+    const last = await uploadImage();
+    const low = await video({ model: "fal/kling-v4.5", prompt: "", duration: 30, resolution: "480p", aspectRatio: "9:16", firstFrame: first, lastFrame: last });
+    expect(low).toMatchObject({ provider: "kie", params: { duration: 30, resolution: "480p" } });
+    expect(mock.kie("/api/v1/jobs/createTask")[1]?.body).toEqual({
+      model: "kling-4.5-preview/image-to-video",
+      input: { resolution: "480p", duration: 30, first_frame_url: "https://tempfile.redpandaai.co/higgsfree/up-1.png", last_frame_url: "https://tempfile.redpandaai.co/higgsfree/up-2.png" },
+    });
+    await waitFor(completed(low.id));
+    // A last frame alone: kie and APIMart need a first frame with it, so fal runs it.
+    const end = await uploadImage();
+    const lastOnly = await video({ model: "fal/kling-v4.5", prompt: "a fox", duration: 5, resolution: "1080p", lastFrame: end });
+    expect(lastOnly.provider).toBe("fal");
+    expect(mock.fal("/kling/v4.5-preview/image-to-video")[0]?.body).toMatchObject({ end_image_url: PNG_DATA_URL });
+    await waitFor(completed(lastOnly.id));
+    expect(mock.kie("/api/v1/jobs/createTask")).toHaveLength(2);
+    expect(mock.apimart("/v1/videos/generations")).toHaveLength(0);
   });
 
   it("Gemini Omni Flash 1.2: kie is cheaper than fal, the length goes out as a number and the ratio with the frame", async () => {

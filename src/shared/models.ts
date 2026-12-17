@@ -1470,12 +1470,12 @@ export const VIDEO_MODELS: VideoModel[] = [
     description: "Kling's newest, in preview: up to 45s at 1080p",
     featured: true,
     badges: ["new"],
-    // No sound toggle (`audio: false`): APIMart's clips always have sound and it has no field to turn it off; fal has no
-    // sound field and does not say whether the clip has sound. Neither provider takes style references.
+    // No sound toggle (`audio: false`): kie.ai's and APIMart's clips always have sound and neither has a field to turn it
+    // off; fal has no sound field and does not say whether the clip has sound. No provider takes style references.
     caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: false, references: false },
     durations: { min: 3, max: 45, step: 1 },
     defaultDuration: 5,
-    // 480p runs on APIMart only: fal's 480p is Draft Mode, whose `draft_id` converts to 1080p on
+    // 480p runs on kie.ai and APIMart only: fal's 480p is Draft Mode, whose `draft_id` converts to 1080p on
     // `kling/v4.5-preview/draft-to-video` (not wired), so fal's route maps 1080p alone and refuses 480p (`refuseUnmapped`).
     resolutions: ["480p", "1080p"],
     defaultResolution: "1080p",
@@ -1486,6 +1486,8 @@ export const VIDEO_MODELS: VideoModel[] = [
     // A first frame, a last frame or both go to image-to-video.
     fal: { textToVideo: "kling/v4.5-preview/text-to-video", imageToVideo: "kling/v4.5-preview/image-to-video", imageField: "start_image_url", endImage: true, duration: "number", aspect: "text", resolutions: { "1080p": "1080p" }, refuseUnmapped: true },
     offOpenRouter: true,
+    // Text-to-video needs a prompt; image-to-video needs a first frame (a last one only with it), the prompt optional.
+    kie: { family: "kling45", model: "kling-4.5-preview/text-to-video", imageModel: "kling-4.5-preview/image-to-video" },
     // Every mode on one model; a prompt always, and a last frame only with a first (fal takes either alone, no prompt).
     apimart: { family: "kling45", model: "kling-v4.5-preview" },
   },

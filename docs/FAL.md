@@ -181,7 +181,7 @@ is stored in the record's `params`.
   `resolutions` (`480p` → `"480P"` on MiniMax H3 Max, `4K` → `"4k"` on Gemini Omni Flash, `2K` → `"2k"` on PixVerse V7,
   `2K` / `4K` → `"1440p"` / `"2160p"` on LTX 2.3). No map, or a resolution the map does not list: not sent, except on a
   `refuseUnmapped` route, which refuses one it does not map (a 400) because another provider renders it: Kling 4.5's
-  480p runs on APIMart, since fal's 480p is Draft Mode.
+  480p runs on kie.ai and APIMart, since fal's 480p is Draft Mode.
 - Audio: only for a model with `caps.audio`, a route `audio` field and a value the user set, as
   `generate_audio`, `generate_audio_switch` (PixVerse) or `audio` (HappyWan and Prime). MiniMax H3 has audio but no field on fal, so
   the toggle is not sent there.
@@ -302,7 +302,7 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   Video's on 10 Dec 2026 ($0.12 / $0.22 / $0.28 / $0.41 a second at 720p / 1080p / 1440p / 2160p on text-to-video and
   image-to-video, sound included; $0.13 / $0.23 / $0.30 / $0.44 on reference-to-video, the references not billed),
   MAGI-2's on 10 Dec 2026 ($0.10 a second at 1080p on all three endpoints), Kling 4.5's on 15 Dec 2026 ($0.197 a second at
-  1080p on text-to-video and image-to-video; its 480p Draft Mode, $0.049 a second, is not sent to fal: the app's 480p runs on APIMart), PixVerse V7's on 15 Dec 2026 ($0.03552 /
+  1080p on text-to-video and image-to-video; its 480p Draft Mode, $0.049 a second, is not sent to fal: the app's 480p runs on kie.ai and APIMart), PixVerse V7's on 15 Dec 2026 ($0.03552 /
   $0.07104 / $0.14208 / $0.2664 a second at 480p / 720p / 1080p / 2K on text-to-video and image-to-video, sound
   included; its reference-to-video, at the same rates plus the reference videos' seconds, is not routed), Muse Video 2's
   on 17 Dec 2026 ($0.08 a second at 720p on text-to-video, image-to-video and reference-to-video, sound included, the
