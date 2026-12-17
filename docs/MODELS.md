@@ -160,7 +160,8 @@ fal charges the same $0.01 an image on both endpoints, so with both keys the two
 catalog's order, runs it. The live merge used to drop the 1K price of a native model whose catalog lists no
 `resolution`; it now keeps it for the 1K such a model falls back to. Revana lists it (`muse-image-2.0`, $0.013 an
 image, 1K / 2K, up to 10 references) and is not routed. APIMart's pricing API answers `model_not_found` for
-`muse-image-2` (its `muse-image-ext`, $0.0048 at Gold, is not this model), and kie.ai's pricing and Replicate's `meta`
+`muse-image-2`, and its `muse-image-ext` ($0.0048 at Gold) is the first Muse Image: its doc gives one image a request
+from up to 9 references, Muse Image's limits, not Muse Image 2's 10 and 10. kie.ai's pricing and Replicate's `meta`
 models list no Muse model (17 Dec 2026).
 
 Every other image model OpenRouter lists (Nano Banana 2.1, Seedream 5, FLUX.3, Qwen Image 3,

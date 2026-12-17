@@ -20,7 +20,7 @@
 
 ## What it does
 
-- **Image**: text to image and image to image with Nano Banana Pro, GPT-5.4 Image 2, Muse Image 2, Krea 2 and more, plus Kling Image 4.0, FLUX.1 Kontext, Ideogram 4.6 and 4.5 and other fal models with a fal key, GPT Image 2.6 with an APIMart key, and GPT Image 2.6 Economy with a kie.ai key. Reference images, batches of four, 1K to 4K.
+- **Image**: text to image and image to image with Nano Banana Pro, GPT-5.4 Image 2, Krea 2 and more, plus Kling Image 4.0, FLUX.1 Kontext, Ideogram 4.6 and 4.5 and other fal models with a fal key, GPT Image 2.6 with an APIMart key, and GPT Image 2.6 Economy with a kie.ai key. Reference images, batches of four, 1K to 4K.
 - **Video**: text to video and image to video with Seedance 2.5, Veo 3.1, MiniMax H3, HappyWan, FLUX 3.1 Video, Muse Video 2, Wan 3.0 and more. First and last frame, style references, native audio. With a fal key: Kling 3.0 and Kling 3.0 Motion Control (your character, moving like a reference video), Gemini Omni Flash, Vidu Q4, PixVerse 6 and more; with a fal, kie.ai or APIMart key, PixVerse 6 Max, PixVerse V7 and Gemini Omni Flash 1.2; with a fal or APIMart key, MAGI-2.
 - **Video editing**: change a clip in plain words ("make it snow", "swap the jacket for a red one", "remove the car"), keeping its motion and framing. FLUX Video Edit and Runway Aleph 2 on OpenRouter; with a fal key, Kling O3 Edit, Gemini Omni Flash Edit, Grok Imagine Edit and Wan 2.7 Edit too. Upload a video, or press **Edit video** on any clip you made.
 - **Favorites**: press the heart on any run to keep it in one place, with folders you create: drag runs onto a folder, or pick one from the heart's menu.
