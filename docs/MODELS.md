@@ -16,7 +16,7 @@ The tables below are the curated catalog as OpenRouter listed it on 14 Oct 2026;
 [Live catalog and discovered models](#live-catalog-and-discovered-models) for what changes at
 runtime. Models that run on fal, only there or as well, are listed under [fal models](#fal-models).
 
-Curated today: 28 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 57 video models, of which 55 are offered
+Curated today: 29 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 57 video models, of which 55 are offered
 (23 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 55 are [video editors](#video-editing)) and 2
 are hidden.
 
@@ -55,6 +55,7 @@ OpenRouter's image catalog lists. "all 11" aspect ratios = `auto`, 1:1, 3:4, 4:3
 | **Seedream 5.5** <sub>NEW</sub> | `bytedance-seed/seedream-5-5` | `native` | ✓ | ✓ (8) | 1K / 2K | all 11 | 1K $0.02 · 2K $0.035, + $0.008 a reference ³ | – |
 | **MAI-Image-2.7** <sub>NEW</sub> | `microsoft/mai-image-2.7` | `native` | ✓ | ✓ (5) | 1K * | auto, 1:1, 3:4, 4:3, 2:3, 3:2, 9:16, 16:9 | none ⁴ | – |
 | **FLUX 3.1 Image** <sub>NEW</sub> | `black-forest-labs/flux-3-1-image` | `native` | ✓ | ✓ (8) | 1K / 2K / 4K | all 11 | 1K $0.015 · 2K $0.03 · 4K $0.14 ⁵ | – |
+| **Muse Image 2** <sub>NEW</sub> | `meta/muse-image-2` | `native` | ✓ | ✓ (8) | 1K * | all 11 | 1K $0.01 ⁷ | – |
 | **Krea 2 Large** | `krea/krea-2-large` | `images` | ✓ | – | 1K * | 1:1 | 1K $0.06 | ✓ |
 | **Krea 2 Medium** | `krea/krea-2-medium` | `images` | ✓ | – | 1K * | 1:1 | 1K $0.04 | – |
 | **Krea 2 Turbo** <sub>FAST</sub> | `krea/krea-2-medium-turbo` | `images` | ✓ | – | 1K * | 1:1 | 1K $0.02 | – |
@@ -146,6 +147,22 @@ kept), `resolution`, references as `image_input` (14 at most), no `output_format
 and Replicate make it), `thinking_level` (left at each provider's default: `medium` on fal and APIMart, `high` on
 Replicate), `background` (transparent output), search grounding, fal's mask, video and PDF inputs, and fal's utility
 endpoints (`/upsample`, `/svg-layering`, `/segment`, `/layer-decomposition`, `/dense-perception`, `/video-to-image`).
+
+⁷ Meta's Muse Image 2 (released 16 Dec 2026, after Muse Image, `meta/muse-image`, which stays a discovered model), text
+to image and plain-language edits from up to 10 references, on OpenRouter and fal ([models on both](#models-on-both)),
+Meta's first image model here. Also a curated `native` model: the values here are OpenRouter's catalog on 17 Dec 2026
+(no `resolution`, so the output is the provider's default and listed as 1K; 10 references, which the app caps at 8; `n`
+1 to 10, left at 1, since a batch is one request per image). OpenRouter also lists ratios the app has no option for
+(1:2, 2:1, 1:3, 3:1, 1:4, 4:1, 1:8, 8:1, 2.35:1, 5:2, 5:7, 7:5, 9:19.5, 19.5:9, 9:20, 20:9, 9:21), and no `auto`, so the
+app's `auto` sends no ratio. `output_format` (PNG, JPEG or WebP) is left at its default. OpenRouter's price (its
+`/endpoints`, 17 Dec 2026, provider Meta, no launch discount) is $0.01 an image, references free, which is the estimate.
+fal charges the same $0.01 an image on both endpoints, so with both keys the two tie and OpenRouter, first in the
+catalog's order, runs it. The live merge used to drop the 1K price of a native model whose catalog lists no
+`resolution`; it now keeps it for the 1K such a model falls back to. Revana lists it (`muse-image-2.0`, $0.013 an
+image, 1K / 2K, up to 10 references) and is not routed. APIMart's pricing API answers `model_not_found` for
+`muse-image-2`, and its `muse-image-ext` ($0.0048 at Gold) is the first Muse Image: its doc gives one image a request
+from up to 9 references, Muse Image's limits, not Muse Image 2's 10 and 10. kie.ai's pricing and Replicate's `meta`
+models list no Muse model (17 Dec 2026).
 
 Every other image model OpenRouter lists (Nano Banana 2.1, Seedream 5, FLUX.3, Qwen Image 3,
 GPT Image 2.5, Recraft, MAI Image and more; about 45 on 14 Oct 2026) is offered as a discovered
@@ -304,7 +321,7 @@ verified yet. GPT Image 1.5 keeps its `fal/gpt-image-1.5` id though fal no longe
 Runs on fal, fal-only or not, are estimated from fal's list prices per endpoint (`FAL_PRICES` in
 `src/shared/fal-prices.ts`, read from each endpoint's page on 15 Oct 2026), not the catalog's
 OpenRouter prices: a model both offer can cost quite differently (on fal, Seedance 2.5 is about twice
-OpenRouter's rate, and FLUX 3.1 Image twice OpenRouter's `high` rate). GPT Image 2.6 Flare and Sunburst, MiniMax H3 Image, MAI-Image-2.7 and Nano Banana 3 have no fal
+OpenRouter's rate, and FLUX 3.1 Image twice OpenRouter's `high` rate; Muse Image 2 costs the same on both). GPT Image 2.6 Flare and Sunburst, MiniMax H3 Image, MAI-Image-2.7 and Nano Banana 3 have no fal
 price: fal bills them in tokens and gives no per-size figure for them. Seedream 5.5's edits also bill each reference image. Kling
 Image 4.0 has a fal price at 2K only, so a 4K run on fal has no estimate (kie.ai prices both sizes). Ideogram 4.6 is priced at fal's default medium quality, up
 to 2K; an `auto` edit of a larger source costs more than its estimate. fal reports no cost with a result, so runs on fal record none.
@@ -718,6 +735,13 @@ Muse Video 2's first frame runs on fal only (OpenRouter takes none for it).
   `enable_prompt_expansion` (off), `safety_tolerance` (2) and `output_format` (`jpeg`) are left at fal's defaults; the
   `/fast` endpoints are not wired. $0.03 an image at 1K, $0.06 at 2K, $0.28 at 4K, whatever the ratio or the number of
   references (read 4 Dec 2026): twice OpenRouter's `high` rate, so with both keys it runs on OpenRouter.
+- **Muse Image 2**: `meta/muse-image-2` · `meta/muse-image-2/edit` (both `active`, released 16 Dec 2026, read 17 Dec
+  2026; the text-to-image endpoint has no suffix); `image_urls` (the edit schema takes 1 to 10, `maxItems: 10`), and
+  the ratio as `aspect_ratio` (fal takes any `width:height` from 1:4 to 4:1, so every ratio the app has; it renders
+  about 2.4 MP). `auto` sends none: "the model chooses the output dimensions automatically". `image_size` (an exact size
+  up to 4.6 MP, which would take precedence over the ratio), `num_images`, `output_format` (`webp`) and `sync_mode` are
+  left at fal's defaults. $0.01 an image on both endpoints, whatever the ratio or the number of references (read 17 Dec
+  2026): OpenRouter's rate, so with both keys the tie goes to OpenRouter.
 - **Seedance 2.5**: `bytedance/seedance-2.5/us/text-to-video` · `…/image-to-video`; `duration` as a
   string, `aspect_ratio` (not with a frame), `resolution` 480p / 720p, `end_image_url`,
   `generate_audio`. These are fal's US-hosted endpoints, the only ones it lists since Oct 2026
@@ -861,12 +885,13 @@ and `minimum_cents_per_generation` as `minCostUsd`). Every other listed model is
 
 **Image.** Curated models keep their verified routes and options (`chat` and `images` do not take
 the catalog's fields one to one), and stay listed as they are when OpenRouter stops listing them. A
-curated `native` model (GPT Image 2.6 Flare, Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7, FLUX 3.1 Image, Nano Banana 3) is the exception: it takes the catalog's options as a
+curated `native` model (GPT Image 2.6 Flare, Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7, FLUX 3.1 Image, Nano Banana 3, Muse Image 2) is the exception: it takes the catalog's options as a
 discovered model does, keeps its name, badges, description and its other providers' routes, and leaves the
 picker if OpenRouter stops listing it. Every other model in `/api/v1/images/models` is discovered and
 served through the native `POST /api/v1/images` with `aspect_ratio`, `resolution` and
 `input_references` as the catalog lists them. Aspect ratios are the ones the app knows plus `auto`.
-Sizes are the catalog's `resolution` values among 1K / 2K / 4K. References are capped at 8. A model
+Sizes are the catalog's `resolution` values among 1K / 2K / 4K (none listed: 1K, the provider's default size, which keeps a
+curated 1K price, as Muse Image 2's). References are capped at 8. A model
 whose `input_references` minimum is 1 needs a reference image. SVG-only models are left out. The
 image catalog has no prices, so discovered image models show no estimate; the real `usage.cost`
 is recorded on the result.
@@ -934,7 +959,7 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | `kind` | Always `"image"`. |
 | `id` | OpenRouter slug, e.g. `google/gemini-3-pro-image`. Must match `GET /api/v1/models` exactly. A fal-only model uses the app's own `fal/<name>`. |
 | `name` / `provider` / `description` | Picker display. `provider` must be a `ModelProvider` (`google`, `openai`, `bytedance`, `kwaivgi`, `minimax`, `x-ai`, `alibaba`, `black-forest-labs`, `runway`, `krea`, `heygen`, `qwen`, `recraft`, `microsoft`, `meta`, `sourceful`, `tencent`, `pixverse`, `vidu`, `lightricks`, `luma`, `ideogram`, `sand-ai`, `openrouter`); add the label to `PROVIDER_LABEL` if you add a provider. |
-| `endpoint` | `"chat"` → `chat/completions` with `modalities: ["image","text"]` (result in `choices[0].message.images[0].image_url.url` as a data URL). `"images"` → `images/generations` (result in `data[0].b64_json`). `"native"` → `POST /api/v1/images` with the catalog's own fields; options then come from the live catalog. `"fal"` → not on OpenRouter at all (fal-only, GPT Image 2.6 on APIMart only, GPT Image 2.6 Economy on kie.ai only, or GPT Image 1.5 on Replicate only). Gemini/GPT-5 image models are `chat`, Krea and `gpt-image-2` are `images`, GPT Image 2.6 Flare, Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7, FLUX 3.1 Image, Nano Banana 3 and everything discovered are `native`. |
+| `endpoint` | `"chat"` → `chat/completions` with `modalities: ["image","text"]` (result in `choices[0].message.images[0].image_url.url` as a data URL). `"images"` → `images/generations` (result in `data[0].b64_json`). `"native"` → `POST /api/v1/images` with the catalog's own fields; options then come from the live catalog. `"fal"` → not on OpenRouter at all (fal-only, GPT Image 2.6 on APIMart only, GPT Image 2.6 Economy on kie.ai only, or GPT Image 1.5 on Replicate only). Gemini/GPT-5 image models are `chat`, Krea and `gpt-image-2` are `images`, GPT Image 2.6 Flare, Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7, FLUX 3.1 Image, Nano Banana 3, Muse Image 2 and everything discovered are `native`. |
 | `featured` | Shows in the "Featured models" group at the top of the picker. Keep this short. |
 | `badges` | `"new"`, `"pro"`, `"fast"`, `"beta"`. Purely visual. |
 | `caps.textToImage` / `caps.imageToImage` | Whether the model accepts a prompt only / reference images. Rows that can't do the current mode are dimmed in the picker. |

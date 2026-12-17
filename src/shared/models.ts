@@ -385,6 +385,33 @@ export const IMAGE_MODELS: ImageModel[] = [
   },
   {
     kind: "image",
+    id: "meta/muse-image-2",
+    name: "Muse Image 2",
+    provider: "meta",
+    description: "Meta's newest image model, after Muse Image: text to image and plain-language edits from up to 10 images",
+    // OpenRouter's native images API (released 16 Dec 2026): the live catalog replaces the ratios, sizes and reference count below.
+    endpoint: "native",
+    featured: false,
+    badges: ["new"],
+    // OpenRouter and fal's edit schema (`maxItems: 10`) take 10 references; the app sends 8 at most.
+    caps: { textToImage: true, imageToImage: true, maxReferenceImages: 8 },
+    // Every ratio the app has (OpenRouter, read 17 Dec 2026). It also lists 1:2, 2:1, 1:3, 3:1, 1:4, 4:1, 1:8, 8:1, 2.35:1,
+    // 5:2, 5:7, 7:5, 9:19.5, 19.5:9, 9:20, 20:9 and 9:21, which the app has no option for.
+    aspectRatios: ALL_IMAGE_AR,
+    // OpenRouter lists no `resolution` for it. fal renders a ratio at about 2.4 MP and takes an exact `image_size` up to
+    // 4.6 MP, not offered here.
+    sizes: ["1K"],
+    // OpenRouter (its /endpoints, 17 Dec 2026, provider Meta, no launch discount): $0.01 an image, references free. fal is
+    // priced from `FAL_PRICES`, at the same $0.01.
+    estCostUsd: { "1K": 0.01 },
+    supportsImageSize: false,
+    verified: false,
+    // fal takes any ratio from 1:4 to 4:1 as `aspect_ratio`; `auto` sends none (fal: "the model chooses the output
+    // dimensions automatically"). `output_format` (fal: `webp`) and `num_images` are left at their defaults.
+    fal: { textToImage: "meta/muse-image-2", edit: "meta/muse-image-2/edit", refs: "image_urls", aspect: "aspect_ratio" },
+  },
+  {
+    kind: "image",
     id: "krea/krea-2-large",
     name: "Krea 2 Large",
     provider: "krea",

@@ -235,6 +235,14 @@ describe("estimateFalImageCost", () => {
     expect(estimateFalImageCost(m, { aspectRatio: "auto", size: "4K" }, 1, 8)).toBeCloseTo(0.28);
   });
 
+  it("Muse Image 2: $0.01 an image on both endpoints, whatever the ratio or the number of references", () => {
+    const m = image("meta/muse-image-2");
+    expect(estimateFalImageCost(m, { aspectRatio: "1:1", size: "1K" }, 1, 0)).toBeCloseTo(0.01);
+    expect(estimateFalImageCost(m, { aspectRatio: "auto", size: "1K" }, 4, 0)).toBeCloseTo(0.04);
+    expect(estimateFalImageCost(m, { aspectRatio: "21:9", size: "1K" }, 1, 8)).toBeCloseTo(0.01);
+    expect(estimateFalImageCost(m, { aspectRatio: "4:5", size: "1K" }, 2, 3)).toBeCloseTo(0.02);
+  });
+
   it("per started megapixel of 1024 x 1024", () => {
     const dev = image("fal/flux-dev");
     expect(estimateFalImageCost(dev, { aspectRatio: "1:1", size: "1K" }, 4, 0)).toBeCloseTo(0.1);

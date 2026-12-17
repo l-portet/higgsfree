@@ -149,7 +149,8 @@ there is one):
 - `GET /api/v1/images/models` → per model `supported_parameters` as typed descriptors
   (`{ type: "enum", values }`, `{ type: "range", min, max }`, `{ type: "boolean" }`; an absent key
   means unsupported) and `architecture.output_modalities`. Every model here is served by the
-  native `POST /api/v1/images`.
+  native `POST /api/v1/images`. A model without `resolution` is offered at 1K, its provider's default size, and a
+  curated native model keeps its 1K price there (Muse Image 2, $0.01 an image).
 
 `live.available` (what the picker marks unavailable) is the union of both lists. Video prices come
 from `pricing_skus` (`src/client/lib/catalog.ts` `perSecondUsd`): a with-audio SKU wins because
@@ -172,7 +173,7 @@ failed refresh must never break the picker: the curated catalog always renders.
 
 ## Native images API
 Discovered image models (anything in `/api/v1/images/models` without a curated entry) and curated
-`endpoint: "native"` ones (GPT Image 2.6 Flare and Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7, FLUX 3.1 Image, Nano Banana 3) use `POST /api/v1/images` with
+`endpoint: "native"` ones (GPT Image 2.6 Flare and Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7, FLUX 3.1 Image, Nano Banana 3, Muse Image 2) use `POST /api/v1/images` with
 `{ model, prompt, aspect_ratio?, resolution?, quality?, input_references? }`:
 - `aspect_ratio` only when the user did not pick `auto` and the model lists it.
 - `resolution` (1K / 2K / 4K) only when the catalog lists `resolution` for the model.

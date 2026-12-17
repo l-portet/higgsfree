@@ -82,6 +82,7 @@ describe("buildImagePayload (images endpoint)", () => {
 describe("buildImagePayload (native endpoint)", () => {
   const flux31 = must(findImageModel("black-forest-labs/flux-3-1-image"), "flux-3-1-image");
   const seedream = must(findImageModel("bytedance-seed/seedream-5-5"), "seedream-5-5");
+  const muse = must(findImageModel("meta/muse-image-2"), "muse-image-2");
 
   it("FLUX 3.1 Image asks for `quality: high`, the rate its estimate uses, with the ratio, resolution and references", () => {
     expect(buildImagePayload(flux31, { prompt: "p", aspectRatio: "16:9", size: "4K" }, [DATA_A, DATA_B])).toEqual({
@@ -104,6 +105,22 @@ describe("buildImagePayload (native endpoint)", () => {
       resolution: "1K",
       quality: "high",
     });
+  });
+
+  it("Muse Image 2 sends the ratio and its references, no `resolution` (the catalog lists none) and no `quality`", () => {
+    expect(buildImagePayload(muse, { prompt: "p", aspectRatio: "9:16", size: "1K" }, [DATA_A, DATA_B])).toEqual({
+      endpoint: "native",
+      body: {
+        model: "meta/muse-image-2",
+        prompt: "p",
+        aspect_ratio: "9:16",
+        input_references: [
+          { type: "image_url", image_url: { url: DATA_A } },
+          { type: "image_url", image_url: { url: DATA_B } },
+        ],
+      },
+    });
+    expect(buildImagePayload(muse, { prompt: "p", aspectRatio: "auto", size: "1K" }, []).body).toEqual({ model: "meta/muse-image-2", prompt: "p" });
   });
 
   it("a native model without `nativeQuality` sends none", () => {

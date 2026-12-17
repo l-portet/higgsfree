@@ -273,6 +273,74 @@
   {
    "architecture": {
     "input_modalities": [
+     "text",
+     "image"
+    ],
+    "output_modalities": [
+     "image"
+    ]
+   },
+   "created": 1797460676,
+   "description": "Muse Image 2 is an image generation and editing model from Meta and the successo",
+   "id": "meta/muse-image-2",
+   "name": "Meta: Muse Image 2",
+   "supported_parameters": {
+    "aspect_ratio": {
+     "type": "enum",
+     "values": [
+      "1:1",
+      "1:2",
+      "1:3",
+      "1:4",
+      "1:8",
+      "2:1",
+      "2:3",
+      "3:1",
+      "2.35:1",
+      "3:2",
+      "3:4",
+      "4:1",
+      "4:3",
+      "4:5",
+      "5:2",
+      "5:4",
+      "5:7",
+      "7:5",
+      "8:1",
+      "9:16",
+      "16:9",
+      "9:19.5",
+      "19.5:9",
+      "9:20",
+      "20:9",
+      "9:21",
+      "21:9"
+     ]
+    },
+    "input_references": {
+     "max": 10,
+     "min": 0,
+     "type": "range"
+    },
+    "n": {
+     "max": 10,
+     "min": 1,
+     "type": "range"
+    },
+    "output_format": {
+     "type": "enum",
+     "values": [
+      "png",
+      "jpeg",
+      "webp"
+     ]
+    }
+   },
+   "supports_streaming": false
+  },
+  {
+   "architecture": {
+    "input_modalities": [
      "image",
      "text"
     ],
