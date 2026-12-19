@@ -56,6 +56,7 @@ family cannot take throws a 400 whose message is what the price tooltip shows ("
 | `veo` | Veo 3.1, Fast, Lite → `veo-3-1`, tier in `model` (`veo3`, `veo3_fast`, `veo3_lite`) | `generation_type` TEXT_2_VIDEO / FIRST_AND_LAST_FRAMES_2_VIDEO, `image_urls` [first, last], `aspect_ratio` (`Auto` with frames), `resolution` 720p / 1080p / `4k`, `duration` | sound off (always on), durations other than 4 / 6 / 8 |
 | `kling3` | Kling 3.0 Pro / Standard → `kling-3.0/video`, `mode` `pro` (1080p) / `std` (720p) | `sound`, `duration` as a string, `image_urls` [first, last], `aspect_ratio` (text-to-video), `multi_shots: false` | references |
 | `kling4` | Kling 4.0 → `kling-4.0/reference-to-video` (text-to-video, style references), `kling-4.0/keyframe-to-video` (frames) | `duration` 3–30, `resolution` 720p / 1080p, `aspect_ratio` (not with frames), `image_urls` (references), `first_frame_url`, `last_frame_url`; no sound field (always on) | an empty prompt, frames and references together |
+| `kling45` | Kling 4.5 → `kling-4.5-preview/text-to-video` / `image-to-video` (a first frame) | `aspect_ratio` (text-to-video, only when one is picked), `first_frame_url`, `last_frame_url`, `resolution` 480p / 1080p, `duration` 3–45 (always sent), `prompt` (left out when empty with a frame); no sound field (always on) | an empty prompt without a frame, a last frame alone, references |
 | `seedance` | Seedance 2.5, 2.0, 2.0 Fast, 2.0 Mini → `bytedance/seedance-2-5`, `-2`, `-2-fast`, `-2-mini` | `first_frame_url`, `last_frame_url`, `reference_image_urls`, `generate_audio`, `resolution`, `duration`, `aspect_ratio` (`adaptive` when none is sent) | frames and references together, a prompt under 3 characters, 9:21 |
 | `minimax-h3` | MiniMax H3 → `minimax-h3/text-to-video` / `image-to-video` | `aspect_ratio` (text-to-video), `first_frame_url`, `last_frame_url`, `resolution` `768P` / `2K`, `duration` 4–15 | sound off, an empty prompt |
 | `wan3` | Wan 3.0, Prime → `wan/3-0-video`, `wan/3-0-video-prime` | `first_frame_url`, `last_frame_url`, `reference_image_urls`, `resolution` `480P`–`1080P`, `aspect_ratio` (`adaptive`), `audio`, `duration` 2–30 | frames and references together |
@@ -72,6 +73,20 @@ family cannot take throws a 400 whose message is what the price tooltip shows ("
 
 Every family also refuses style references unless it takes them (Seedance, Wan 3.0, HappyWan, Kling 4.0, Gemini Omni Flash
 1.2), and a last frame without a first one.
+
+Kling 4.5 (Kuaishou's Kling 4.0 successor, in preview) runs here, on fal and on APIMart. Its two doc pages
+(`docs.kie.ai/market/kling/v4-5-preview-text-to-video.md` and `…/v4-5-preview-image-to-video.md`, read 17 Dec 2026) split
+the modes. `kling-4.5-preview/text-to-video` takes a required prompt, `resolution` (`480p` or `1080p`, 1080p by default),
+`duration` (3–45 whole seconds) and `aspect_ratio` (21:9, 16:9, 4:3, 1:1, 3:4, 9:16, or `auto`, its default).
+`kling-4.5-preview/image-to-video` takes a required `first_frame_url`, an optional `last_frame_url` (only with a first:
+a last frame alone runs on fal), an optional prompt, the same `resolution` and `duration`, and no ratio (the clip follows
+the frame). Neither schema allows another field. `duration` has no default: left out, the model reads a length from the
+prompt or makes 30 s, and kie bills what it made, so the app always sends it. The ratio goes only when one is picked;
+`auto` (16:9 unless the prompt asks for another) is never sent. The clip always has sound, with no field to turn it off,
+so there is no Sound toggle. No references. kie's model page (`kie.ai/kling-4-5`) pitches 480p as a cheaper draft to
+iterate on, but the endpoints return the 480p clip itself in `resultUrls`, with no draft id to convert (the page says
+draft-id promotion is not exposed), and the pricing rows say plain "480P" (on 16 Dec they said "draft"), so the app offers
+it as a resolution, like APIMart's; fal's 480p is Draft Mode, which its route refuses.
 
 HappyWan (read 8 Dec 2026, `docs.kie.ai/market/happywan/video.md`) is one model for every mode, like Wan 3.0, with
 2–45 s clips and 21:9. Its `reference_task_type` defaults to `auto`, which may read a reference video as one to edit
@@ -169,7 +184,7 @@ picked in the composer: picked onto kie, a FLUX.1 Kontext run at 3:2 still goes 
 
 `KIE_PRICES` (`src/shared/kie-prices.ts`) has kie's list price in credits ($0.005 each) for every model a
 route sends to, read from kie's pricing page (`kie.ai/pricing`, backed by the public
-`POST api.kie.ai/client/v1/model-pricing/page`) on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, GPT Image 2.6 Economy on 6 Nov, Gemini Omni Flash 1.2 on 10 Nov, Seedream 5.5 on 11 Nov, MiniMax H3 Image on 12 Nov, Kling Image 4.0 on 20 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec, Nano Banana 3 on 10 Dec, PixVerse V7 on 15 Dec); a test checks every route is priced and
+`POST api.kie.ai/client/v1/model-pricing/page`) on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, GPT Image 2.6 Economy on 6 Nov, Gemini Omni Flash 1.2 on 10 Nov, Seedream 5.5 on 11 Nov, MiniMax H3 Image on 12 Nov, Kling Image 4.0 on 20 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec, Nano Banana 3 on 10 Dec, PixVerse V7 on 15 Dec, Kling 4.5 on 17 Dec); a test checks every route is priced and
 every price is used. A price is per second (one rate or per resolution, a higher one with sound for Kling 3.0
 and PixVerse 6 and 6 Max, the same for PixVerse V7; with reference videos, one rate on the clip and its reference videos together, or the reference videos
 on top at a rate of their own for HappyWan Prime), per clip (Veo, whatever its length: not verified for 4 and 6 s; Gemini Omni Flash 1.1, by length),
@@ -189,6 +204,15 @@ credits ($0.0565) an image at 2K and 17 ($0.085) at 4K (28.3 at 8K, which the ap
 each reference image or element. fal lists $0.063 at 2K and no 4K price, so with both keys kie runs every 4K image, and a
 2K one unless its references bring kie's total within half a cent of fal's (a tie, which fal runs) or above it.
 
+Kling 4.5 costs 8.8 credits ($0.044) a second at 480p and 35.4 ($0.177) at 1080p, on both models, sound included (pricing
+API and model page, 17 Dec 2026). The model page calls it a limited-time offer that follows Kling's promotional price,
+with no end date, and the docs' sample callback shows 442 credits for a 10 s 1080p clip (44.2 a second), so the estimate
+may fall short once the offer ends; the recorded cost is kie's `creditsConsumed`. That is below fal ($0.197 at 1080p) and
+APIMart ($0.0529416 / $0.1985296 at Gold) at both resolutions, by more than half a cent even for a 3 s clip, so with a
+kie.ai key kie runs every clip it takes: text to video, and a first frame with or without a last one or a prompt. A last
+frame alone still runs on fal, at 1080p only. A frame without a prompt at 480p, which neither fal (no 480p) nor APIMart
+(a prompt in every mode) takes, runs only here.
+
 ## Known gaps
 
 - **Not verified end to end.** The shapes come from kie's docs and its 401 answers; the first real runs may
@@ -196,5 +220,7 @@ each reference image or element. fal lists $0.063 at 2K and no 4K price, so with
 - **No cancel.** A deleted job may still finish on kie and be charged.
 - **Uploads are public.** Inputs sent to kie are public urls for 24 h (see [SECURITY.md](../SECURITY.md)).
 - **Veo's price for 4 and 6 s** is assumed to be the 8 s one, since kie lists one price per clip.
+- **Kling 4.5's price is a limited-time offer** (kie's model page, 17 Dec 2026, no end date): the estimate may fall short
+  once it ends.
 - **GPT Image 2.6 Flare and Sunburst have no price to show**, since kie bills them in tokens. The recorded cost comes
   from the task's `creditsConsumed`.

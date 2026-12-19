@@ -662,7 +662,7 @@ describe("buildFalVideoPayload", () => {
       input: { prompt: "", duration: 10, end_image_url: "data:l", resolution: "1080p" },
       params: { duration: 10, resolution: "1080p" },
     });
-    // fal's 480p is Draft Mode (not wired): the catalog's 480p runs on APIMart, and fal refuses it (`refuseUnmapped`) rather than render 1080p.
+    // fal's 480p is Draft Mode (not wired): the catalog's 480p runs on kie.ai and APIMart, and fal refuses it (`refuseUnmapped`) rather than render 1080p.
     expect(() => buildFalVideoPayload(kling, { prompt: "p", duration: 5, resolution: "480p" }, {})).toThrow("Takes no 480p");
     expect(() => buildFalVideoPayload(kling, { prompt: "", duration: 5, resolution: "480p" }, { firstFrame: "data:f" })).toThrow("Takes no 480p");
   });

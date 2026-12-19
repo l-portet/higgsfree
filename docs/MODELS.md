@@ -273,7 +273,7 @@ parts but documents no inline data, and the app uploads only images to APIMart (
 Nov 2026, not wired yet; see [APIMART.md](APIMART.md#known-gaps)). MAGI-2's (5 videos and 5 audio clips, 30 s of each)
 run on fal, uploaded to fal's storage first (`referenceFields`, [FAL.md](FAL.md#video-fields-buildfalvideopayload)).
 
-Not on OpenRouter: Gemini Omni Flash 1.1, Kling 4.0, Kling 3.0 Motion Control, FLUX.3 Max and FLUX.3 Video Draft run on fal, Kling 4.5 on fal and APIMart, Gemini Omni Flash 1.2 and PixVerse 6 Max on fal, kie.ai and APIMart, PixVerse V7 on fal, kie.ai, APIMart and Replicate,
+Not on OpenRouter: Gemini Omni Flash 1.1, Kling 4.0, Kling 3.0 Motion Control, FLUX.3 Max and FLUX.3 Video Draft run on fal, Kling 4.5 on fal, kie.ai and APIMart, Gemini Omni Flash 1.2 and PixVerse 6 Max on fal, kie.ai and APIMart, PixVerse V7 on fal, kie.ai, APIMart and Replicate,
 MAGI-2, which kie.ai delisted on 29 Nov 2026, on fal and APIMart (see [fal models](#fal-models)); Seedance 1.5 Pro,
 which OpenRouter retired on 11 Nov 2026, runs on APIMart only (see [APIMart-only video models](#apimart-only-video-models)); Kling 3.0 Pro and
 Standard, Kling O1, Wan 2.7 and Wan 2.6, which OpenRouter delisted by 3 Dec 2026, run on other providers (see
@@ -336,7 +336,7 @@ brackets are the values fal receives when they differ from the app's.
 |---|---|---|:-:|:-:|:-:|:-:|---|---|---|
 | **Gemini Omni Flash 1.2** <sub>NEW</sub> | `google/gemini-omni-flash-1.2` | `google/gemini-omni-flash/v1.2/text-to-video` · `…/image-to-video` ⁵ | ✓ | ✓ | ✓ | – | 720p / 1080p / 4K [`4k`] (default 720p) | 3–15 (default 8), 3–10 with a last frame | 16:9, 9:16 |
 | **Gemini Omni Flash 1.1** <sub>NEW</sub> | `fal/gemini-omni-flash-1.1` | `google/gemini-omni-flash/v1.1/text-to-video` · `…/image-to-video` | ✓ | ✓ | ✓ | – | 720p / 1080p / 4K [`4k`] (default 720p) | 3–10 (default 8) | 16:9, 9:16 |
-| **Kling 4.5** <sub>NEW</sub> | `fal/kling-v4.5` | `kling/v4.5-preview/text-to-video` · `…/image-to-video` ⁸ | ✓ | ✓ | ✓ | – ⁸ | 480p (APIMart only) / 1080p (default 1080p) | 3–45 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † |
+| **Kling 4.5** <sub>NEW</sub> | `fal/kling-v4.5` | `kling/v4.5-preview/text-to-video` · `…/image-to-video` ⁸ | ✓ | ✓ | ✓ | – ⁸ | 480p (kie.ai and APIMart only) / 1080p (default 1080p) | 3–45 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † |
 | **Kling 4.0** <sub>NEW</sub> | `fal/kling-v4` | `kling/v4/text-to-video` · `…/image-to-video` ⁴ | ✓ | ✓ | ✓ | – ⁴ | 720p / 1080p (default 720p) | 3–30 (default 5) | 21:9, 16:9, 1:1, 9:16 † |
 | **FLUX.3 Max** <sub>NEW</sub> | `fal/flux-3-max` | `blackforestlabs/flux-3-max/text-to-video` · `…/image-to-video` ³ | ✓ | ✓ | ✓ | ✓ | 720p / 1080p (default 720p) | 5–20 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † |
 | **FLUX.3 Video Draft** <sub>NEW</sub> <sub>FAST</sub> | `fal/flux-3-video-draft` | `blackforestlabs/flux-3/text-to-video/draft` · `…/image-to-video/draft` · `…/first-last-frame-to-video/draft` ² | ✓ | ✓ | ✓ | ✓ | 720p (not sent) | 5–20 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † |
@@ -412,9 +412,9 @@ reference videos or audio (the app uploads only images there), $0.08 a second at
 what both take, and fal what only it takes: a frame without a prompt, and reference videos and audio.
 ⁸ Kuaishou's Kling 4.5, Kling 4.0's successor, listed on fal as a preview on 14 Dec 2026 (both endpoints `active`;
 schemas and prices read 15 Dec 2026); the description says it is a preview. The id has no "preview" in it, so it can stay
-when fal's endpoints change. On fal and APIMart (APIMart's model page said "coming soon" on 15 Dec 2026; its docs page and
-pricing APIs had it on 16 Dec). kie.ai (`kling-4.5-preview/…`), Revana (`kling-4.5-preview`) and Replicate
-(`kwaivgi/kling-v4.5-preview`) list it too by 16 Dec 2026 and are not routed yet; Wivy does not list it. On fal:
+when fal's endpoints change. On fal, kie.ai and APIMart (APIMart's model page said "coming soon" on 15 Dec 2026; its docs
+page and pricing APIs had it on 16 Dec; kie.ai's docs and pricing were read on 17 Dec). Revana (`kling-4.5-preview`) and
+Replicate (`kwaivgi/kling-v4.5-preview`) list it too by 16 Dec 2026 and are not routed yet; Wivy does not list it. On fal:
 `duration` as a number (3–45), `aspect_ratio` for text-to-video only (image-to-video has no such field: the clip follows
 the frame), `resolution` `1080p`. A first frame as `start_image_url`, a last one as `end_image_url`, either alone or
 both, the prompt optional with them. fal has no sound field and does not say whether the clip has sound. No style
@@ -423,13 +423,21 @@ $0.049 a second, a cheaper preview clip whose `draft_id` `kling/v4.5-preview/dra
 within 14 days, at $0.197 a second; the app has no draft step, so the route refuses 480p, `refuseUnmapped`),
 `aspect_ratio: "auto"`, a length read from the prompt (`duration: null`) and `enable_safety_checker`.
 On APIMart it is `kling-v4.5-preview` ([APIMART.md](APIMART.md) has the fields): one model for every mode, 3–45 s,
-`resolution` `480p` or `1080p` (its doc presents 480p as an output resolution and mentions no draft; kie.ai's pricing
-calls its 480p a draft), `aspect_ratio` for text-to-video only, frames as `image_urls` [first, last]. It needs a prompt
-in every mode and a first frame with a last one, so a frame without a prompt, or a last frame alone, runs on fal. Its
-clip always has sound, with no field to turn it off, so neither provider has a Sound toggle (`caps.audio: false`). No
-style references. $0.0529416 a second at 480p and $0.1985296 at 1080p at Gold (90% of the list price). So with both
-keys fal runs every 1080p clip (3 s cost the same within half a cent, and fal comes first; from 4 s fal is cheaper:
-10 s cost $1.97 there and $1.985 on APIMart), and APIMart every 480p one (10 s for $0.53).
+`resolution` `480p` or `1080p` (its doc presents 480p as an output resolution and mentions no draft),
+`aspect_ratio` for text-to-video only, frames as `image_urls` [first, last]. It needs a prompt in every mode and a first
+frame with a last one. Its clip always has sound, with no field to turn it off. No style references. $0.0529416 a second
+at 480p and $0.1985296 at 1080p at Gold (90% of the list price).
+On kie.ai it is `kling-4.5-preview/text-to-video` and `…/image-to-video` ([KIE.md](KIE.md) has the fields): 3–45 s,
+`resolution` `480p` or `1080p` (the clip itself: kie's model page calls 480p a draft to iterate on, but no draft id is
+exposed), `aspect_ratio` for text-to-video only, frames as `first_frame_url` / `last_frame_url`. It needs a prompt
+without a frame and a first frame with a last one; the prompt is optional with a frame. Its clip always has sound, with
+no field to turn it off, so no provider has a Sound toggle (`caps.audio: false`). No style references. 8.8 credits
+($0.044) a second at 480p and 35.4 ($0.177) at 1080p, which kie calls a limited-time offer (no end date).
+So with a kie.ai key kie runs every clip it takes, the cheapest at both resolutions (10 s cost $1.77 at 1080p, against
+$1.97 on fal and $1.985 on APIMart, and $0.44 at 480p, against $0.53 on APIMart), a frame without a prompt included; a
+last frame alone runs on fal, at 1080p. Without a kie.ai key fal runs every 1080p clip (3 s cost the same within half a
+cent, and fal comes first; from 4 s fal is cheaper), and APIMart every 480p one; a frame without a prompt or a last
+frame alone runs on fal.
 ⁹ PixVerse V7 (released 14 Dec 2026, after PixVerse 6 and 6 Max), an entry of its own, on fal, kie.ai, APIMart and
 Replicate (all read 15 Dec 2026): text-to-video and a first frame only (no provider takes a last frame), 3–60 s,
 480p to 2K (sent as `2k` everywhere), optional sound (`generate_audio_switch`; `audio` on APIMart). fal's three
@@ -598,7 +606,7 @@ what each run cost.
 | Wan 2.7 | `wan/2-7-text-to-video` / `image-to-video` | FLUX.1 Kontext Pro | `flux1-kontext` (`flux-kontext-pro`) |
 | Grok Imagine Video, Grok Imagine 1.5 | `grok-imagine/…`, `grok-imagine-video-1-5-preview` | Z-Image Turbo | `z-image` |
 | Gemini Omni Flash 1.1, 1.2 | `google/gemini-omni-flash-1-1`, `google/gemini-omni-flash-1-2` | GPT Image 2.6 Flare ¹ | `gpt-image-2-6/flare-text-to-image` / `flare-image-to-image` |
-| Kling 4.0 | `kling-4.0/reference-to-video` (text-to-video, style references), `kling-4.0/keyframe-to-video` (frames) | GPT Image 2.6 Sunburst ¹ | `gpt-image-2-6/sunburst-text-to-image` / `sunburst-image-to-image` |
+| Kling 4.5, Kling 4.0 | `kling-4.5-preview/text-to-video` / `image-to-video`, `kling-4.0/reference-to-video` (text-to-video, style references), `kling-4.0/keyframe-to-video` (frames) | GPT Image 2.6 Sunburst ¹ | `gpt-image-2-6/sunburst-text-to-image` / `sunburst-image-to-image` |
 | PixVerse 6, PixVerse 6 Max, PixVerse V7, Vidu Q4 | `pixverse-v6/…`, `pixverse-v6-max/…`, `pixverse-v7/…`, `vidu-q4/image-to-video` | GPT Image 2.6 Economy (only here) | `gpt-image-2-6/economy-text-to-image` / `economy-image-to-image` |
 | Wan 2.7 Edit | `wan/2-7-videoedit` | Seedream 5.5 | `seedream/5-5-text-to-image` / `5-5-image-to-image` |
 | | | MiniMax H3 Image | `minimax-h3/text-to-image` / `image-edit` |
@@ -1004,7 +1012,7 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | `verified` | `true` only after the checklist below. |
 | `hidden` | Keep in the catalog but don't list it (upscaling, avatar models). |
 | `discovered` | Set by the browser (`src/client/lib/catalog.ts`), never in `models.ts`: OpenRouter lists the model but the curated catalog does not (see above). |
-| `fal` | How fal serves the model (`FalVideoRoute`): `textToVideo`, `imageToVideo`, `motionControl` and `edit` endpoint ids; `referenceToVideo` (style references go there as `image_urls`, never with a frame; FLUX 3.1 Video, MAGI-2, Muse Video 2); `referenceFields` (the fields it takes when not `image_urls` alone: `{ images, videos?, audios? }`, with `videos` / `audios` when it takes reference videos / audio, uploaded to fal's storage; MAGI-2; Muse Video 2's `reference_image_urls` alone); `imageField` (first frame as `image_url`, the default, or `start_image_url`); `endImage` (the last frame goes in `end_image_url`); `endImageMaxSec` (the longest clip with a last frame, when less than the model's longest); `duration` (`"number"` → `5`, `"string"` → `"5"`, `"seconds"` → `"5s"`, absent = never sent); `aspect` (`"always"`, `"text"` = text-to-video only, absent = never sent); `resolutions` (app value → fal's, e.g. `{ "480p": "480P" }`; absent = never sent; a listed resolution the map leaves out is not sent either); `refuseUnmapped` (refuse such a resolution instead, because another provider renders it: Kling 4.5's 480p, on APIMart); `audio` (`"generate_audio"`, `"generate_audio_switch"` or `"audio"`); `extra` (fixed fields). See [FAL.md](FAL.md#video-fields-buildfalvideopayload). |
+| `fal` | How fal serves the model (`FalVideoRoute`): `textToVideo`, `imageToVideo`, `motionControl` and `edit` endpoint ids; `referenceToVideo` (style references go there as `image_urls`, never with a frame; FLUX 3.1 Video, MAGI-2, Muse Video 2); `referenceFields` (the fields it takes when not `image_urls` alone: `{ images, videos?, audios? }`, with `videos` / `audios` when it takes reference videos / audio, uploaded to fal's storage; MAGI-2; Muse Video 2's `reference_image_urls` alone); `imageField` (first frame as `image_url`, the default, or `start_image_url`); `endImage` (the last frame goes in `end_image_url`); `endImageMaxSec` (the longest clip with a last frame, when less than the model's longest); `duration` (`"number"` → `5`, `"string"` → `"5"`, `"seconds"` → `"5s"`, absent = never sent); `aspect` (`"always"`, `"text"` = text-to-video only, absent = never sent); `resolutions` (app value → fal's, e.g. `{ "480p": "480P" }`; absent = never sent; a listed resolution the map leaves out is not sent either); `refuseUnmapped` (refuse such a resolution instead, because another provider renders it: Kling 4.5's 480p, on kie.ai and APIMart); `audio` (`"generate_audio"`, `"generate_audio_switch"` or `"audio"`); `extra` (fixed fields). See [FAL.md](FAL.md#video-fields-buildfalvideopayload). |
 | `kie` | How kie.ai serves the model (`KieVideoRoute`): its `family` (which builder maps the fields), the createTask `model`, an `imageModel` used with a frame where kie splits the two, a `tier` (Veo's `model`, Kling's `mode`). See [KIE.md](KIE.md#video-fields-buildkievideopayload). |
 | `apimart` | How APIMart serves the model (`ApimartVideoRoute`): its `family`, APIMart's `model` id and a `tier` (Kling's `mode`). See [APIMART.md](APIMART.md#video-fields-buildapimartvideopayload). |
 | `revana` | How Revana serves the model (`RevanaRoute`): Revana's `model` id. See [REVANA.md](REVANA.md). |

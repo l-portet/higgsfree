@@ -233,7 +233,7 @@ describe("fal routes", () => {
       if (m.fal.referenceToVideo) expect(m.caps.references, `${m.id} takes style references`).not.toBe(false);
       if (m.caps.audio && m.offOpenRouter) expect(m.fal.audio, `${m.id} audio field`).toBeTruthy();
       for (const r of m.fal.resolutions ? m.resolutions : []) {
-        // A route that refuses what it does not map leaves that resolution to another provider (Kling 4.5's 480p, on APIMart).
+        // A route that refuses what it does not map leaves that resolution to another provider (Kling 4.5's 480p, on kie.ai and APIMart).
         if (m.fal.refuseUnmapped && !m.fal.resolutions?.[r]) expect(m.kie ?? m.apimart ?? m.revana ?? m.replicate ?? m.wivy, `${m.id} at ${r} has no other provider`).toBeDefined();
         else expect(m.fal.resolutions?.[r], `${m.id} has no fal value for ${r}`).toBeTruthy();
       }
@@ -548,18 +548,18 @@ describe("fal routes", () => {
     expect(mediaReferenceProviders(m)).toEqual(["fal"]);
   });
 
-  it("Kling 4.5 is Kling 4.0's successor on fal and APIMart, a preview: 480p (APIMart) and 1080p, 3–45 s, either frame or both, and is not verified", () => {
+  it("Kling 4.5 is Kling 4.0's successor on fal, kie.ai and APIMart, a preview: 480p (kie.ai, APIMart) and 1080p, 3–45 s, either frame or both, and is not verified", () => {
     const m = findVideoModel("fal/kling-v4.5");
     if (!m) throw new Error("catalog changed");
     expect(m).toMatchObject({ name: "Kling 4.5", provider: "kwaivgi", verified: false, featured: true, badges: ["new"], offOpenRouter: true, estCostPerSecUsd: {} });
     expect(m.description).toContain("preview");
-    // No sound toggle: APIMart's clips always have sound, fal has no sound field. Neither takes style references.
+    // No sound toggle: kie.ai's and APIMart's clips always have sound, fal has no sound field. None takes style references.
     expect(m.caps).toEqual({ textToVideo: true, imageToVideo: true, lastFrame: true, audio: false, references: false });
-    // fal takes a frame without a prompt; APIMart does not, so the catalog does not ask for one.
+    // fal and kie.ai take a frame without a prompt; APIMart does not, so the catalog does not ask for one.
     expect(m.caps.promptRequired).toBeUndefined();
     expect(m.durations).toEqual({ min: 3, max: 45, step: 1 });
     expect(m.defaultDuration).toBe(5);
-    // 480p is APIMart's; on fal it is Draft Mode, not offered (fal's route maps 1080p alone and refuses the rest).
+    // 480p is kie.ai's and APIMart's; on fal it is Draft Mode, not offered (fal's route maps 1080p alone and refuses the rest).
     expect(m.resolutions).toEqual(["480p", "1080p"]);
     expect(m.defaultResolution).toBe("1080p");
     expect(m.aspectRatios).toEqual(["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]);
@@ -574,9 +574,10 @@ describe("fal routes", () => {
       resolutions: { "1080p": "1080p" },
       refuseUnmapped: true,
     });
+    expect(m.kie).toEqual({ family: "kling45", model: "kling-4.5-preview/text-to-video", imageModel: "kling-4.5-preview/image-to-video" });
     expect(m.apimart).toEqual({ family: "kling45", model: "kling-v4.5-preview" });
-    // kie.ai, Revana and Replicate list it too by 16 Dec 2026 (not routed yet); Wivy does not.
-    expect(m.kie ?? m.revana ?? m.bytedance ?? m.replicate ?? m.wivy).toBeUndefined();
+    // Revana and Replicate list it too by 16 Dec 2026 (not routed yet); Wivy does not.
+    expect(m.revana ?? m.bytedance ?? m.replicate ?? m.wivy).toBeUndefined();
     // Kling 4.0 stays as it was, and the default video model is unchanged.
     expect(findVideoModel("fal/kling-v4")?.apimart).toEqual({ family: "kling4", model: "kling-v4" });
     expect(DEFAULT_VIDEO_MODEL).toBe("bytedance/seedance-2.5");

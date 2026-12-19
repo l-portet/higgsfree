@@ -57,6 +57,7 @@ const VIDEO_LIMITS: Record<KieVideoRoute["family"], { durations?: number[]; aspe
   veo: { durations: [4, 6, 8], aspects: ["16:9", "9:16"], resolutions: { "720p": "720p", "1080p": "1080p", "4K": "4k" } },
   kling3: { durations: range(3, 15), aspects: ["16:9", "9:16", "1:1"] },
   kling4: { durations: range(3, 30), aspects: ["16:9", "9:16", "1:1", "21:9"], resolutions: { "720p": "720p", "1080p": "1080p" } },
+  kling45: { durations: range(3, 45), aspects: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolutions: { "480p": "480p", "1080p": "1080p" } },
   seedance: { durations: range(4, 30), aspects: ["1:1", "4:3", "3:4", "16:9", "9:16", "21:9"], resolutions: { "480p": "480p", "720p": "720p", "1080p": "1080p", "4K": "4k" } },
   "minimax-h3": { durations: range(4, 15), aspects: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolutions: { "768p": "768P", "2K": "2K" } },
   wan3: { durations: range(2, 30), aspects: ["16:9", "4:3", "1:1", "3:4", "9:16"], resolutions: { "480p": "480P", "720p": "720P", "1080p": "1080P" } },
@@ -175,6 +176,21 @@ export function buildKieVideoPayload(model: VideoModel, req: KieVideoParams, med
         if (refVideos.length) input.video_urls = refVideos;
       }
       priceKey = "kling-4.0";
+      break;
+    case "kling45":
+      // Kling 4.5 Preview: text-to-video (a prompt needed, `aspect_ratio`) or, with a first frame, image-to-video
+      // (`first_frame_url`, a `last_frame_url` with it, the prompt optional, no ratio). Always with sound: there is no
+      // sound field. `duration` always goes (without it the model reads a length from the prompt, or makes 30 s);
+      // `aspect_ratio: "auto"` is not sent, and the schemas allow no other field.
+      if (!prompt && !frames) throw badRequest("Needs a prompt");
+      if (prompt) input.prompt = prompt;
+      Object.assign(input, { resolution: kieResolution, duration: params.duration });
+      if (frames) {
+        id = route.imageModel ?? route.model;
+        input.first_frame_url = first;
+        if (last) input.last_frame_url = last;
+      } else if (aspect) input.aspect_ratio = aspect;
+      priceKey = "kling-4.5-preview";
       break;
     case "seedance":
       if (prompt.length < 3) throw badRequest("Needs a prompt of 3 characters or more");

@@ -108,9 +108,9 @@ describe("APIMart videos", () => {
     await waitFor(completed(g.id));
   });
 
-  it("Kling 4.5, on fal and APIMart: APIMart runs 480p (fal's is Draft Mode, not offered) with both frames, fal the cheaper 1080p", async () => {
+  it("Kling 4.5 without a kie.ai key: APIMart runs 480p (fal's is Draft Mode, not offered) with both frames, fal the cheaper 1080p", async () => {
     setStoredKey("test-key");
-    await expect(video({ model: "fal/kling-v4.5", resolution: "480p" })).rejects.toMatchObject({ status: 401, error: "Kling 4.5 needs a fal or APIMart key. Add one in Settings to use it." });
+    await expect(video({ model: "fal/kling-v4.5", resolution: "480p" })).rejects.toMatchObject({ status: 401, error: "Kling 4.5 needs a fal, kie.ai or APIMart key. Add one in Settings to use it." });
     setStoredFalKey(FAL_KEY);
     setProviderKey("apimart", APIMART_KEY);
     const first = await uploadImage();

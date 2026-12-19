@@ -122,10 +122,10 @@ the catalog. Field-by-field guidance and the verification checklist are in
 [docs/MODELS.md](docs/MODELS.md), including how to add a model on fal (a `fal` route, read from
 the endpoint's OpenAPI schema). Set `verified: true` only after you've actually run the model
 through the app end-to-end; otherwise leave it `false` and the UI will show a "best-effort" note.
-A model a provider sells as a preview (Kling 4.5, `kling/v4.5-preview/…` on fal, `kling-v4.5-preview` on APIMart) gets an
-id without "preview" (`fal/kling-v4.5`) and says it is a preview in its description, so the entry and earlier runs can keep
-the id when the preview ends.
-A resolution only some of a model's providers render (Kling 4.5's 480p, on APIMart but not fal) goes in `resolutions`, and
+A model a provider sells as a preview (Kling 4.5, `kling/v4.5-preview/…` on fal, `kling-4.5-preview/…` on kie.ai,
+`kling-v4.5-preview` on APIMart) gets an id without "preview" (`fal/kling-v4.5`) and says it is a preview in its
+description, so the entry and earlier runs can keep the id when the preview ends.
+A resolution only some of a model's providers render (Kling 4.5's 480p, on kie.ai and APIMart but not fal) goes in `resolutions`, and
 the others must refuse it rather than render another one: the other providers' builders refuse a resolution their route
 does not spell, and a fal route does when it sets `refuseUnmapped` (otherwise fal gets no `resolution` and renders its
 default).

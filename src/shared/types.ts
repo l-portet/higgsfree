@@ -362,7 +362,8 @@ export interface FalVideoRoute {
   resolutions?: Partial<Record<VideoResolution, string>>;
   /**
    * A resolution the model lists but `resolutions` leaves out is refused, not sent as fal's default: another provider
-   * renders it (Kling 4.5's 480p, on APIMart; fal's is Draft Mode). Without it, such a resolution is simply not sent.
+   * renders it (Kling 4.5's 480p, on kie.ai and APIMart; fal's is Draft Mode). Without it, such a resolution is simply
+   * not sent.
    */
   refuseUnmapped?: true;
   /** Field that toggles the audio track. */
@@ -390,7 +391,7 @@ export interface KieVideoRoute {
 }
 
 export type KieVideoFamily =
-  | "veo" | "kling3" | "kling4" | "seedance" | "minimax-h3" | "wan3" | "happywan" | "wan27" | "grok" | "grok15" | "gemini-omni" | "gemini-omni12" | "pixverse" | "pixverse7" | "vidu" | "wan27-edit" | "topaz-video-upscale";
+  | "veo" | "kling3" | "kling4" | "kling45" | "seedance" | "minimax-h3" | "wan3" | "happywan" | "wan27" | "grok" | "grok15" | "gemini-omni" | "gemini-omni12" | "pixverse" | "pixverse7" | "vidu" | "wan27-edit" | "topaz-video-upscale";
 
 export interface KieImageRoute {
   family: KieImageFamily;
