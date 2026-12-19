@@ -13,9 +13,9 @@ import { loadLiveCatalog } from "../live-catalog";
 export const dynamic = "force-static";
 
 const PATH = "/fal";
-const TITLE = "Use your fal API key without writing code";
+const TITLE = "FAL_KEY: use your fal API key without writing code";
 const DESCRIPTION =
-  "higgsfree gives your fal key a normal interface for fal's image and video models: Kling 3.0, Kling 4.0, Kling 3.0 Motion Control, Seedance 2.5, Nano Banana Pro, FLUX and more. Free, open source, in your browser, at fal's own prices.";
+  "What FAL_KEY is, where to get one, and how to use the same key without code: paste it into higgsfree and run Kling 4.5, Seedance 2.5, Nano Banana Pro, FLUX and more at fal's own prices. Free and open source.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -42,8 +42,9 @@ export default async function FalPage() {
       <Article>
         <H1>{TITLE}</H1>
         <P className="mt-4">
-          higgsfree gives your fal key a normal interface: paste it once, pick a model, write a prompt and press Generate. It&apos;s free and open source, runs
-          in your browser, and sends each request from your browser straight to fal, which bills it at its own price. higgsfree adds nothing on top.
+          higgsfree gives your fal key, the one fal&apos;s code libraries read as <code className="text-mono">FAL_KEY</code>, a normal interface: paste it once,
+          pick a model, write a prompt and press Generate. It&apos;s free and open source, runs in your browser, and sends each request from your browser
+          straight to fal, which bills it at its own price. higgsfree adds nothing on top.
         </P>
         <P>
           Your fal key runs {videos.length} of higgsfree&apos;s video models and {images.length} of its image models, plus {editors.length} video editors and
