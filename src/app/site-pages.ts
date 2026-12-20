@@ -27,7 +27,7 @@ export const SITE_PAGES: SitePage[] = [
     path: "/",
     title: "Video studio",
     blurb: "Make AI videos from a prompt or from images on your own key, and see what each clip costs before you generate.",
-    updated: "2026-12-05",
+    updated: "2026-12-20",
     changeFrequency: "weekly",
     priority: 1,
   },

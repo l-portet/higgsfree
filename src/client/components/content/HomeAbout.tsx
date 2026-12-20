@@ -1,6 +1,7 @@
 import { FAL_PRICES } from "@shared/fal-prices";
 import { cellPrice, columnRange, findTable, type ClipPrices } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
+import { HIGGSFIELD_FREE_PLAN, HIGGSFIELD_PLANS } from "@/lib/higgsfield";
 import { AboutSection, FAQ_ACCOUNT, FAQ_HIGGSFIELD, FAQ_SELF_HOST, faqKeysAndData, GuideLinks, modelCounts, priceRange, SameNameNote } from "./About";
 import { Faq } from "./Faq";
 import { H2, Note, P, TextLink } from "./Prose";
@@ -18,6 +19,8 @@ export function HomeAbout({ prices }: { prices: ClipPrices }) {
   const seedance = findTable(prices.tables, "seedance");
   const fastOnOpenRouter = cellPrice(veo, "fast-720", "openrouter");
   const counts = modelCounts();
+  const starter = HIGGSFIELD_PLANS[0]!;
+  const seedance720 = columnRange(seedance, "720");
   const motionPro = falPerSecond("fal-ai/kling-video/v3/pro/motion-control");
   const motionStd = falPerSecond("fal-ai/kling-video/v3/standard/motion-control");
 
@@ -70,7 +73,7 @@ export function HomeAbout({ prices }: { prices: ClipPrices }) {
                   Nothing. You pay the model provider for each image or clip at its list price, and higgsfree adds nothing.
                   {fastOnOpenRouter !== undefined ? ` For example, an 8-second Veo 3.1 Fast clip at 720p with sound costs ${formatUsd(fastOnOpenRouter)} on OpenRouter.` : ""}{" "}
                   A 5-second Kling 3.0 Standard clip at 720p without sound costs {priceRange(columnRange(kling, "std-silent"))}, and a 5-second Seedance 2.5 clip at
-                  720p with sound {priceRange(columnRange(seedance, "720"))}, depending on the provider.
+                  720p with sound {priceRange(seedance720)}, depending on the provider.
                 </p>
                 <p>
                   The price shows before you press Generate, and each run goes to the cheapest provider you have a key for.{" "}
@@ -88,6 +91,24 @@ export function HomeAbout({ prices }: { prices: ClipPrices }) {
                 {motionPro && motionStd ? ` On fal it costs ${motionPro} a second (Pro) or ${motionStd} a second (Standard).` : ""}{" "}
                 <TextLink href="/motion-control">How to do it</TextLink>.
               </p>
+            ),
+          },
+          {
+            // "higgsfield free" reaches this page, not the comparison. Only the figures that survive Higgsfield's repricing.
+            q: "Is Higgsfield free?",
+            a: (
+              <>
+                <p>
+                  Partly. Higgsfield AI has {HIGGSFIELD_FREE_PLAN}. Its paid plans start with {starter.plan}, ${starter.monthly} a month for{" "}
+                  {starter.credits.toLocaleString("en-US")} credits (US price).
+                </p>
+                <p>
+                  higgsfree is a separate, independent studio, not a free version of Higgsfield. The studio itself is free and open source, with no plans, and
+                  you pay only the provider whose key you use
+                  {seedance720 ? `: a 5-second Seedance 2.5 clip at 720p with sound costs ${priceRange(seedance720)}, depending on the provider` : ""}.{" "}
+                  <TextLink href="/higgsfield-alternative">higgsfree and Higgsfield side by side</TextLink>.
+                </p>
+              </>
             ),
           },
           FAQ_HIGGSFIELD,

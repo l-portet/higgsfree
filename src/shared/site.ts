@@ -18,7 +18,7 @@ export function siteHref(path: string): string {
 
 /** The one-line pitch: the homepage meta description, the og / twitter card text, and the JSON-LD. */
 export const SITE_DESCRIPTION =
-  "Generate AI images and video in your browser with your own OpenRouter or fal key. Open source, no account, no markup — every run billed at provider price.";
+  "A free, open-source AI image and video studio in your browser, on your own OpenRouter or fal key. No account, no subscription: you pay the provider's price per run.";
 
 /** The source repo, for JSON-LD `sameAs`. */
 export const SITE_REPO = "https://github.com/l-portet/higgsfree";

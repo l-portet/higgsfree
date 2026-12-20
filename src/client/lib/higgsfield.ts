@@ -3,7 +3,8 @@
  * 2026. That update took the yearly price of Ultra's 9,000-credit size back to $115/mo ($1,380), undoing 16 December's
  * $119; every other price and all credits stayed the same. The rendered page can show another region's plans (a
  * different Starter): pricing.md is the US record. Higgsfield reprices often (6, 10, 12, 14, 16 and 18 December):
- * re-read the page before changing anything here. Shown on /higgsfield-alternative and in the welcome dialog.
+ * re-read the page before changing anything here. Shown on /higgsfield-alternative and in the welcome dialog; the home page's
+ * "Is Higgsfield free?" answer uses the Free plan and Starter (a change to either also changes that page's text).
  */
 export const HIGGSFIELD_SOURCE_DATE = "18 December 2026";
 
