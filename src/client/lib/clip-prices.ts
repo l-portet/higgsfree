@@ -75,6 +75,17 @@ export const CLIP_TABLES: ClipTableSpec[] = [
     ],
   },
   {
+    // 1080p only: 480p is a draft on fal and a plain clip on APIMart, so the figures would not compare. No sound flag: no
+    // provider has a sound switch for it.
+    id: "kling45",
+    title: "Kling 4.5",
+    caption: "Preview model, 1080p",
+    columns: [
+      { key: "5s", label: "5 seconds", clip: { model: "fal/kling-v4.5", duration: 5, resolution: "1080p", audio: false } },
+      { key: "10s", label: "10 seconds", clip: { model: "fal/kling-v4.5", duration: 10, resolution: "1080p", audio: false } },
+    ],
+  },
+  {
     id: "kling",
     title: "Kling 3.0",
     caption: "5-second clip",

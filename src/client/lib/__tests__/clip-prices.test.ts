@@ -33,6 +33,12 @@ describe("clip price tables", () => {
     expect(openrouter?.cells[2]).toBeNull(); // Veo 3.1 Fast: not in this live catalog
   });
 
+  it("prices Kling 4.5 by the second on the providers that run it, OpenRouter not among them", () => {
+    const t = findTable(clipPriceTables(undefined, NOW), "kling45");
+    expect(t.rows.map((r) => r.provider)).toEqual(["fal", "kie", "apimart"]);
+    for (const r of t.rows) expect(r.cells[1]).toBeCloseTo(2 * (r.cells[0] as number), 5);
+  });
+
   it("reports a column's range across providers", () => {
     const veo = findTable(clipPriceTables(undefined, NOW), "veo");
     const r = columnRange(veo, "fast-720");

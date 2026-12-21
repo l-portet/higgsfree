@@ -6,6 +6,7 @@ import { GuideLinks } from "@/components/content/About";
 import { Page } from "@/components/layout/Page";
 import { columnRange, findTable } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
+import { PROVIDER_NAME } from "@/lib/providers";
 import { card } from "../meta";
 import { formatPriceDate, loadClipPrices } from "../clip-prices";
 
@@ -14,7 +15,7 @@ export const dynamic = "force-static";
 
 const TITLE = "What one AI video clip costs, with no subscription";
 const DESCRIPTION =
-  "Per-clip prices for Veo 3.1, Kling 3.0 and Seedance 2.5 on OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance and Replicate. Pay the provider per clip, at its own price.";
+  "Per-clip prices for Veo 3.1, Kling 4.5, Kling 3.0 and Seedance 2.5 on OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance and Replicate. Pay the provider per clip, at its own price.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -28,18 +29,22 @@ const range = (r: { min: number; max: number } | undefined): string => (r ? `${f
 export default async function PayPerClipPage() {
   const { tables, pricedAt, openRouterLive } = await loadClipPrices();
   const veo = findTable(tables, "veo");
+  const kling45 = findTable(tables, "kling45");
   const kling = findTable(tables, "kling");
   const seedance = findTable(tables, "seedance");
   const date = formatPriceDate(pricedAt);
+  const kling45Keys = kling45.rows.map((r) => PROVIDER_NAME[r.provider]);
+  const kling45Low = columnRange(kling45, "5s")?.min;
+  const kling45Cheapest = kling45.rows.filter((r) => typeof r.cells[0] === "number" && r.cells[0] === kling45Low).map((r) => PROVIDER_NAME[r.provider]);
 
   return (
     <Page>
       <Article>
         <H1>{TITLE}</H1>
         <P className="mt-4">
-          An 8-second Veo 3.1 Fast clip at 720p with sound costs {range(columnRange(veo, "fast-720"))}, depending on which provider runs it. A 5-second Kling 3.0
-          Standard clip at 720p without sound costs {range(columnRange(kling, "std-silent"))}, and a 5-second Seedance 2.5 clip at 720p with sound{" "}
-          {range(columnRange(seedance, "720"))}.
+          An 8-second Veo 3.1 Fast clip at 720p with sound costs {range(columnRange(veo, "fast-720"))}, depending on which provider runs it. A 5-second Kling 4.5
+          clip at 1080p costs {range(columnRange(kling45, "5s"))}, a 5-second Kling 3.0 Standard clip at 720p without sound{" "}
+          {range(columnRange(kling, "std-silent"))}, and a 5-second Seedance 2.5 clip at 720p with sound {range(columnRange(seedance, "720"))}.
         </P>
         <P>
           These are the providers&apos; own list prices, per clip, with no monthly plan. higgsfree shows them side by side before you generate, then runs each clip
@@ -63,6 +68,10 @@ export default async function PayPerClipPage() {
           <li>
             APIMart&apos;s figures are the price its site shows (its Gold tier). An account on another tier may pay a different rate; after each run, higgsfree
             records what was actually charged.
+          </li>
+          <li>
+            Kling 4.5 is a preview, and kie.ai calls its price for it a limited-time offer that will change when Kling&apos;s own promotion ends (read 21
+            December 2026).
           </li>
           <li>fal reports no cost after a run, so fal figures stay estimates.</li>
           <li>
@@ -89,6 +98,16 @@ export default async function PayPerClipPage() {
         <H2>Questions</H2>
         <Faq
           items={[
+            {
+              q: "How much does a Kling 4.5 clip cost?",
+              a: (
+                <p>
+                  A 5-second clip at 1080p costs {range(columnRange(kling45, "5s"))} and a 10-second one {range(columnRange(kling45, "10s"))}, depending on the
+                  provider. {kling45Cheapest.join(" and ")} {kling45Cheapest.length === 1 ? "has" : "have"} the lowest price in the table above. In higgsfree,
+                  Kling 4.5 makes clips of 3 to 45 seconds and needs a {kling45Keys.slice(0, -1).join(", ")} or {kling45Keys.at(-1)} key.
+                </p>
+              ),
+            },
             {
               q: "Do I need a subscription?",
               a: (
