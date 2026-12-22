@@ -583,6 +583,40 @@ describe("fal routes", () => {
     expect(DEFAULT_VIDEO_MODEL).toBe("bytedance/seedance-2.5");
   });
 
+  it("Seedance 2.6 is on OpenRouter, fal, kie.ai and APIMart: 4–30 s at 720p, 1080p or 4K, frames or references (videos and audio on fal and kie.ai), and is not verified", () => {
+    const m = findVideoModel("bytedance/seedance-2.6");
+    if (!m) throw new Error("catalog changed");
+    expect(m).toMatchObject({ name: "Seedance 2.6", provider: "bytedance", verified: false, featured: true, badges: ["new"], durations: { min: 4, max: 30, step: 1 }, defaultDuration: 5 });
+    expect(m.caps).toEqual({ textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, realFaces: false, mediaReferences: { videos: 10, audios: 10, maxSec: 30 } });
+    expect(m.caps.promptRequired).toBeUndefined(); // fal takes a frame without a prompt
+    expect(m.resolutions).toEqual(["720p", "1080p", "4K"]);
+    expect(m.defaultResolution).toBe("720p");
+    expect(m.aspectRatios).toEqual(["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"]);
+    expect(m.omitAspectRatioOnI2v).toBe(true);
+    // OpenRouter's token rates (11.7 / 12.8 / 5.2 per 1M) at 1280×720, 1920×1080 and 3840×2160, 24 fps.
+    expect(m.estCostPerSecUsd).toEqual({ "720p": 0.2527, "1080p": 0.6221, "4K": 1.0109 });
+    expect(m.fal).toEqual({
+      textToVideo: "bytedance/seedance-2.6/text-to-video",
+      imageToVideo: "bytedance/seedance-2.6/image-to-video",
+      referenceToVideo: "bytedance/seedance-2.6/reference-to-video",
+      referenceFields: { images: "image_urls", videos: "video_urls", audios: "audio_urls" },
+      endImage: true,
+      duration: "string",
+      aspect: "always",
+      resolutions: { "720p": "720p", "1080p": "1080p", "4K": "4k" },
+      audio: "generate_audio",
+    });
+    expect(m.kie).toEqual({ family: "seedance", model: "bytedance/seedance-2-6" });
+    expect(m.apimart).toEqual({ family: "seedance", model: "seedance-2-6" });
+    expect(mediaReferenceProviders(m)).toEqual(["fal", "kie"]);
+    // Revana and Replicate list it too on 22 Dec 2026 (not routed); Wivy does not. Seedance 2.6 Flash is not listed.
+    expect(m.offOpenRouter ?? m.framesOffOpenRouter ?? m.revana ?? m.bytedance ?? m.replicate ?? m.wivy).toBeUndefined();
+    expect(findVideoModel("bytedance/seedance-2.6-flash")).toBeUndefined();
+    // Seedance 2.5 stays as it was, and the default video model is unchanged.
+    expect(findVideoModel("bytedance/seedance-2.5")?.fal?.textToVideo).toBe("bytedance/seedance-2.5/us/text-to-video");
+    expect(DEFAULT_VIDEO_MODEL).toBe("bytedance/seedance-2.5");
+  });
+
   it("every model that takes reference videos or audio has a provider that takes them as files (kie.ai, or fal's reference fields)", () => {
     for (const m of VIDEO_MODELS.filter((v) => v.caps.mediaReferences)) expect(mediaReferenceProviders(m), m.id).not.toEqual([]);
     const takers = (id: string): string[] => {
@@ -593,5 +627,6 @@ describe("fal routes", () => {
     expect(takers("alibaba/happywan")).toEqual(["kie"]); // its fal route takes none
     expect(takers("black-forest-labs/flux-3-1-video")).toEqual([]); // style references only
     expect(takers("meta/muse-video-2")).toEqual([]); // style references only: fal's reference audio is not wired
+    expect(takers("bytedance/seedance-2.6")).toEqual(["fal", "kie"]);
   });
 });

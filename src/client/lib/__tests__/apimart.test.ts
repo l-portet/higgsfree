@@ -57,6 +57,33 @@ describe("buildApimartVideoPayload", () => {
     expect(buildApimartVideoPayload(m, { prompt: "a fox", duration: 5 }, { references: ["https://r"] }).body).toMatchObject({ image_with_roles: [{ url: "https://r", role: "reference_image" }] });
   });
 
+  it("Seedance 2.6: `seedance-2-6`, 720p to `4k`, the ratio as `size` without a frame, a prompt always (frames too), no 480p", () => {
+    const m = video("bytedance/seedance-2.6");
+    expect(buildApimartVideoPayload(m, { prompt: "a fox", duration: 30, aspectRatio: "21:9", resolution: "4K", audio: false }, {})).toEqual({
+      kind: "videos",
+      body: { model: "seedance-2-6", prompt: "a fox", size: "21:9", resolution: "4k", duration: 30, generate_audio: false },
+      priceKey: "seedance-2-6",
+      params: { duration: 30, resolution: "4K", aspectRatio: "21:9", audio: false },
+    });
+    expect(buildApimartVideoPayload(m, { prompt: "a fox", duration: 4, aspectRatio: "9:16" }, { firstFrame: "https://a", lastFrame: "https://b" }).body).toEqual({
+      model: "seedance-2-6",
+      prompt: "a fox",
+      size: "adaptive",
+      resolution: "720p",
+      duration: 4,
+      generate_audio: true,
+      image_with_roles: [
+        { url: "https://a", role: "first_frame" },
+        { url: "https://b", role: "last_frame" },
+      ],
+    });
+    expect(buildApimartVideoPayload(m, { prompt: "a fox", duration: 5 }, { references: ["https://r"] }).body).toMatchObject({ image_with_roles: [{ url: "https://r", role: "reference_image" }] });
+    expect(() => buildApimartVideoPayload(m, { prompt: " ", duration: 5 }, { firstFrame: "https://a" })).toThrow("Needs a prompt");
+    expect(() => buildApimartVideoPayload(m, { prompt: "a fox", duration: 5 }, { referenceVideos: ["https://v"] })).toThrow("Takes no uploaded video or audio");
+    // Seedance 2.0 still takes a frame without a prompt.
+    expect(buildApimartVideoPayload(video("bytedance/seedance-2.0"), { prompt: "", duration: 5 }, { firstFrame: "https://a" }).body).toMatchObject({ prompt: "" });
+  });
+
   it("Kling 4.0: no `mode` and no sound field; frames as `image_urls`, references as roles", () => {
     const m = video("fal/kling-v4");
     expect(buildApimartVideoPayload(m, { prompt: "p", duration: 12, aspectRatio: "21:9", resolution: "1080p" }, {})).toEqual({
@@ -455,6 +482,11 @@ describe("APIMart prices", () => {
     expect(estimateApimartVideoCost(video("pixverse/pixverse-v7"), { prompt: "p", duration: 5, resolution: "720p", audio: false })).toBeCloseTo(0.284);
     expect(estimateApimartVideoCost(video("pixverse/pixverse-v7"), { prompt: "p", duration: 10, resolution: "2K" })).toBeCloseTo(2.136);
     expect(estimateApimartVideoCost(video("bytedance/seedance-1-5-pro"), { prompt: "p", duration: 10, resolution: "1080p" })).toBeCloseTo(1.08);
+    // Seedance 2.6: $0.25272 / $0.62208 / $1.01088 a second (Gold, the list price), with or without sound or frames.
+    const sd26 = video("bytedance/seedance-2.6");
+    expect(estimateApimartVideoCost(sd26, { prompt: "p", duration: 5 })).toBeCloseTo(1.2636);
+    expect(estimateApimartVideoCost(sd26, { prompt: "p", duration: 10, resolution: "1080p", audio: false, firstFrame: true })).toBeCloseTo(6.2208);
+    expect(estimateApimartVideoCost(sd26, { prompt: "p", duration: 30, resolution: "4K", references: true })).toBeCloseTo(30.3264);
     // MAGI-2: $0.08 a second at 1080p, with or without sound, with frames or reference images.
     const magi = video("sand-ai/magi-2");
     expect(estimateApimartVideoCost(magi, { prompt: "p", duration: 10 })).toBeCloseTo(0.8);

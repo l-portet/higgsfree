@@ -49,6 +49,7 @@ describe("provider choice", () => {
     expect(modelProviders(video("black-forest-labs/flux-3-1-video"))).toEqual(["openrouter", "fal"]);
     expect(modelProviders(video("sand-ai/magi-2"))).toEqual(["fal", "apimart"]);
     expect(modelProviders(video("meta/muse-video-2"))).toEqual(["openrouter", "fal"]);
+    expect(modelProviders(video("bytedance/seedance-2.6"))).toEqual(["openrouter", "fal", "kie", "apimart"]);
   });
 
   it("before prices: the first provider of the model with a key", () => {
@@ -455,6 +456,29 @@ describe("buildFalVideoPayload", () => {
       input: { prompt: "p", duration: "5", image_url: "data:f", end_image_url: "data:l", resolution: "720p" },
       params: { duration: 5, resolution: "720p" },
     });
+  });
+
+  it("Seedance 2.6: string durations, 720p to `4k`, the ratio without a frame; both frames on image-to-video; images, videos and audio on reference-to-video", () => {
+    const m = video("bytedance/seedance-2.6");
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 30, aspectRatio: "21:9", resolution: "4K", audio: false }, {})).toEqual({
+      endpoint: "bytedance/seedance-2.6/text-to-video",
+      input: { prompt: "p", duration: "30", aspect_ratio: "21:9", resolution: "4k", generate_audio: false },
+      params: { duration: 30, aspectRatio: "21:9", resolution: "4K", audio: false },
+    });
+    // Its image-to-video is always `auto`: no ratio with a frame.
+    expect(buildFalVideoPayload(m, { prompt: "", duration: 4, aspectRatio: "9:16", resolution: "1080p", audio: true }, { firstFrame: "data:f", lastFrame: "data:l" })).toEqual({
+      endpoint: "bytedance/seedance-2.6/image-to-video",
+      input: { prompt: "", duration: "4", image_url: "data:f", end_image_url: "data:l", resolution: "1080p", generate_audio: true },
+      params: { duration: 4, resolution: "1080p", audio: true },
+    });
+    expect(buildFalVideoPayload(m, { prompt: "@Image1 sings @Audio1", duration: 8, aspectRatio: "1:1" }, { references: ["data:a"], referenceVideos: ["https://v"], referenceAudios: ["https://a"] })).toEqual({
+      endpoint: "bytedance/seedance-2.6/reference-to-video",
+      input: { prompt: "@Image1 sings @Audio1", image_urls: ["data:a"], video_urls: ["https://v"], audio_urls: ["https://a"], duration: "8", aspect_ratio: "1:1", resolution: "720p" },
+      params: { duration: 8, aspectRatio: "1:1", resolution: "720p" },
+    });
+    // Audio alone goes to reference-to-video too.
+    expect(buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { referenceAudios: ["https://a"] }).endpoint).toBe("bytedance/seedance-2.6/reference-to-video");
+    expect(() => buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "data:f", referenceVideos: ["https://v"] })).toThrow("Takes frames or style references, not both");
   });
 
   it("maps resolutions and fixed fields (H3 Max), seconds suffixes (Luma) and 4K spellings (Gemini)", () => {

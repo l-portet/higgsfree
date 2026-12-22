@@ -142,7 +142,8 @@ export function buildApimartVideoPayload(model: VideoModel, req: ApimartVideoPar
       sound(true);
       break;
     case "seedance":
-      if (!frames || route.model === "seedance-2.5") needsPrompt();
+      // Seedance 2.5 and 2.6 need a prompt with frames too.
+      if (!frames || route.model === "seedance-2.5" || route.model === "seedance-2-6") needsPrompt();
       Object.assign(body, { size: aspect ?? "adaptive", resolution: res, duration: params.duration, generate_audio: sound(true) });
       if (frames || refs.length) body.image_with_roles = roles(first, last, refs);
       break;

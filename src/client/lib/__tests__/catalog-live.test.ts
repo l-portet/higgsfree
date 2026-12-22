@@ -54,6 +54,10 @@ describe("perSecondUsd", () => {
     // Seedance is priced per video token: 1280×720×24/1024 tokens a second at 720p.
     expect(perSecondUsd(videoSpec("bytedance/seedance-2.5").pricing, "720p")).toBeCloseTo(0.2311, 4);
     expect(perSecondUsd(videoSpec("bytedance/seedance-2.0").pricing, "4K")).toBeCloseTo(0.7776, 4);
+    // Seedance 2.6: `video_tokens` at 720p, its own rates at 1080p and 4K (`video_tokens_4k`), never the video-input ones.
+    expect(perSecondUsd(videoSpec("bytedance/seedance-2.6").pricing, "720p")).toBe(0.2527);
+    expect(perSecondUsd(videoSpec("bytedance/seedance-2.6").pricing, "1080p")).toBe(0.6221);
+    expect(perSecondUsd(videoSpec("bytedance/seedance-2.6").pricing, "4K")).toBe(1.0109);
     expect(perSecondUsd({}, "720p")).toBeUndefined();
     expect(perSecondUsd({ duration_seconds: "free" }, "720p")).toBeUndefined();
   });
@@ -125,6 +129,19 @@ describe("buildVideoModel", () => {
     // A model without the flag takes OpenRouter's frames as they are.
     const flux = findVideoModel("black-forest-labs/flux-3-1-video");
     expect(buildVideoModel({ ...videoSpec("black-forest-labs/flux-3-1-video"), frames: [] }, flux).caps.imageToVideo).toBe(false);
+  });
+
+  it("Seedance 2.6: OpenRouter's options match the curated ones (its `-1` duration dropped), at OpenRouter's token price", () => {
+    const curated = findVideoModel("bytedance/seedance-2.6");
+    const spec = videoSpec("bytedance/seedance-2.6");
+    const m = buildVideoModel(spec, curated);
+    expect(m).toMatchObject({ durations: { min: 4, max: 30, step: 1 }, defaultDuration: 5, resolutions: ["720p", "1080p", "4K"], defaultResolution: "720p" });
+    expect(m.aspectRatios).toEqual(curated?.aspectRatios);
+    expect(m.caps).toEqual(curated?.caps);
+    expect(m.estCostPerSecUsd).toEqual(curated?.estCostPerSecUsd);
+    // The same price without sound.
+    expect(m.estCostPerSecNoAudioUsd).toBeUndefined();
+    expect(m.hidden ?? m.discovered).toBeUndefined();
   });
 
   it("keeps a no-audio price only where it is lower than the price with audio", () => {

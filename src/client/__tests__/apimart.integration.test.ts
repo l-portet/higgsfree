@@ -86,6 +86,34 @@ describe("APIMart videos", () => {
     expect((await video({ model: "kwaivgi/kling-v3.0-pro", audio: false, provider: "apimart" })).provider).toBe("apimart");
   });
 
+  it("Seedance 2.6 without an OpenRouter key: APIMart, the cheapest, runs both frames at 4K; a frame without a prompt goes to fal (APIMart and kie.ai want one)", async () => {
+    setStoredFalKey(FAL_KEY);
+    setProviderKey("kie", KIE_KEY);
+    setProviderKey("apimart", APIMART_KEY);
+    const [first, last] = [await uploadImage(), await uploadImage()];
+    // 10 s at 4K: $10.11 on APIMart, $13.35 on kie.ai, $20.22 on fal.
+    const g = await video({ model: "bytedance/seedance-2.6", duration: 10, resolution: "4K", aspectRatio: "16:9", firstFrame: first, lastFrame: last });
+    expect(g).toMatchObject({ provider: "apimart", params: { duration: 10, resolution: "4K", audio: true } });
+    expect(mock.apimart("/v1/videos/generations")[0]?.body).toEqual({
+      model: "seedance-2-6",
+      prompt: "a fox in the snow",
+      size: "adaptive",
+      resolution: "4k",
+      duration: 10,
+      generate_audio: true,
+      image_with_roles: [
+        { url: expect.stringMatching(/^https:\/\/upload\.apimart\.ai\/f\/image\/up-\d\.png$/), role: "first_frame" },
+        { url: expect.stringMatching(/^https:\/\/upload\.apimart\.ai\/f\/image\/up-\d\.png$/), role: "last_frame" },
+      ],
+    });
+    await waitFor(completed(g.id));
+    const silent = await video({ model: "bytedance/seedance-2.6", prompt: "", duration: 5, firstFrame: first });
+    expect(silent.provider).toBe("fal");
+    expect(mock.apimart("/v1/videos/generations")).toHaveLength(1);
+    expect(mock.kie("/api/v1/jobs/createTask")).toHaveLength(0);
+    await waitFor(completed(silent.id));
+  });
+
   it("PixVerse 6 Max, on fal, kie.ai and APIMart: a frame without a prompt runs on APIMart, the cheapest; an OpenRouter key does not help", async () => {
     setStoredKey("test-key");
     await expect(video({ model: "pixverse/pixverse-v6-max", prompt: "p" })).rejects.toMatchObject({ status: 401, error: expect.stringContaining("APIMart") });

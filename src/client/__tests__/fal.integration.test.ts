@@ -308,6 +308,35 @@ describe("fal videos", () => {
     await waitFor(completed(r.id));
   });
 
+  it("Seedance 2.6 on fal: string durations, 4K as `4k`, both frames on image-to-video (no ratio), reference images and videos on its reference endpoint", async () => {
+    setStoredFalKey(FAL_KEY);
+    const g = (await api.generateVideo({ prompt: "a fox", model: "bytedance/seedance-2.6", duration: 12, resolution: "4K", aspectRatio: "21:9", audio: false })).generations[0];
+    if (!g) throw new Error("no generation");
+    expect(g).toMatchObject({ provider: "fal", params: { duration: 12, resolution: "4K", aspectRatio: "21:9", audio: false } });
+    expect(mock.fal("/bytedance/seedance-2.6/text-to-video")[0]?.body).toEqual({ prompt: "a fox", duration: "12", aspect_ratio: "21:9", resolution: "4k", generate_audio: false });
+    await waitFor(completed(g.id));
+    const [first, last] = [await uploadImage(), await uploadImage()];
+    const f = (await api.generateVideo({ prompt: "", model: "bytedance/seedance-2.6", duration: 5, aspectRatio: "16:9", firstFrame: first, lastFrame: last })).generations[0];
+    if (!f) throw new Error("no generation");
+    expect(f).toMatchObject({ provider: "fal", params: { duration: 5, resolution: "720p" } });
+    expect(mock.fal("/bytedance/seedance-2.6/image-to-video")[0]?.body).toMatchObject({ prompt: "", duration: "5", image_url: PNG_DATA_URL, end_image_url: PNG_DATA_URL, resolution: "720p" });
+    expect(mock.fal("/bytedance/seedance-2.6/image-to-video")[0]?.body).not.toHaveProperty("aspect_ratio");
+    await waitFor(completed(f.id));
+    const [ref, clip] = [await uploadImage(), await uploadVideo()];
+    const r = (await api.generateVideo({ prompt: "the dog from image 1 runs", model: "bytedance/seedance-2.6", duration: 8, aspectRatio: "1:1", references: [ref], referenceVideos: [clip] })).generations[0];
+    if (!r) throw new Error("no generation");
+    expect(r).toMatchObject({ provider: "fal", params: { duration: 8, aspectRatio: "1:1", resolution: "720p" } });
+    expect(mock.fal("/bytedance/seedance-2.6/reference-to-video")[0]?.body).toMatchObject({
+      prompt: "the dog from image 1 runs",
+      duration: "8",
+      aspect_ratio: "1:1",
+      resolution: "720p",
+      image_urls: [PNG_DATA_URL],
+      video_urls: [`${FAL_CDN}/files/ref-1.mp4`],
+    });
+    await waitFor(completed(r.id));
+  });
+
   it("a job fal reports as failed ends with fal's message", async () => {
     setStoredFalKey(FAL_KEY);
     const { generations } = await api.generateVideo({ prompt: "FAL_FAIL", model: "fal/gemini-omni-flash-1.1", duration: 8, resolution: "1080p", aspectRatio: "16:9" });

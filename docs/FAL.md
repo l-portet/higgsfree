@@ -165,7 +165,7 @@ is stored in the record's `params`.
   without the one it needs is a 400 ("… on fal does not take a first frame", "… on fal needs a first
   frame"). A route with `firstLastFrameToVideo` (FLUX.3 Video Draft) sends a job with a last frame there
   instead; it needs the first frame too ("… on fal needs a first frame with the last frame"). A route with
-  `referenceToVideo` (FLUX 3.1 Video, MAGI-2, Muse Video 2) sends a job with references there.
+  `referenceToVideo` (FLUX 3.1 Video, MAGI-2, Muse Video 2, Seedance 2.6) sends a job with references there.
 - `prompt` (trimmed, sent even when empty), then the route's `extra` fields (MiniMax H3 Max:
   `prompt_expansion_mode: "balanced"`).
 - `duration` is snapped to the catalog's values (`snapDuration`), then written as the route says:
@@ -178,7 +178,7 @@ is stored in the record's `params`.
 - `aspect_ratio`: `aspect: "always"` sends it with or without a frame, `aspect: "text"` only for
   text-to-video, no `aspect` never. `omitAspectRatioOnI2v` still drops it when a frame is attached.
 - `resolution`: the requested one if the model lists it, else the model's default, mapped through
-  `resolutions` (`480p` → `"480P"` on MiniMax H3 Max, `4K` → `"4k"` on Gemini Omni Flash, `2K` → `"2k"` on PixVerse V7,
+  `resolutions` (`480p` → `"480P"` on MiniMax H3 Max, `4K` → `"4k"` on Gemini Omni Flash and Seedance 2.6, `2K` → `"2k"` on PixVerse V7,
   `2K` / `4K` → `"1440p"` / `"2160p"` on LTX 2.3). No map, or a resolution the map does not list: not sent, except on a
   `refuseUnmapped` route, which refuses one it does not map (a 400) because another provider renders it: Kling 4.5's
   480p runs on kie.ai and APIMart, since fal's 480p is Draft Mode.
@@ -193,8 +193,10 @@ is stored in the record's `params`.
   Gemini Omni Flash 1.2). MAGI-2's route sends them to `sand-ai/magi-2/reference-to-video` under its own names
   (`referenceFields`: `reference_image_urls`), and Muse Video 2's to `meta/muse-video-2/reference-to-video`, as
   `reference_image_urls` too (its `reference_audio_urls` is not named, so fal gets no reference audio for it).
+  Seedance 2.6's go to `bytedance/seedance-2.6/reference-to-video` as `image_urls`.
 - Reference videos and audio go to fal only on a route whose `referenceFields` name them (MAGI-2:
-  `reference_video_urls`, `reference_audio_urls`), on the same reference endpoint. They are uploaded to fal's storage
+  `reference_video_urls`, `reference_audio_urls`; Seedance 2.6: `video_urls`, `audio_urls`), on the same reference
+  endpoint. They are uploaded to fal's storage
   first, like a motion-control video, and never go with a frame. A run with them goes to a provider that takes them
   (`mediaReferenceProviders`: fal there, kie.ai on a model with a `kie` route), or is a 400 naming it ("MAGI-2 takes
   reference videos and audio on fal only. Add a fal key in Settings, or remove them.").
@@ -306,7 +308,10 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   $0.07104 / $0.14208 / $0.2664 a second at 480p / 720p / 1080p / 2K on text-to-video and image-to-video, sound
   included; its reference-to-video, at the same rates plus the reference videos' seconds, is not routed), Muse Video 2's
   on 17 Dec 2026 ($0.08 a second at 720p on text-to-video, image-to-video and reference-to-video, sound included, the
-  frame and references not billed).
+  frame and references not billed), Seedance 2.6's on 22 Dec 2026 (the same on all three endpoints, with or without
+  sound: $0.0234 / $0.0256 / $0.0104 per 1,000 video tokens at 720p / 1080p / 4K, at width × height × 24 / 1024 tokens a
+  second, so $0.50544 / $1.24416 / $2.02176 a second for a 16:9 frame; with reference videos, $0.0140 / $0.0154 / $0.0064
+  per 1,000 tokens on the clip plus the reference videos, `videoInputUsd`, so no estimate while their length is unknown).
   Ideogram 4.6's (20 Nov 2026) are per image by quality and by size: at medium (fal's default, the app sends no
   `quality`) $0.06 up to 2K (4,194,304 px), $0.12 above it ($0.20 for an edit). Every size the app sends is under 2K.
   Kling Image 4.0's (18 Nov 2026) say "$0.063 per units", Kling's own price for one image at 2K (fal's default),
@@ -336,8 +341,8 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
 
 - **Runs on fal record no cost.** fal returns none with a result; only the estimate before the run
   says what it should cost.
-- **Style references are sent to fal for FLUX 3.1 Video, MAGI-2 and Muse Video 2 only**, the routes with a reference endpoint
-  (`referenceToVideo`), and reference videos and audio for MAGI-2 only (`referenceFields`). Any other video with them is
+- **Style references are sent to fal for FLUX 3.1 Video, MAGI-2, Muse Video 2 and Seedance 2.6 only**, the routes with a
+  reference endpoint (`referenceToVideo`), and reference videos and audio for MAGI-2 and Seedance 2.6 only (`referenceFields`). Any other video with them is
   refused on fal; prefer OpenRouter in Settings for it.
 - **No multipart uploads.** Videos above 90 MB are refused.
 - **The upload `PUT` host is assumed to be fal's CDN.** It is whatever `upload_url` fal returns, checked
