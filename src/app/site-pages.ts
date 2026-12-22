@@ -50,8 +50,8 @@ export const SITE_PAGES: SitePage[] = [
   {
     path: "/higgsfield-alternative",
     title: "A free, open-source Higgsfield alternative that runs on your own API keys",
-    blurb: "How higgsfree compares with Higgsfield: the same kind of models, paid per clip on your own key instead of a plan with credits.",
-    updated: "2026-12-18",
+    blurb: "How higgsfree compares with Higgsfield: the same kind of models, paid per clip on your own key instead of a plan with credits. Also compares the open-source Higgsfield alternatives.",
+    updated: "2026-12-22",
     changeFrequency: "monthly",
     priority: 0.7,
   },

@@ -70,6 +70,51 @@ const ROWS: { label: string; higgsfree: string; higgsfield: string }[] = [
   { label: "Source code", higgsfree: "Open (Beerware license); host it yourself on Vercel, Node or Docker", higgsfield: "Not open source" },
 ];
 
+/**
+ * Open-source alternatives, from each project's own README and license file on GitHub, read on the date below. Only
+ * projects with an open-source license are listed. Open Higgsfield AI (Anil-matcha) was renamed: its old address
+ * redirects to Open Generative AI. No star or model counts: they change daily.
+ */
+const OPEN_SOURCE_READ_DATE = "22 December 2026";
+
+const OPEN_SOURCE: { name: string; href: string; runs: string; models: string; license: string }[] = [
+  {
+    name: "higgsfree",
+    href: "https://github.com/l-portet/higgsfree",
+    runs: "In the browser at higgsfree.com with no account, or on your own host (Vercel, Node, Docker)",
+    models: "Cloud models on your own OpenRouter, fal or other provider key. No models on your own GPU.",
+    license: "Beerware",
+  },
+  {
+    name: "Open Generative AI (was Open Higgsfield AI)",
+    href: "https://github.com/Anil-matcha/Open-Generative-AI",
+    runs: "Desktop app, from source, or a hosted version with a free account",
+    models: "Cloud models on a Muapi key. The desktop app can also run open models on your own machine.",
+    license: "MIT",
+  },
+  {
+    name: "Open Higgsfield (synvia-corp)",
+    href: "https://github.com/synvia-corp/Open-Higgsfield",
+    runs: "In the browser with no account, desktop app, or Docker",
+    models: "Cloud models on a VideoRouter, OpenRouter or Vercel AI Gateway key, or open models on your own GPU",
+    license: "MIT",
+  },
+  {
+    name: "Open-Higgsfield (TechBeme)",
+    href: "https://github.com/TechBeme/open-higgsfield",
+    runs: "On your own host; the public site is a preview of the interface",
+    models: "Cloud models on your own Google, Vercel AI Gateway, Magnific, Runware or other provider key",
+    license: "MIT",
+  },
+  {
+    name: "ComfyUI",
+    href: "https://github.com/Comfy-Org/ComfyUI",
+    runs: "On your own computer; you build each workflow from nodes",
+    models: "Open models such as Wan and LTX on your own GPU; closed models through optional paid nodes",
+    license: "GPL-3.0",
+  },
+];
+
 export default async function HiggsfieldAlternativePage() {
   const { tables } = await loadClipPrices();
   const seedance = columnRange(findTable(tables, "seedance"), "720");
@@ -122,6 +167,58 @@ export default async function HiggsfieldAlternativePage() {
           they differ by country. Yearly prices are paid up front, and Higgsfield shows them as offers below the list price. higgsfree&apos;s per-clip prices
           are on <TextLink href="/pay-per-clip">what one AI video clip costs</TextLink>.
         </Note>
+
+        <H2>Is there a free, open-source alternative to Higgsfield?</H2>
+        <P className="mt-4">
+          Yes, several. higgsfree, Open Generative AI, Open Higgsfield and ComfyUI are all free to use and open source. The app is free in each case, but the
+          models may not be: Veo, Kling and Seedance run in the cloud and are billed per generation to your key, whichever app you use. To pay nothing per clip,
+          you need open models and a GPU strong enough to run them.
+        </P>
+        <div className="mt-4 overflow-x-auto rounded-card border border-border bg-panel">
+          <table className="w-full min-w-[680px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-border">
+                <th scope="col" className="w-[24%] px-4 py-3 text-label">
+                  Project
+                </th>
+                <th scope="col" className="w-[30%] px-4 py-3 text-label">
+                  Where it runs
+                </th>
+                <th scope="col" className="w-[33%] px-4 py-3 text-label">
+                  Models
+                </th>
+                <th scope="col" className="w-[13%] px-4 py-3 text-label">
+                  License
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {OPEN_SOURCE.map((o) => (
+                <tr key={o.href} className="border-b border-border align-top last:border-b-0">
+                  <th scope="row" className="px-4 py-3 text-body font-medium text-fg">
+                    <TextLink href={o.href}>{o.name}</TextLink>
+                  </th>
+                  <td className="px-4 py-3 text-body text-fg-muted">{o.runs}</td>
+                  <td className="px-4 py-3 text-body text-fg-muted">{o.models}</td>
+                  <td className="px-4 py-3 text-body text-fg-muted">{o.license}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <Note>From each project&apos;s README and license on GitHub, read {OPEN_SOURCE_READ_DATE}. We make higgsfree and haven&apos;t tested the others.</Note>
+        <List>
+          <li>
+            <Strong>Pick ComfyUI</Strong> if you have a strong GPU, want open models with no per-clip bill, and don&apos;t mind building workflows.
+          </li>
+          <li>
+            <Strong>Pick Open Generative AI or Open Higgsfield</Strong> if you want a desktop app, or cloud and local models in one place.
+          </li>
+          <li>
+            <Strong>Pick higgsfree</Strong> if you want to start in the browser with an OpenRouter or fal key you already have, and see each clip&apos;s price
+            before you generate. <TextLink href="/">Open the studio</TextLink>.
+          </li>
+        </List>
 
         <H2>Is Higgsfield free?</H2>
         <P className="mt-4">
@@ -264,20 +361,6 @@ export default async function HiggsfieldAlternativePage() {
           </li>
         </List>
 
-        <H2>Other open-source Higgsfield alternatives</H2>
-        <List>
-          <li>
-            <Strong>ComfyUI with open models</Strong> (Wan, LTX): free if you have a strong GPU; node-based; runs the models on your own machine.
-          </li>
-          <li>
-            <Strong>Open Generative AI</Strong> and its sibling Open Higgsfield AI, by the same author: self-hosted studios whose cloud models go through one
-            aggregator key (muapi.ai).
-          </li>
-          <li>
-            <Strong>higgsfree</Strong>: a studio in the browser; cloud models on your own provider keys, at each provider&apos;s price.{" "}
-            <TextLink href="/">Open it</TextLink> or read the <TextLink href="https://github.com/l-portet/higgsfree">source on GitHub</TextLink>.
-          </li>
-        </List>
         <GuideLinks className="mt-8" />
       </Article>
     </Page>
