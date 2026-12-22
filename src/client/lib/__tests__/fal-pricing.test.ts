@@ -60,7 +60,7 @@ describe("fal prices", () => {
         if (p?.unit !== "second") continue;
         // Every resolution fal takes: a `refuseUnmapped` route leaves the ones it does not map to another provider (Kling 4.5's 480p, on kie.ai and APIMart).
         const sent = m.resolutions.filter((r) => !m.fal?.refuseUnmapped || m.fal.resolutions?.[r]);
-        for (const usd of [p.usd, p.audioUsd, p.promo?.usd]) {
+        for (const usd of [p.usd, p.audioUsd, p.promo?.usd, p.videoInputUsd]) {
           if (usd === undefined || typeof usd === "number") continue;
           for (const r of sent) expect(usd[r], `${e} at ${r}`).toBeDefined();
         }
@@ -164,6 +164,20 @@ describe("estimateFalVideoCost", () => {
     expect(estimateFalVideoCost(m, { duration: 30, audio: false, firstFrame: true, lastFrame: true })).toBeCloseTo(3);
     expect(estimateFalVideoCost(m, { duration: 5, references: true, referenceVideos: true, referenceAudios: true })).toBeCloseTo(0.5);
     expect(estimateFalVideoCost(m, { duration: 5, firstFrame: true, referenceVideos: true })).toBeUndefined();
+  });
+
+  it("Seedance 2.6: fal's token rates at a 16:9 frame, the same on all three endpoints and without sound; reference videos billed with the clip at their own rate", () => {
+    const m = video("bytedance/seedance-2.6");
+    expect(estimateFalVideoCost(m, { duration: 5, resolution: "720p" })).toBeCloseTo(2.5272); // $0.0234 per 1,000 tokens × 21,600 a second
+    expect(estimateFalVideoCost(m, { duration: 10, resolution: "1080p", firstFrame: true, lastFrame: true })).toBeCloseTo(12.4416);
+    expect(estimateFalVideoCost(m, { duration: 30, resolution: "4K", audio: false })).toBeCloseTo(60.6528);
+    expect(estimateFalVideoCost(m, { duration: 5, references: true, referenceAudios: true })).toBeCloseTo(2.5272); // images and audio are not billed
+    // With reference videos: $0.0140 per 1,000 tokens at 720p on the clip plus the videos (5 s + 10 s).
+    expect(estimateFalVideoCost(m, { duration: 5, referenceVideos: true, referenceVideoSec: 10 })).toBeCloseTo(4.536);
+    expect(estimateFalVideoCost(m, { duration: 4, resolution: "4K", references: true, referenceVideos: true, referenceVideoSec: 6 })).toBeCloseTo(12.4416);
+    // Their length unknown: no estimate.
+    expect(estimateFalVideoCost(m, { duration: 5, referenceVideos: true })).toBeUndefined();
+    expect(estimateFalVideoCost(m, { duration: 5, firstFrame: true, referenceVideos: true, referenceVideoSec: 3 })).toBeUndefined();
   });
 
   it("Muse Video 2: $0.08 a second at 720p on all three endpoints, sound included, its references not billed", () => {

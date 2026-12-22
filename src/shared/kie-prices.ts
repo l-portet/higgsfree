@@ -19,6 +19,9 @@ export const KIE_PRICES: Record<string, ListPrice> = {
   // Kling 4.5 Preview (read 17 Dec 2026): one rate on text-to-video and image-to-video, sound included ($0.044 / $0.177).
   // kie calls it a limited-time offer that follows Kling's promotional price, with no end date.
   "kling-4.5-preview": { unit: "second", amount: { "480p": 8.8, "1080p": 35.4 } },
+  // Seedance 2.6 (read 22 Dec 2026, the pricing API and `kie.ai/seedance-2-6`): no 480p, sound included; with reference
+  // videos, output plus input seconds at the lower rate.
+  "bytedance/seedance-2-6": { unit: "second", amount: { "720p": 66.5, "1080p": 167.5, "4K": 267 }, videoInputAmount: { "720p": 40.5, "1080p": 100.5, "4K": 165.5 } },
   // Read 14 Dec 2026. 4K is priced here only: neither the catalog nor OpenRouter's live list (480p to 1080p) offers it.
   "bytedance/seedance-2-5": { unit: "second", amount: { "480p": 28, "720p": 63, "1080p": 158, "4K": 251 }, videoInputAmount: { "480p": 17, "720p": 38, "1080p": 95, "4K": 155 } },
   "bytedance/seedance-2": { unit: "second", amount: { "480p": 19, "720p": 41, "1080p": 102, "4K": 208 }, videoInputAmount: { "480p": 11.5, "720p": 25, "1080p": 62, "4K": 128 } },

@@ -736,6 +736,50 @@ export const IMAGE_MODELS: ImageModel[] = [
 export const VIDEO_MODELS: VideoModel[] = [
   {
     kind: "video",
+    id: "bytedance/seedance-2.6",
+    name: "Seedance 2.6",
+    provider: "bytedance",
+    description: "ByteDance's newest, up to 30s in 4K with native audio",
+    featured: true,
+    badges: ["new"],
+    // Text to video, a first frame or a first and a last, or references (images; videos and audio on fal and kie.ai, 10
+    // of each, 30 s of each at most), never frames and references together. Sound can be turned off everywhere.
+    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, realFaces: false, mediaReferences: { videos: 10, audios: 10, maxSec: 30 } },
+    durations: { min: 4, max: 30, step: 1 },
+    defaultDuration: 5,
+    resolutions: ["720p", "1080p", "4K"],
+    defaultResolution: "720p",
+    aspectRatios: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
+    omitAspectRatioOnI2v: true,
+    // OpenRouter (pricing_skus, 22 Dec 2026): $11.7 per 1M video tokens at 720p, $12.8 at 1080p, $5.2 at 4K, the same
+    // without sound, no launch discount; 1280×720×24/1024 tokens a second at 720p (a 16:9 frame), which the live merge
+    // reads. APIMart's Gold rate is the same to the cent, so with both keys OpenRouter runs it.
+    estCostPerSecUsd: { "720p": 0.2527, "1080p": 0.6221, "4K": 1.0109 },
+    verified: false,
+    // fal (all three `active`, read 22 Dec 2026): `duration` as a string (4–30), `aspect_ratio` on text-to-video and
+    // reference-to-video (its image-to-video is always `auto`), `resolution` 720p / 1080p / `4k`, `generate_audio`; the
+    // first frame as `image_url`, the last as `end_image_url`; references as `image_urls`, `video_urls` and `audio_urls`
+    // on reference-to-video (its `task` left on `reference`). Not wired: `bitrate_mode`, `codec`, `return_last_frame`.
+    fal: {
+      textToVideo: "bytedance/seedance-2.6/text-to-video",
+      imageToVideo: "bytedance/seedance-2.6/image-to-video",
+      referenceToVideo: "bytedance/seedance-2.6/reference-to-video",
+      referenceFields: { images: "image_urls", videos: "video_urls", audios: "audio_urls" },
+      endImage: true,
+      duration: "string",
+      aspect: "always",
+      resolutions: { "720p": "720p", "1080p": "1080p", "4K": "4k" },
+      audio: "generate_audio",
+    },
+    // kie.ai (`docs.kie.ai/market/bytedance/seedance-2-6.md`, read 22 Dec 2026): Seedance 2.5's input without 480p or
+    // draft mode. APIMart (`seedance-2-6`; the dotted name is refused): 2.5's fields, a prompt always required.
+    kie: { family: "seedance", model: "bytedance/seedance-2-6" },
+    apimart: { family: "seedance", model: "seedance-2-6" },
+    // Revana (`seedance-2.6`, $0.20 a second at 720p) and Replicate (`bytedance/seedance-2.6`, official, $0.2527) list it
+    // too on 22 Dec 2026, not routed; Wivy does not.
+  },
+  {
+    kind: "video",
     id: "bytedance/seedance-2.5",
     name: "Seedance 2.5",
     revana: { model: "seedance-2.5" },

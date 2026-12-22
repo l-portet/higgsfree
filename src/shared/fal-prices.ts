@@ -19,6 +19,11 @@ export type FalPrice =
       audioUsd?: ByResolution;
       /** A limited-time rate, used up to and including `until` (YYYY-MM-DD, UTC). */
       promo?: { until: string; usd: ByResolution };
+      /**
+       * With reference videos attached: the run is billed on the clip plus the reference videos' length, at this rate
+       * (Seedance 2.6, like `ListPrice.videoInputAmount`). Absent = the reference videos are not billed.
+       */
+      videoInputUsd?: ByResolution;
     }
   | {
       unit: "image";
@@ -57,6 +62,15 @@ const KLING_V3_STANDARD: FalPrice = { unit: "second", usd: 0.084, audioUsd: 0.12
 // The US-hosted endpoints, read 14 Dec 2026 from both endpoints' pages (the same on each, with or without sound). 4K is
 // priced here only: neither the catalog nor OpenRouter's live list (480p to 1080p) offers it for Seedance 2.5.
 const SEEDANCE_2_5: FalPrice = { unit: "second", usd: { "480p": 0.2205, "720p": 0.473, "1080p": 1.164, "4K": 1.84 } };
+// Seedance 2.6 (read 22 Dec 2026, the same on all three endpoints, with or without sound): $0.0234 per 1,000 video tokens
+// at 720p, $0.0256 at 1080p, $0.0104 at 4K, with width × height × 24 / 1024 tokens a second, so $0.50544, $1.24416 and
+// $2.02176 a second for a 16:9 frame. With reference videos: $0.0140, $0.0154 and $0.0064 per 1,000 tokens on the clip
+// plus the reference videos.
+const SEEDANCE_2_6: FalPrice = {
+  unit: "second",
+  usd: { "720p": 0.50544, "1080p": 1.24416, "4K": 2.02176 },
+  videoInputUsd: { "720p": 0.3024, "1080p": 0.74844, "4K": 1.24416 },
+};
 const MINIMAX_H3: FalPrice = { unit: "second", usd: { "480p": 0.05, "768p": 0.06, "2K": 0.13, "4K": 0.16 } };
 const MINIMAX_H3_MAX: FalPrice = {
   unit: "second",
@@ -147,6 +161,9 @@ export const FAL_PRICES: Record<string, FalPrice> = {
   "fal-ai/flux/schnell": { unit: "megapixel", usd: 0.003 },
 
   // ---------- video ----------
+  "bytedance/seedance-2.6/text-to-video": SEEDANCE_2_6,
+  "bytedance/seedance-2.6/image-to-video": SEEDANCE_2_6,
+  "bytedance/seedance-2.6/reference-to-video": SEEDANCE_2_6,
   "bytedance/seedance-2.5/us/text-to-video": SEEDANCE_2_5,
   "bytedance/seedance-2.5/us/image-to-video": SEEDANCE_2_5,
   "minimax/h3/text-to-video": MINIMAX_H3,

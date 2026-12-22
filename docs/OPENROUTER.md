@@ -159,8 +159,10 @@ then Muse Video 2's `video_output_seconds_<res>` (never its `video_input_seconds
 which the app does not send), then a flat per-second price. The price with Sound off reads the without-audio SKUs
 (`duration_seconds_without_audio[_<res>]`, `video_tokens_without_audio`), a plain `duration_seconds`
 next to a with-audio one, or the resolution's own price first; it is kept (`estCostPerSecNoAudioUsd`)
-only where it is lower. Per-token SKUs (`video_tokens*`, Seedance) are converted at width ×
-height × 24 / 1024 tokens a second for a 16:9 frame. SKUs named by quality (FLUX 3.1 Video's
+only where it is lower. Per-token SKUs (`video_tokens*`, Seedance; a resolution's own rate first, as Seedance 2.6's
+`video_tokens_1080p` / `video_tokens_4k`, never the `_with_video_input` ones) are converted at width ×
+height × 24 / 1024 tokens a second for a 16:9 frame, so a wider frame (21:9 at 1080p and 4K: about 31% more pixels)
+costs more than the estimate. SKUs named by quality (FLUX 3.1 Video's
 `cents_per_second_output_high_<res>` / `_low_<res>`, and `cents_per_second_reference_*` for a run with references) are
 not read: the curated `estCostPerSecUsd` and `estCostPerSecReferenceUsd` stand. The app sends no `quality`, since
 OpenRouter says `high` is FLUX 3.1 Video's default.

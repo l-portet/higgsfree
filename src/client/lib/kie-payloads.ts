@@ -87,7 +87,9 @@ function durationsLabel(list: number[]): string {
 const ALWAYS_SOUND = new Set<KieVideoRoute["family"]>(["veo", "minimax-h3"]);
 /** Families that take style references. */
 const TAKES_REFERENCES = new Set<KieVideoRoute["family"]>(["seedance", "wan3", "happywan", "kling4", "gemini-omni12"]);
-/** How many reference videos and audio clips each family takes (the rest take none). Seedance 2.5 takes more than 2.0. */
+/** Seedance models that take 10 reference videos and 10 audio clips, and reference audio alone (2.0 takes 3, with an image or a video). */
+const SEEDANCE_WIDE_REFERENCES = new Set(["bytedance/seedance-2-5", "bytedance/seedance-2-6"]);
+/** How many reference videos and audio clips each family takes (the rest take none). Seedance 2.5 and 2.6 take more than 2.0. */
 function mediaLimits(route: KieVideoRoute): { videos: number; audios: number } {
   switch (route.family) {
     case "wan3":
@@ -95,7 +97,7 @@ function mediaLimits(route: KieVideoRoute): { videos: number; audios: number } {
     case "happywan":
       return { videos: 10, audios: 10 };
     case "seedance":
-      return route.model === "bytedance/seedance-2-5" ? { videos: 10, audios: 10 } : { videos: 3, audios: 3 };
+      return SEEDANCE_WIDE_REFERENCES.has(route.model) ? { videos: 10, audios: 10 } : { videos: 3, audios: 3 };
     case "kling4":
       return { videos: 5, audios: 0 };
     default:
@@ -199,7 +201,7 @@ export function buildKieVideoPayload(model: VideoModel, req: KieVideoParams, med
       if (last) input.last_frame_url = last;
       if (refs.length) input.reference_image_urls = refs;
       // Seedance 2.0 takes reference audio only alongside an image or a video.
-      if (refAudios.length && !refs.length && !refVideos.length && route.model !== "bytedance/seedance-2-5") throw badRequest("Takes reference audio with a reference image or video");
+      if (refAudios.length && !refs.length && !refVideos.length && !SEEDANCE_WIDE_REFERENCES.has(route.model)) throw badRequest("Takes reference audio with a reference image or video");
       if (refVideos.length) input.reference_video_urls = refVideos;
       if (refAudios.length) input.reference_audio_urls = refAudios;
       break;

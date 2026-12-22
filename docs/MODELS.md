@@ -16,8 +16,8 @@ The tables below are the curated catalog as OpenRouter listed it on 14 Oct 2026;
 [Live catalog and discovered models](#live-catalog-and-discovered-models) for what changes at
 runtime. Models that run on fal, only there or as well, are listed under [fal models](#fal-models).
 
-Curated today: 29 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 57 video models, of which 55 are offered
-(23 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 55 are [video editors](#video-editing)) and 2
+Curated today: 29 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 58 video models, of which 56 are offered
+(23 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 56 are [video editors](#video-editing)) and 2
 are hidden.
 
 **Legend**
@@ -191,6 +191,7 @@ picker's: featured first, following Higgsfield's lineup where OpenRouter has the
 
 | Model | OpenRouter slug | t2v | i2v | Last frame | Audio | Real faces | Resolutions | Durations (s) | Aspect ratios | Est. cost / second | Verified |
 |---|---|:-:|:-:|:-:|:-:|:-:|---|---|---|---|:-:|
+| **Seedance 2.6** <sub>NEW</sub> | `bytedance/seedance-2.6` | ✓ | ✓ | ✓ | ✓ | ✗ | 720p / 1080p / 4K (default 720p) | 4–30 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † | 720p $0.253 · 1080p $0.622 · 4K $1.01 | – |
 | **Seedance 2.5** <sub>NEW</sub> | `bytedance/seedance-2.5` | ✓ | ✓ | ✓ | ✓ | ✗ | 480p / 720p (default 720p) | 4–30 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † | 480p $0.103 · 720p $0.231 | ✓ |
 | **Seedance 2.0** <sub>PRO</sub> | `bytedance/seedance-2.0` | ✓ | ✓ | ✓ | ✓ | ✗ | 480p / 720p / 1080p / 4K (default 1080p) | 4–15 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16, 9:21 † | 480p $0.0673 · 720p $0.151 · 1080p $0.374 · 4K $0.778 | ✓ |
 | **Seedance 2.0 Fast** <sub>FAST</sub> | `bytedance/seedance-2.0-fast` | ✓ | ✓ | ✓ | ✓ | ✗ | 480p / 720p (default 720p) | 4–15 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16, 9:21 † | 480p $0.0404 · 720p $0.0907 | – |
@@ -265,13 +266,31 @@ reference endpoint takes up to 5 voice or music clips as `reference_audio_urls`)
 and `…/continue-video`. Revana lists it (`muse-video-2.0`, $0.10 a second) and is not routed; kie.ai, Replicate and Wivy
 do not list it on 17 Dec 2026.
 
+Seedance 2.6 (ByteDance, released 18 Dec 2026, read 22 Dec 2026) follows Seedance 2.5: text to video, a first frame, a
+first and a last, or references (images, and on fal and kie.ai up to 10 videos and 10 audio clips, 30 s of each), never
+frames and references together, 4–30 s at 720p, 1080p or 4K (no 480p, no draft mode), with sound that can be turned off
+(it costs the same), on OpenRouter, fal, kie.ai and APIMart. OpenRouter bills $11.7 per 1M video tokens at 720p, $12.8
+at 1080p and $5.2 at 4K, so $0.2527 / $0.6221 / $1.0109 a second for a 16:9 frame, with no launch discount; APIMart's
+Gold rate is the same to the cent, so with both keys OpenRouter wins the tie. kie.ai asks 66.5 / 167.5 / 267 credits a
+second ($0.3325 / $0.8375 / $1.335), and fal twice OpenRouter's token rate ($0.50544 / $1.24416 / $2.02176). kie.ai and
+fal bill reference videos with the clip, on the two lengths together at a lower rate: kie.ai 40.5 / 100.5 / 165.5
+credits a second, fal $0.0140 / $0.0154 / $0.0064 per 1,000 tokens (`videoInputUsd`). So with both keys a run with
+reference videos or audio goes to kie.ai. OpenRouter, fal and APIMart bill tokens, so 21:9 at 1080p and 4K (2520×1080,
+5040×2160) costs about 31% more than the estimate. APIMart and kie.ai need a prompt with frames too (kie.ai 3
+characters or more), so a frame without one runs on fal. Not wired: OpenRouter's video and audio inputs, the edit and
+extend tasks (`omni_reference_task_type`, fal's `task`), fal's `bitrate_mode` and `codec`, `return_last_frame` and web
+search. Revana (`seedance-2.6`, $0.20 / $0.56 / $0.85 a second, less than every routed provider) and Replicate
+(`bytedance/seedance-2.6`, official, $0.2527 a second at 720p and $1.22 at 4K) list it too and are not routed; Wivy
+does not list it on 22 Dec 2026, and ByteDance's ModelArk docs mention it (not checked). Seedance 2.6 Flash (on fal,
+Revana and Replicate) is not in the app.
+
 **Reference videos and audio** (`caps.mediaReferences`): HappyWan and HappyWan Prime (10 videos and 10 audio clips, 45 s of each),
-Wan 3.0 and Wan 3.0 Prime (5 videos and 5 audio clips, 15 s of each), Seedance 2.0, 2.0 Fast and 2.0 Mini (3 and 3, 15 s), Seedance 2.5 (10 and 10, 30 s) and Kling 4.0
+Wan 3.0 and Wan 3.0 Prime (5 videos and 5 audio clips, 15 s of each), Seedance 2.0, 2.0 Fast and 2.0 Mini (3 and 3, 15 s), Seedance 2.6 and 2.5 (10 and 10, 30 s) and Kling 4.0
 (5 videos, 30 s, no audio) take MP4 / MOV / WebM clips and MP3 / WAV audio besides reference images, never with
 frames. They run on kie.ai (docs/KIE.md): OpenRouter's `input_references` lists `video_url` and `audio_url`
 parts but documents no inline data, and the app uploads only images to APIMart (it has video and audio uploads since
 Nov 2026, not wired yet; see [APIMART.md](APIMART.md#known-gaps)). MAGI-2's (5 videos and 5 audio clips, 30 s of each)
-run on fal, uploaded to fal's storage first (`referenceFields`, [FAL.md](FAL.md#video-fields-buildfalvideopayload)).
+run on fal, and Seedance 2.6's on fal or kie.ai, uploaded to fal's storage first (`referenceFields`, [FAL.md](FAL.md#video-fields-buildfalvideopayload)).
 
 Not on OpenRouter: Gemini Omni Flash 1.1, Kling 4.0, Kling 3.0 Motion Control, FLUX.3 Max and FLUX.3 Video Draft run on fal, Kling 4.5 on fal, kie.ai and APIMart, Gemini Omni Flash 1.2 and PixVerse 6 Max on fal, kie.ai and APIMart, PixVerse V7 on fal, kie.ai, APIMart and Replicate,
 MAGI-2, which kie.ai delisted on 29 Nov 2026, on fal and APIMart (see [fal models](#fal-models)); Seedance 1.5 Pro,
@@ -600,7 +619,7 @@ what each run cost.
 |---|---|---|---|
 | Veo 3.1 / Fast / Lite | `veo-3-1` (`veo3` / `veo3_fast` / `veo3_lite`) | Nano Banana Pro | `nano-banana-pro` |
 | Kling 3.0 Pro / Standard | `kling-3.0/video` (`pro` / `std`) | Nano Banana 2 | `nano-banana-2` |
-| Seedance 2.5, 2.0, 2.0 Fast, 2.0 Mini | `bytedance/seedance-2-5`, `-2`, `-2-fast`, `-2-mini` | Nano Banana 2 Lite | `nano-banana-2-lite` |
+| Seedance 2.6, 2.5, 2.0, 2.0 Fast, 2.0 Mini | `bytedance/seedance-2-6`, `-2-5`, `-2`, `-2-fast`, `-2-mini` | Nano Banana 2 Lite | `nano-banana-2-lite` |
 | MiniMax H3 | `minimax-h3/text-to-video` / `image-to-video` | Nano Banana | `google/nano-banana` (`-edit`) |
 | HappyWan, HappyWan Prime, Wan 3.0, Wan 3.0 Prime | `happywan/video`, `happywan/video-prime`, `wan/3-0-video`, `wan/3-0-video-prime` | GPT Image 2 | `gpt-image-2-text-to-image` / `-image-to-image` |
 | Wan 2.7 | `wan/2-7-text-to-video` / `image-to-video` | FLUX.1 Kontext Pro | `flux1-kontext` (`flux-kontext-pro`) |
@@ -676,7 +695,7 @@ run cost. It takes no video input, so editing and motion control never go there.
 | Video | APIMart model | Image | APIMart model |
 |---|---|---|---|
 | Veo 3.1 / Fast / Lite (8 s) | `veo3.1-quality`, `veo3.1-fast`, `veo3.1-lite` | Nano Banana Pro | `gemini-3-pro-image-preview` |
-| Seedance 2.5, 2.0, 2.0 Fast, 2.0 Mini, 1.5 Pro (only here) | `seedance-2.5`, `seedance-2.0`, `-fast`, `-mini`, `seedance-1-5-pro` | Nano Banana 2 | `gemini-3.1-flash-image-preview` |
+| Seedance 2.6, 2.5, 2.0, 2.0 Fast, 2.0 Mini, 1.5 Pro (only here) | `seedance-2-6`, `seedance-2.5`, `seedance-2.0`, `-fast`, `-mini`, `seedance-1-5-pro` | Nano Banana 2 | `gemini-3.1-flash-image-preview` |
 | MiniMax H3, H3 Max, Hailuo 2.3 | `MiniMax-H3`, `MiniMax-H3-Max`, `MiniMax-Hailuo-2.3` | Nano Banana 2 Lite | `gemini-3.1-flash-lite-image-ext` |
 | HappyWan, HappyWan Prime, Wan 3.0, Prime, 2.7, 2.6 | `happywan`, `happywan-prime`, `wan3.0-video`, `wan3.0-video-prime`, `wan2.7`, `wan2.6` | Nano Banana | `gemini-2.5-flash-image-preview` |
 | Kling 4.5, Kling 4.0, Kling 3.0 Pro / Standard, Kling O1 | `kling-v4.5-preview`, `kling-v4`, `kling-v3` (`pro` / `std`), `kling-video-o1` | GPT Image 2, 2.6 (only here), 2.6 Flare, 2.6 Sunburst | `gpt-image-2`, `gpt-image-2.6`, `gpt-image-2.6-flare`, `gpt-image-2.6-sunburst` |
@@ -694,7 +713,8 @@ FLUX Video Edit cost the same on both, so Settings decides), and Settings decide
 images (OpenRouter by default); with one key, that provider does. The price next to Generate shows who
 runs it, and hovering it compares the two ([FAL.md](FAL.md#which-provider-runs-a-model)). The options are the same
 whoever runs them (OpenRouter's live values for video, the curated ones for images), mapped onto
-fal's fields. Style references are sent to fal only for FLUX 3.1 Video and Muse Video 2, on their reference endpoints.
+fal's fields. Style references are sent to fal only for FLUX 3.1 Video, Muse Video 2 and Seedance 2.6, on their reference
+endpoints.
 Muse Video 2's first frame runs on fal only (OpenRouter takes none for it).
 
 - **Nano Banana Pro**: `fal-ai/nano-banana-pro` · `fal-ai/nano-banana-pro/edit`; `image_urls`,
@@ -756,6 +776,15 @@ Muse Video 2's first frame runs on fal only (OpenRouter takes none for it).
   ($0.2205 / $0.473 per second at 480p / 720p, with or without sound, read 14 Dec 2026; fal's $1.164 at 1080p
   and $1.84 at 4K are in `FAL_PRICES` too, though the app sends fal only 480p / 720p and offers no 4K for
   Seedance 2.5); `…/us/reference-to-video` is not used, so fal gets no style references for it.
+- **Seedance 2.6**: `bytedance/seedance-2.6/text-to-video` · `…/image-to-video` · `…/reference-to-video` (all `active`,
+  read 22 Dec 2026; no `/us` endpoints); `duration` as a string (4–30), `aspect_ratio` on text-to-video and
+  reference-to-video (image-to-video is always `auto`), `resolution` 720p / 1080p / `4k`, `generate_audio`, the first
+  frame as `image_url`, the last as `end_image_url` (the prompt optional with a frame), and on `…/reference-to-video`
+  images, videos and audio as `image_urls`, `video_urls` and `audio_urls` (`referenceFields`; the videos and audio
+  uploaded to fal's storage first), its `task` left on `reference`. `bitrate_mode`, `codec`, `output_format` and
+  `return_last_frame` are left at fal's defaults. $0.0234 / $0.0256 / $0.0104 per 1,000 tokens at 720p / 1080p / 4K
+  on all three, with or without sound, $0.0140 / $0.0154 / $0.0064 on the clip plus the reference videos: twice
+  OpenRouter's rates, so with both keys OpenRouter runs what it takes.
 - **MiniMax H3**: `minimax/h3/text-to-video` · `…/image-to-video`; `duration` as a number,
   `aspect_ratio` for text-to-video, `resolution: "2K"`, `end_image_url`. The audio toggle is not sent.
 - **MiniMax H3 Max**: `minimax/h3-max/text-to-video` · `…/image-to-video`; as H3, with `resolution`

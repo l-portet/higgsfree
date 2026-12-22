@@ -64,6 +64,8 @@ export interface FalVideoEstimate extends Omit<FalVideoParams, "prompt"> {
   /** Reference videos / audio are attached: they go there too where the route's `referenceFields` name them (MAGI-2). */
   referenceVideos?: boolean;
   referenceAudios?: boolean;
+  /** How long the reference videos run together, when known: Seedance 2.6 bills them with the clip (`videoInputUsd`). */
+  referenceVideoSec?: number;
   /** Motion control and video editing: the input video's length, which sets the clip's. Unknown: no estimate. */
   videoSec?: number;
   /** Upscalers: the input video's size, when known. */
@@ -104,6 +106,11 @@ export function estimateFalVideoCost(model: VideoModel, req: FalVideoEstimate, n
   if (!seconds) return undefined;
   // The resolution sent, or, when fal takes none, the one the model renders at.
   const res = payload.params.resolution ?? (req.resolution && model.resolutions.includes(req.resolution) ? req.resolution : model.defaultResolution);
+  // Reference videos billed with the clip, at their own rate (Seedance 2.6): no estimate while their length is unknown.
+  if (req.referenceVideos && price.videoInputUsd !== undefined) {
+    const rate = at(price.videoInputUsd, res);
+    return rate === undefined || req.referenceVideoSec === undefined ? undefined : rate * (seconds + req.referenceVideoSec);
+  }
   const promo = price.promo && now.toISOString().slice(0, 10) <= price.promo.until ? price.promo.usd : undefined;
   const base = at(promo ?? price.usd, res);
   // Audio is on unless it was turned off: fal's endpoints default to it.

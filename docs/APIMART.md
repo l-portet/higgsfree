@@ -52,7 +52,7 @@ returns a task id, the task url polled until the result urls are there.
 | Family | Models (catalog → APIMart) | Fields | Refuses |
 |---|---|---|---|
 | `veo` | Veo 3.1, Fast, Lite → `veo3.1-quality`, `veo3.1-fast`, `veo3.1-lite` | `duration: 8`, `aspect_ratio`, `resolution` 720p / 1080p / `4k`, frames as `image_urls` [first, last] with `generation_type: "frame"` | other durations, sound off (always on), frames on Lite |
-| `seedance` | Seedance 2.5, 2.0, 2.0 Fast, 2.0 Mini → `seedance-2.5`, `seedance-2.0`, `-fast`, `-mini` | `size` (`adaptive` when no ratio is sent), `resolution` (`4k`), `duration`, `generate_audio`, `image_with_roles` (`first_frame`, `last_frame`, `reference_image`) | frames and references together |
+| `seedance` | Seedance 2.6, 2.5, 2.0, 2.0 Fast, 2.0 Mini → `seedance-2-6` (the dotted name is refused), `seedance-2.5`, `seedance-2.0`, `-fast`, `-mini` | `size` (`adaptive` when no ratio is sent), `resolution` (`4k`; 2.6: 720p / 1080p / `4k` only), `duration`, `generate_audio`, `image_with_roles` (`first_frame`, `last_frame`, `reference_image`) | frames and references together, an empty prompt (2.5 and 2.6: with frames too) |
 | `seedance15` | Seedance 1.5 Pro → `seedance-1-5-pro` (APIMart only) | `aspect_ratio` (16:9 with frames), `resolution`, `duration` 4–12, `audio`, `image_urls` [first, last] | references, an empty prompt |
 | `minimax-h3` | MiniMax H3, H3 Max → `MiniMax-H3`, `MiniMax-H3-Max` | `resolution` `2K` / `768P` / `480P` / `1080P`, `duration`, `aspect_ratio` (text-to-video), `first_frame_image`, `last_frame_image` | sound off on H3, an empty prompt |
 | `hailuo23` | Hailuo 2.3 → `MiniMax-Hailuo-2.3` | `resolution` 768p / 1080p, `duration` 6 / 10, `first_frame_image` | 10 s at 1080p |
@@ -196,9 +196,9 @@ OpenRouter and Replicate have a price, and fal comes before APIMart in the catal
 ## Cost estimates
 
 `APIMART_PRICES` (`src/shared/apimart-prices.ts`) has APIMart's price in USD for every model a route sends to,
-from its public catalog on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, MAGI-2 on 27 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec, PixVerse V7 on 15 Dec, Kling 4.5 on 16 Dec); a test checks every route is priced and every price is used. They are
+from its public catalog on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, MAGI-2 on 27 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec, PixVerse V7 on 15 Dec, Kling 4.5 on 16 Dec, Seedance 2.6 on 22 Dec); a test checks every route is priced and every price is used. They are
 the **Gold tier**, the "current price" APIMart shows (80% of its list price; 65% for Seedream 5.5; 90% for Kling 4.5; the list price
-itself for MAGI-2): a Platinum or Diamond account pays 5–10% less. A price is per second (one rate or per resolution, a higher one with sound for
+itself for MAGI-2 and Seedance 2.6): a Platinum or Diamond account pays 5–10% less. A price is per second (one rate or per resolution, a higher one with sound for
 Kling 3.0 and PixVerse 6 and 6 Max, the same for PixVerse V7), per clip (Veo, 8 s; Gemini Omni Flash 1.1 by length), or per image (by size; Seedream 5.5
 also bills each reference image). The shared estimator (`list-pricing.ts`) prices the payload the run would send.
 
@@ -220,6 +220,13 @@ less: a 3 s clip is the same price (under half a cent apart), so fal, first in t
 4 s fal is the cheaper. So with both keys fal runs every 1080p clip and APIMart every 480p one; without a fal key (or
 when picked) APIMart runs 1080p too. With a kie.ai key, kie.ai runs what it takes instead: it is cheaper at both
 resolutions ($0.044 / $0.177 a second, [KIE.md](KIE.md#cost-estimates)).
+
+Seedance 2.6 (`seedance-2-6`, read 22 Dec 2026 from the catalog and
+`api.apimart.ai/api/pricing/model?model=seedance-2-6`) costs $0.25272 / $0.62208 / $1.01088 a second at 720p / 1080p /
+4K, with or without sound. Gold pays the list price (no member discount on it yet), which is OpenRouter's to the cent:
+with both keys the tie goes to OpenRouter, and without an OpenRouter key APIMart runs it (kie.ai asks $0.3325 at 720p,
+fal $0.50544). Its `-input` rates (a reference video billed with the clip) are not used: APIMart gets no reference
+video. Its doc page says a prompt is always required, and that the dotted name `seedance-2.6` is not supported.
 
 The exceptions are Gemini Omni Flash 1.2 (`gemini-omni-1.2-flash`) and GPT Image 2.6 (`gpt-image-2.6`), which
 neither the catalog nor their model pages priced on 30 Oct 2026, and GPT Image 2.6 Flare (`gpt-image-2.6-flare`) and Sunburst (`gpt-image-2.6-sunburst`),

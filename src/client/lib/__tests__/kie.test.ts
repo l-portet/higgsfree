@@ -160,6 +160,27 @@ describe("buildKieVideoPayload", () => {
     expect(() => buildKieVideoPayload(m, { prompt: "", duration: 5 }, {})).toThrow("3 characters");
   });
 
+  it("Seedance 2.6: Seedance 2.5's fields under `bytedance/seedance-2-6`, 720p to `4k`, 10 reference videos and audio clips, audio alone too, no 480p", () => {
+    const m = video("bytedance/seedance-2.6");
+    expect(buildKieVideoPayload(m, { prompt: "a red kite", duration: 30, aspectRatio: "21:9", resolution: "4K", audio: false }, {})).toEqual({
+      model: "bytedance/seedance-2-6",
+      input: { prompt: "a red kite", generate_audio: false, resolution: "4k", duration: 30, aspect_ratio: "21:9" },
+      priceKey: "bytedance/seedance-2-6",
+      params: { duration: 30, resolution: "4K", aspectRatio: "21:9", audio: false },
+    });
+    expect(buildKieVideoPayload(m, { prompt: "slow push in", duration: 4, aspectRatio: "9:16" }, { firstFrame: "https://a", lastFrame: "https://b" }).input).toEqual({
+      prompt: "slow push in", generate_audio: true, resolution: "720p", duration: 4, aspect_ratio: "adaptive", first_frame_url: "https://a", last_frame_url: "https://b",
+    });
+    const media = { references: ["https://i"], referenceVideos: Array(10).fill("https://v"), referenceAudios: Array(10).fill("https://a") };
+    expect(buildKieVideoPayload(m, { prompt: "a fox", duration: 5 }, media).input).toMatchObject({
+      reference_image_urls: ["https://i"], reference_video_urls: media.referenceVideos, reference_audio_urls: media.referenceAudios,
+    });
+    expect(buildKieVideoPayload(m, { prompt: "a fox", duration: 5 }, { referenceAudios: ["https://a"] }).input).toMatchObject({ reference_audio_urls: ["https://a"] });
+    expect(() => buildKieVideoPayload(m, { prompt: "a fox", duration: 5 }, { referenceVideos: Array(11).fill("https://v") })).toThrow("up to 10 reference videos");
+    expect(() => buildKieVideoPayload(m, { prompt: "a fox", duration: 5 }, { firstFrame: "https://a", referenceAudios: ["https://a"] })).toThrow("not both");
+    expect(() => buildKieVideoPayload(m, { prompt: "p", duration: 5 }, {})).toThrow("3 characters");
+  });
+
   it("splits text- and image-to-video models, and keeps the ratio for text-to-video only", () => {
     const h3 = video("minimax/hailuo-3");
     expect(buildKieVideoPayload(h3, { prompt: "p", duration: 6, aspectRatio: "21:9" }, {})).toMatchObject({ model: "minimax-h3/text-to-video", input: { aspect_ratio: "21:9", resolution: "2K" } });
@@ -267,6 +288,12 @@ describe("buildKieVideoPayload", () => {
     // Audio alone costs nothing extra; a reference video of unknown length leaves the run unpriced.
     expect(estimateKieVideoCost(video("alibaba/wan-3.0"), { duration: 5, resolution: "720p", referenceAudios: true })).toBeCloseTo(16 * 5 * 0.005);
     expect(estimateKieVideoCost(video("alibaba/wan-3.0"), { duration: 5, resolution: "720p", referenceVideos: true })).toBeUndefined();
+    // Seedance 2.6: 66.5 / 167.5 / 267 credits a second, 40.5 / 100.5 / 165.5 with a video input (on 5 + 10 s here).
+    const sd26 = video("bytedance/seedance-2.6");
+    expect(estimateKieVideoCost(sd26, { prompt: "a fox", duration: 5, resolution: "720p" })).toBeCloseTo(66.5 * 5 * 0.005);
+    expect(estimateKieVideoCost(sd26, { prompt: "a fox", duration: 10, resolution: "4K", audio: false, firstFrame: true })).toBeCloseTo(267 * 10 * 0.005);
+    expect(estimateKieVideoCost(sd26, { prompt: "a fox", duration: 5, resolution: "1080p", referenceVideos: true, referenceVideoSec: 10 })).toBeCloseTo(100.5 * 15 * 0.005);
+    expect(estimateKieVideoCost(sd26, { prompt: "a fox", duration: 5, resolution: "720p", references: true, referenceAudios: true })).toBeCloseTo(66.5 * 5 * 0.005);
   });
 
   it("video editing: the source video and the resolution, nothing else", () => {

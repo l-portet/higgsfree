@@ -13,6 +13,9 @@ export const APIMART_PRICES: Record<string, ListPrice> = {
   "veo3.1-quality": { unit: "video", amount: { "720p": 1, "1080p": 1, "4K": 1.5 } },
   "veo3.1-fast": { unit: "video", amount: { "720p": 0.14, "1080p": 0.14, "4K": 0.64 } },
   "veo3.1-lite": { unit: "video", amount: { "720p": 0.07, "1080p": 0.07, "4K": 0.57 } },
+  // Read 22 Dec 2026 (the catalog and `api.apimart.ai/api/pricing/model?model=seedance-2-6`): Gold pays the list price
+  // (no member discount yet), OpenRouter's to the cent. Its `-input` rates are not used: APIMart gets no reference video.
+  "seedance-2-6": { unit: "second", amount: { "720p": 0.25272, "1080p": 0.62208, "4K": 1.01088 } },
   // Read 14 Dec 2026 (the catalog and `api.apimart.ai/api/pricing/model?model=seedance-2.5`). 4K is priced here only:
   // neither the catalog nor OpenRouter's live list (480p to 1080p) offers it for Seedance 2.5.
   "seedance-2.5": { unit: "second", amount: { "480p": 0.09608, "720p": 0.216, "1080p": 0.5346, "4K": 0.86088 } },

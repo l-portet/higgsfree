@@ -194,6 +194,34 @@ describe("kie.ai videos", () => {
     await waitFor(completed(g.id));
   });
 
+  it("Seedance 2.6 with a reference video and every key: kie.ai bills the clip and the video at its lower rate, under fal's, so it runs it; text alone goes to OpenRouter", async () => {
+    setStoredKey("test-key");
+    setStoredFalKey(FAL_KEY);
+    setProviderKey("kie", KIE_KEY);
+    setProviderKey("apimart", APIMART_KEY);
+    const clip = (await api.uploadVideo(new Blob([MP4], { type: "video/mp4" }))).media.id;
+    // 5 s at 1080p plus the 5 s video: $5.025 on kie.ai (100.5 credits a second on 10 s), $7.48 on fal; OpenRouter and APIMart take none.
+    const g = await video({ model: "bytedance/seedance-2.6", prompt: "the dog from video 1 runs", resolution: "1080p", aspectRatio: "16:9", referenceVideos: [clip] });
+    expect(g).toMatchObject({ provider: "kie", inputs: { referenceVideos: [clip] }, params: { duration: 5, resolution: "1080p", aspectRatio: "16:9", audio: true } });
+    expect(mock.kie("/api/v1/jobs/createTask")[0]?.body).toEqual({
+      model: "bytedance/seedance-2-6",
+      input: {
+        prompt: "the dog from video 1 runs",
+        generate_audio: true,
+        resolution: "1080p",
+        duration: 5,
+        aspect_ratio: "16:9",
+        reference_video_urls: [expect.stringMatching(/^https:\/\/tempfile\.redpandaai\.co\/higgsfree\/up-\d\.mp4$/)],
+      },
+    });
+    expect(mock.fal("/bytedance/seedance-2.6/reference-to-video")).toHaveLength(0);
+    await waitFor(completed(g.id));
+    // Text alone: OpenRouter and APIMart tie at $1.26 (the first in the catalog's order runs it), kie.ai asks $1.66.
+    expect((await video({ model: "bytedance/seedance-2.6", resolution: "720p", aspectRatio: "16:9" })).provider).toBe("openrouter");
+    expect(mock.kie("/api/v1/jobs/createTask")).toHaveLength(1);
+    expect(mock.apimart("/v1/videos/generations")).toHaveLength(0);
+  });
+
   it("a task kie fails ends with kie's message; a refused task is a 400 and nothing is left running", async () => {
     setProviderKey("kie", KIE_KEY);
     const g = await video({ prompt: "KIE_FAIL" });
