@@ -43,7 +43,7 @@ export const SITE_PAGES: SitePage[] = [
     path: "/pay-per-clip",
     title: "What one AI video clip costs, with no subscription",
     blurb: "What one clip of the main video models costs when you pay the provider per clip, compared across providers.",
-    updated: "2026-12-21",
+    updated: "2026-12-24",
     changeFrequency: "weekly",
     priority: 0.7,
   },

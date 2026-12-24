@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findVideoModel } from "@shared/models";
-import { CLIP_TABLES, clipPriceTables, columnRange, findTable } from "../clip-prices";
+import { cheapestProviders, CLIP_TABLES, clipPriceTables, columnRange, findTable } from "../clip-prices";
 import type { LiveVideoSpec } from "../openrouter";
 
 const NOW = new Date("2026-12-02T12:00:00Z");
@@ -37,6 +37,13 @@ describe("clip price tables", () => {
     const t = findTable(clipPriceTables(undefined, NOW), "kling45");
     expect(t.rows.map((r) => r.provider)).toEqual(["fal", "kie", "apimart"]);
     for (const r of t.rows) expect(r.cells[1]).toBeCloseTo(2 * (r.cells[0] as number), 5);
+  });
+
+  it("prices Seedance 2.6 on the four providers that run it, and calls OpenRouter and APIMart a tie", () => {
+    const t = findTable(clipPriceTables(undefined, NOW), "seedance26");
+    expect(t.rows.map((r) => r.provider)).toEqual(["openrouter", "fal", "kie", "apimart"]);
+    for (const c of t.columns) expect(cheapestProviders(t, c.key), c.key).toEqual(["openrouter", "apimart"]);
+    expect(cheapestProviders(t, "nope")).toEqual([]);
   });
 
   it("reports a column's range across providers", () => {

@@ -4,7 +4,7 @@ import { PriceTable } from "@/components/content/PriceTable";
 import { Article, H1, H2, List, Note, P, Strong, TextLink } from "@/components/content/Prose";
 import { GuideLinks } from "@/components/content/About";
 import { Page } from "@/components/layout/Page";
-import { columnRange, findTable } from "@/lib/clip-prices";
+import { cheapestProviders, columnRange, findTable } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
 import { PROVIDER_NAME } from "@/lib/providers";
 import { card } from "../meta";
@@ -15,7 +15,7 @@ export const dynamic = "force-static";
 
 const TITLE = "What one AI video clip costs, with no subscription";
 const DESCRIPTION =
-  "Per-clip prices for Veo 3.1, Kling 4.5, Kling 3.0 and Seedance 2.5 on OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance and Replicate. Pay the provider per clip, at its own price.";
+  "Per-clip prices for Seedance 2.6 and 2.5, Kling 4.5 and 3.0, and Veo 3.1 on OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance and Replicate. Pay the provider per clip, at its own price.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -34,8 +34,10 @@ export default async function PayPerClipPage() {
   const seedance = findTable(tables, "seedance");
   const date = formatPriceDate(pricedAt);
   const kling45Keys = kling45.rows.map((r) => PROVIDER_NAME[r.provider]);
-  const kling45Low = columnRange(kling45, "5s")?.min;
-  const kling45Cheapest = kling45.rows.filter((r) => typeof r.cells[0] === "number" && r.cells[0] === kling45Low).map((r) => PROVIDER_NAME[r.provider]);
+  const kling45Cheapest = cheapestProviders(kling45, "5s").map((p) => PROVIDER_NAME[p]);
+  const seedance26 = findTable(tables, "seedance26");
+  const seedance26Keys = seedance26.rows.map((r) => PROVIDER_NAME[r.provider]);
+  const seedance26Cheapest = cheapestProviders(seedance26, "720").map((p) => PROVIDER_NAME[p]);
 
   return (
     <Page>
@@ -44,7 +46,8 @@ export default async function PayPerClipPage() {
         <P className="mt-4">
           An 8-second Veo 3.1 Fast clip at 720p with sound costs {range(columnRange(veo, "fast-720"))}, depending on which provider runs it. A 5-second Kling 4.5
           clip at 1080p costs {range(columnRange(kling45, "5s"))}, a 5-second Kling 3.0 Standard clip at 720p without sound{" "}
-          {range(columnRange(kling, "std-silent"))}, and a 5-second Seedance 2.5 clip at 720p with sound {range(columnRange(seedance, "720"))}.
+          {range(columnRange(kling, "std-silent"))}. A 5-second clip at 720p with sound costs {range(columnRange(seedance26, "720"))} with Seedance 2.6 and{" "}
+          {range(columnRange(seedance, "720"))} with Seedance 2.5.
         </P>
         <P>
           These are the providers&apos; own list prices, per clip, with no monthly plan. higgsfree shows them side by side before you generate, then runs each clip
@@ -64,7 +67,10 @@ export default async function PayPerClipPage() {
             Each figure is the provider&apos;s list price for that exact clip (length, resolution, sound), from the same price tables higgsfree uses to pick a
             provider. The composer shows the same numbers next to Generate.
           </li>
-          <li>kie.ai prices in credits; one credit is $0.005. OpenRouter and ByteDance price Seedance by video tokens, and the figure is what that clip comes to.</li>
+          <li>kie.ai prices in credits; one credit is $0.005. OpenRouter and ByteDance price Seedance by video tokens, as fal does for Seedance 2.6, and the figure is what a 16:9 clip comes to.</li>
+          <li>
+            Revana and Replicate list Seedance 2.6 too (read 22 December 2026), but higgsfree doesn&apos;t run it there yet, so they are not in its table.
+          </li>
           <li>
             APIMart&apos;s figures are the price its site shows (its Gold tier). An account on another tier may pay a different rate; after each run, higgsfree
             records what was actually charged.
@@ -105,6 +111,17 @@ export default async function PayPerClipPage() {
                   A 5-second clip at 1080p costs {range(columnRange(kling45, "5s"))} and a 10-second one {range(columnRange(kling45, "10s"))}, depending on the
                   provider. {kling45Cheapest.join(" and ")} {kling45Cheapest.length === 1 ? "has" : "have"} the lowest price in the table above. In higgsfree,
                   Kling 4.5 makes clips of 3 to 45 seconds and needs a {kling45Keys.slice(0, -1).join(", ")} or {kling45Keys.at(-1)} key.
+                </p>
+              ),
+            },
+            {
+              q: "How much does a Seedance 2.6 clip cost?",
+              a: (
+                <p>
+                  A 5-second clip with sound costs {range(columnRange(seedance26, "720"))} at 720p, {range(columnRange(seedance26, "1080"))} at 1080p and{" "}
+                  {range(columnRange(seedance26, "4k"))} at 4K, depending on the provider. {seedance26Cheapest.join(" and ")}{" "}
+                  {seedance26Cheapest.length === 1 ? "has" : "have"} the lowest 720p price in the table above. In higgsfree, Seedance 2.6 makes clips of 4 to 30
+                  seconds and needs a key from {seedance26Keys.slice(0, -1).join(", ")} or {seedance26Keys.at(-1)}.
                 </p>
               ),
             },

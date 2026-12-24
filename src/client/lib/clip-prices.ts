@@ -97,6 +97,17 @@ export const CLIP_TABLES: ClipTableSpec[] = [
     ],
   },
   {
+    // Sound does not change the price on any provider that runs it.
+    id: "seedance26",
+    title: "Seedance 2.6",
+    caption: "5-second clip, with sound",
+    columns: [
+      { key: "720", label: "720p", clip: { model: "bytedance/seedance-2.6", duration: 5, resolution: "720p", audio: true } },
+      { key: "1080", label: "1080p", clip: { model: "bytedance/seedance-2.6", duration: 5, resolution: "1080p", audio: true } },
+      { key: "4k", label: "4K", clip: { model: "bytedance/seedance-2.6", duration: 5, resolution: "4K", audio: true } },
+    ],
+  },
+  {
     id: "seedance",
     title: "Seedance 2.5",
     caption: "5-second clip at 720p, with sound",
@@ -152,6 +163,13 @@ export function columnRange(table: ClipTable, key: string): { min: number; max: 
   if (i < 0) return undefined;
   const prices = table.rows.map((r) => r.cells[i]).filter((c): c is number => typeof c === "number");
   return prices.length > 0 ? { min: Math.min(...prices), max: Math.max(...prices) } : undefined;
+}
+
+/** Who has the lowest price in one column. Prices less than half a cent apart count as a tie, as in `PriceTable`. */
+export function cheapestProviders(table: ClipTable, key: string): ProviderId[] {
+  const min = columnRange(table, key)?.min;
+  if (min === undefined) return [];
+  return table.rows.filter((r) => (cellPrice(table, key, r.provider) ?? Infinity) - min < 0.005).map((r) => r.provider);
 }
 
 /** One provider's price in one column, when it has one. */
