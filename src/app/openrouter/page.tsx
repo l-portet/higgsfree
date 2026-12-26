@@ -5,6 +5,7 @@ import { Faq } from "@/components/content/Faq";
 import { clipPhrase, clipText, ModelTable, priceText } from "@/components/content/ModelTable";
 import { Article, H1, H2, List, Note, P, Strong, TextLink } from "@/components/content/Prose";
 import { Page } from "@/components/layout/Page";
+import { HIGGSFIELD_API_DATE, HIGGSFIELD_API_URL } from "@/lib/higgsfield";
 import { editorRows, exampleNames, GUIDE_EXAMPLES, GUIDE_MODELS, imageRows, videoRows } from "@/lib/model-guides";
 import { PREVIEW_IMAGE_MODEL, PROMPT_EDITOR_MODEL, RECREATE_MODEL } from "@/lib/prompt-editor";
 import { card } from "../meta";
@@ -38,6 +39,8 @@ export default async function OpenRouterPage() {
   const veoFast = videos?.find((r) => r.id === GUIDE_MODELS.veoFast);
   const imageExamples = exampleNames(images ?? [], GUIDE_EXAMPLES.image).join(", ");
   const videoExamples = exampleNames(videos ?? [], GUIDE_EXAMPLES.video).join(", ");
+  /** Said only when both catalogs were read and neither lists a model of Higgsfield's. */
+  const noHiggsfield = !!live.image && !!live.video && ![...live.image, ...live.video].some((m) => m.id.startsWith("higgsfield"));
 
   return (
     <Page>
@@ -123,6 +126,22 @@ export default async function OpenRouterPage() {
           in one picture with {PREVIEW_IMAGE_MODEL.name}, or watch a clip you drop in and write the prompt that recreates it with {RECREATE_MODEL.name}. Each
           shows what it costs.
         </P>
+
+        <H2>Can you use an OpenRouter key with Higgsfield?</H2>
+        <P>
+          Higgsfield&apos;s help page and API docs describe no way to. Its studio runs on a Higgsfield account and plan. Its API, for developers, runs on
+          a Higgsfield API key and a separate prepaid balance.
+          {noHiggsfield ? " OpenRouter's image and video catalogs list no Higgsfield models either." : ""}
+        </P>
+        <P>
+          If you have OpenRouter credits and want that kind of studio, higgsfree is an independent, open-source one that takes your OpenRouter key
+          {videoExamples ? `, with ${videoExamples} and more` : ""}. It doesn&apos;t have Higgsfield&apos;s own models and tools, such as Soul and Cinema. See{" "}
+          <TextLink href="/higgsfield-alternative">how higgsfree compares with Higgsfield</TextLink>.
+        </P>
+        <Note>
+          From Higgsfield&apos;s <TextLink href={HIGGSFIELD_API_URL}>help page on its API</TextLink> and its API docs, read {HIGGSFIELD_API_DATE}. higgsfree
+          is not affiliated with Higgsfield or OpenRouter.
+        </Note>
 
         <H2>Questions</H2>
         <Faq

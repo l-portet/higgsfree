@@ -17,6 +17,14 @@ export const HIGGSFIELD_SOURCE_DATE = "25 December 2026";
 export const HIGGSFIELD_TERMS_URL = "https://higgsfield.ai/terms-of-use-agreement";
 export const HIGGSFIELD_TERMS_DATE = "16 December 2026";
 
+/**
+ * Higgsfield's help page on its API for developers ("Updated Dec 26, 2026"), read on the date below: a product apart from
+ * the plans, on its own Higgsfield API key and a prepaid balance in US dollars; plan credits don't apply to it. Neither that
+ * page, Higgsfield's API docs (docs.higgsfield.ai) nor pricing.md mentions OpenRouter. Used on /openrouter.
+ */
+export const HIGGSFIELD_API_URL = "https://higgsfield.ai/creator-hub/help-center/integrations/what-is-the-higgsfield-api";
+export const HIGGSFIELD_API_DATE = "26 December 2026";
+
 export interface HiggsfieldPlan {
   plan: string;
   price: string;

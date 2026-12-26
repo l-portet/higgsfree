@@ -74,8 +74,8 @@ export const SITE_PAGES: SitePage[] = [
   {
     path: "/openrouter",
     title: "Use your OpenRouter credits to make AI images and videos, without code",
-    blurb: "Paste an OpenRouter key and run image and video models from a normal interface, billed to your OpenRouter balance.",
-    updated: "2026-12-03",
+    blurb: "Paste an OpenRouter key and run image and video models from a normal interface, billed to your OpenRouter balance. Also answers whether an OpenRouter key works with Higgsfield.",
+    updated: "2026-12-26",
     changeFrequency: "weekly",
     priority: 0.6,
     guide: true,
