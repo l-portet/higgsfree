@@ -93,11 +93,12 @@ export default async function PayPerClipPage() {
         <H2>When a subscription is the better deal</H2>
         <P>
           If you generate a lot, a plan can cost less per clip, and some plans include unlimited generations on selected models: Higgsfield&apos;s paid plans
-          do, on higgsfield.ai only. Paying per clip wins when you make a few clips a month, or when your usage swings, because subscription credits usually
-          expire. Higgsfield&apos;s pricing page says &ldquo;Subscription credits do not roll over and expire at the end of each credit cycle.&rdquo;
+          do, on higgsfield.ai and through its MCP in Claude and ChatGPT. Paying per clip wins when you make a few clips a month, or when your usage swings,
+          because subscription credits usually expire. Higgsfield&apos;s pricing page says &ldquo;Subscription credits do not roll over and expire at the end of
+          each credit cycle.&rdquo;
         </P>
         <Note>
-          Source: <TextLink href="https://higgsfield.ai/pricing">higgsfield.ai/pricing</TextLink>, US prices, read 17 December 2026. See also{" "}
+          Source: <TextLink href="https://higgsfield.ai/pricing">higgsfield.ai/pricing</TextLink>, US prices, read 27 December 2026. See also{" "}
           <TextLink href="/higgsfield-alternative">higgsfree and Higgsfield compared</TextLink>.
         </Note>
 

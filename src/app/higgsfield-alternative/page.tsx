@@ -62,7 +62,7 @@ const ROWS: { label: string; higgsfree: string; higgsfield: string }[] = [
   {
     label: "Unlimited generations",
     higgsfree: "No",
-    higgsfield: "On selected models with paid plans, on higgsfield.ai only (not in its MCP, CLI, Canvas or Supercomputer)",
+    higgsfield: "On selected models with paid plans, on higgsfield.ai and through its MCP in Claude and ChatGPT (not in its CLI, Canvas or Supercomputer)",
   },
   { label: "Own models and tools", higgsfree: "No: higgsfree runs other companies' models", higgsfield: "Yes: Soul, Cinema, Genjutsu and more" },
   { label: "Account", higgsfree: "None. Your keys stay in your browser.", higgsfield: "Required" },
@@ -326,7 +326,7 @@ export default async function HiggsfieldAlternativePage() {
             <Strong>You want Higgsfield&apos;s own models and tools</Strong>, such as Soul, Cinema and Genjutsu. higgsfree doesn&apos;t have them.
           </li>
           <li>
-            <Strong>You generate a lot.</Strong> Paid plans make selected models unlimited on higgsfield.ai, and a heavy month can cost less than paying per clip.
+            <Strong>You generate a lot.</Strong> Paid plans make selected models unlimited, and a heavy month can cost less than paying per clip.
           </li>
           <li>
             <Strong>You work in a team</Strong> and want seats, shared billing and one library across devices. higgsfree keeps each library in one browser.

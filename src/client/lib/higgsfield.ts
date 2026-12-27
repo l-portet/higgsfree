@@ -1,15 +1,16 @@
 /**
- * Higgsfield's US plans, from higgsfield.ai/pricing (its `pricing.md`, "Last updated: 2026-12-25"), read 25 December
- * 2026. The yearly price of Ultra's 9,000-credit size is $115/mo ($1,380) again, as on 14 and 18 December; it was $119
- * ($1,428) on 16 and 23 December. Every other price and all credits stayed the same. The rendered page can show another region's plans (a
+ * Higgsfield's US plans, from higgsfield.ai/pricing (its `pricing.md`, "Last updated: 2026-12-27"), read 27 December
+ * 2026: prices and credits as on 25 December. The yearly price of Ultra's 9,000-credit size is $115/mo ($1,380), as on 14
+ * and 18 December; it was $119 ($1,428) on 16 and 23 December. Unlimited and free generations now also work through
+ * Higgsfield's MCP (/higgsfield-alternative and /pay-per-clip say so). The rendered page can show another region's plans (a
  * different Starter): pricing.md is the US record. Higgsfield reprices often (6, 10, 12, 14, 16, 18, 23 and 25 December):
  * re-read the page before changing anything here. Shown on /higgsfield-alternative and in the welcome dialog; the home page's
  * "Is Higgsfield free?" answer uses the Free plan and Starter (a change to either also changes that page's text).
  */
-export const HIGGSFIELD_SOURCE_DATE = "25 December 2026";
+export const HIGGSFIELD_SOURCE_DATE = "27 December 2026";
 
 /**
- * Higgsfield's Terms of Use ("Last updated: December 16, 2026"), read 25 December 2026: the cancelling
+ * Higgsfield's Terms of Use ("Last updated: December 16, 2026"), read 27 December 2026: the cancelling
  * and refund section of /higgsfield-alternative paraphrases its sections 9.3 (refunds), 9.4 and 9.6 (subscription and
  * add-on credits), 10.1 and 10.2 (renewal and the yearly reminder), 10.3 and 10.4 (cancelling and its effect). Each
  * still says what that section paraphrases.
