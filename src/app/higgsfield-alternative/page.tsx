@@ -5,6 +5,9 @@ import { Page } from "@/components/layout/Page";
 import { columnRange, findTable } from "@/lib/clip-prices";
 import { formatUsd } from "@/lib/format";
 import {
+  HIGGSFIELD_API_BILLING_DATE,
+  HIGGSFIELD_API_MIN_TOP_UP,
+  HIGGSFIELD_API_URL,
   HIGGSFIELD_FREE_PLAN,
   HIGGSFIELD_PLANS,
   HIGGSFIELD_SEEDANCE_NOTE,
@@ -47,7 +50,7 @@ const ROWS: { label: string; higgsfree: string; higgsfield: string }[] = [
   {
     label: "How you pay",
     higgsfree: "Per clip, to the provider (OpenRouter, fal, kie.ai, APIMart, Revana, ByteDance, Replicate or Wivy), at its list price. higgsfree charges nothing.",
-    higgsfield: "A monthly or yearly plan with a credit allowance; each generation spends credits",
+    higgsfield: "A monthly or yearly plan with a credit allowance; each generation spends credits. Developers can use its API instead, paid per generation from a prepaid balance.",
   },
   {
     label: "Cheapest way in",
@@ -57,7 +60,7 @@ const ROWS: { label: string; higgsfree: string; higgsfield: string }[] = [
   {
     label: "Unused credit",
     higgsfree: "Stays in your provider balance, under that provider's terms",
-    higgsfield: "Subscription credits don't roll over; they expire at the end of each credit cycle",
+    higgsfield: "Subscription credits don't roll over; they expire at the end of each credit cycle. Money on the API balance expires after one year.",
   },
   {
     label: "Unlimited generations",
@@ -164,7 +167,7 @@ export default async function HiggsfieldAlternativePage() {
         </div>
         <Note>
           Higgsfield figures are from <TextLink href="https://higgsfield.ai/pricing">higgsfield.ai/pricing</TextLink>, US prices, read {HIGGSFIELD_SOURCE_DATE};
-          they differ by country. Yearly prices are paid up front, and Higgsfield shows them as offers below the list price. higgsfree&apos;s per-clip prices
+          they differ by country. API billing is from its <TextLink href={HIGGSFIELD_API_URL}>help page on the API</TextLink>, read {HIGGSFIELD_API_BILLING_DATE}. Yearly prices are paid up front, and Higgsfield shows them as offers below the list price. higgsfree&apos;s per-clip prices
           are on <TextLink href="/pay-per-clip">what one AI video clip costs</TextLink>.
         </Note>
 
@@ -235,6 +238,25 @@ export default async function HiggsfieldAlternativePage() {
             : ""}
           .
         </P>
+
+        <H2>Is there a free Higgsfield API?</H2>
+        <P className="mt-4">
+          Higgsfield has an API, but its help page and API docs describe no free credits for it. You pay for each generation from a prepaid balance in US
+          dollars, with a minimum top-up of ${HIGGSFIELD_API_MIN_TOP_UP}. You don&apos;t need a Higgsfield plan. If you have one, its credits and unlimited generations
+          don&apos;t apply to the API. Money you add expires after one year.
+        </P>
+        <P>
+          The API is for developers who call it from their own code. If you want to pay per generation without writing code, higgsfree is a free interface for a
+          key you get from another provider, such as OpenRouter or fal. It doesn&apos;t take a Higgsfield API key, and the provider still bills you for what
+          you generate.
+        </P>
+        <P>
+          The names are easy to mix up: Open Higgsfield is what Higgsfield calls its API console, at open.higgsfield.ai. The open-source projects with similar
+          names in the table above are separate, and each needs a key from the providers listed there to run cloud models.
+        </P>
+        <Note>
+          From Higgsfield&apos;s <TextLink href={HIGGSFIELD_API_URL}>help page on its API</TextLink> and its API docs, read {HIGGSFIELD_API_BILLING_DATE}.
+        </Note>
 
         <H2>How to cancel a Higgsfield subscription</H2>
         <P className="mt-4">

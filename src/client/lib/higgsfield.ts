@@ -26,6 +26,17 @@ export const HIGGSFIELD_TERMS_DATE = "16 December 2026";
 export const HIGGSFIELD_API_URL = "https://higgsfield.ai/creator-hub/help-center/integrations/what-is-the-higgsfield-api";
 export const HIGGSFIELD_API_DATE = "26 December 2026";
 
+/**
+ * How that API is billed, from the same help page (still "Updated Dec 26, 2026") and docs.higgsfield.ai's "Billing and
+ * retention", re-read on the date below: pay-as-you-go, no plan needed, each model at a listed rate, funds expire one year
+ * after they are added, plan credits and Unlimited don't apply. Neither describes free credits or a trial (which is not
+ * proof there are none). "Open Higgsfield" is the name of the API's console, open.higgsfield.ai. Used on
+ * /higgsfield-alternative; a date of its own so that re-reading it doesn't change /openrouter.
+ */
+export const HIGGSFIELD_API_BILLING_DATE = "29 December 2026";
+/** USD: the smallest top-up of the API's balance. */
+export const HIGGSFIELD_API_MIN_TOP_UP = 5;
+
 export interface HiggsfieldPlan {
   plan: string;
   price: string;
