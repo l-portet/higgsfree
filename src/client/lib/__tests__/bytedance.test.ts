@@ -35,9 +35,9 @@ describe("routes", () => {
     expect(routed.map((m) => m.id)).toEqual(["bytedance/seedance-2.5", "bytedance/seedance-2.0", "bytedance/seedance-2.0-fast", "bytedance/seedance-2.0-mini"]);
     // No catalog image model is on ModelArk (its Seedream 5.0 and 4.x are not curated here), and Seedance 1.5 Pro retires on 11 Nov 2026.
     expect(IMAGE_MODELS.some((m) => "bytedance" in m)).toBe(false);
-    expect(modelProviders(video("bytedance/seedance-2.0"))).toEqual(["openrouter", "kie", "apimart", "revana", "bytedance", "replicate"]);
+    expect(modelProviders(video("bytedance/seedance-2.0"))).toEqual(["openrouter", "apimart", "revana", "bytedance", "replicate"]);
     expect(providerNotice({ ...video("bytedance/seedance-2.5"), offOpenRouter: true }, {})).toBe(
-      "Seedance 2.5 needs a fal, kie.ai, APIMart, Revana, ByteDance, Replicate or Wivy key. Add one in Settings to use it.",
+      "Seedance 2.5 needs a fal, APIMart, Revana, ByteDance, Replicate or Wivy key. Add one in Settings to use it.",
     );
   });
 });

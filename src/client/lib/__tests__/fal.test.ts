@@ -49,7 +49,7 @@ describe("provider choice", () => {
     expect(modelProviders(video("black-forest-labs/flux-3-1-video"))).toEqual(["openrouter", "fal"]);
     expect(modelProviders(video("sand-ai/magi-2"))).toEqual(["fal", "apimart"]);
     expect(modelProviders(video("meta/muse-video-2"))).toEqual(["openrouter", "fal"]);
-    expect(modelProviders(video("bytedance/seedance-2.6"))).toEqual(["openrouter", "fal", "kie", "apimart"]);
+    expect(modelProviders(video("bytedance/seedance-2.6"))).toEqual(["openrouter", "fal", "apimart"]);
   });
 
   it("before prices: the first provider of the model with a key", () => {

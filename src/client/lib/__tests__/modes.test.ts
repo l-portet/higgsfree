@@ -12,7 +12,9 @@ describe("modelModes", () => {
     expect(modes("fal/wan-2.7-edit")).toEqual(["edit"]);
     expect(modes("topaz/upscale-video")).toEqual(["upscale"]);
     expect(modes("alibaba/wan-3.0-prime")).toEqual(["create", "edit"]);
-    expect(modes("bytedance/seedance-2.5")).toEqual(["create", "edit"]);
+    expect(modes("bytedance/seedance-2.6")).toEqual(["create", "edit"]);
+    // Its reference videos ran on kie.ai only, which delisted Seedance on 25 Dec 2026.
+    expect(modes("bytedance/seedance-2.5")).toEqual(["create"]);
     expect(modes("google/veo-3.1")).toEqual(["create"]);
     expect(modes("fal/kling-v3-pro-motion-control")).toEqual(["create"]);
   });
@@ -29,11 +31,11 @@ describe("modelModes", () => {
     for (const m of [...listed(IMAGE_MODELS), ...listed(VIDEO_MODELS)]) expect(modelModes(m), m.id).not.toEqual([]);
   });
 
-  it("video Edit lists the 8 editors and the 11 models that take reference videos", () => {
+  it("video Edit lists the 8 editors and the 7 models that take reference videos", () => {
     const edit = listed(VIDEO_MODELS).filter((m) => inMode(m, "edit"));
-    expect(edit).toHaveLength(19);
-    expect(ids(edit.filter((m) => !m.caps.videoEdit))).toEqual(
-      expect.arrayContaining(["bytedance/seedance-2.6", "bytedance/seedance-2.5", "alibaba/happywan", "alibaba/happywan-prime", "alibaba/wan-3.0", "alibaba/wan-3.0-prime", "fal/kling-v4", "sand-ai/magi-2"]),
+    expect(edit).toHaveLength(15);
+    expect(ids(edit.filter((m) => !m.caps.videoEdit)).sort()).toEqual(
+      ["alibaba/happywan", "alibaba/happywan-prime", "alibaba/wan-3.0", "alibaba/wan-3.0-prime", "bytedance/seedance-2.6", "fal/kling-v4", "sand-ai/magi-2"],
     );
   });
 });

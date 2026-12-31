@@ -39,9 +39,9 @@ describe("clip price tables", () => {
     for (const r of t.rows) expect(r.cells[1]).toBeCloseTo(2 * (r.cells[0] as number), 5);
   });
 
-  it("prices Seedance 2.6 on the four providers that run it, and calls OpenRouter and APIMart a tie", () => {
+  it("prices Seedance 2.6 on the three providers that run it (kie.ai delisted it), and calls OpenRouter and APIMart a tie", () => {
     const t = findTable(clipPriceTables(undefined, NOW), "seedance26");
-    expect(t.rows.map((r) => r.provider)).toEqual(["openrouter", "fal", "kie", "apimart"]);
+    expect(t.rows.map((r) => r.provider)).toEqual(["openrouter", "fal", "apimart"]);
     for (const c of t.columns) expect(cheapestProviders(t, c.key), c.key).toEqual(["openrouter", "apimart"]);
     expect(cheapestProviders(t, "nope")).toEqual([]);
   });

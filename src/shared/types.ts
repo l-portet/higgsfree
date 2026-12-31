@@ -224,7 +224,7 @@ export interface VideoModel {
     /** Video editing: a source video (`sourceVideo`) and a prompt saying what to change are required; the clip keeps the source's length. */
     videoEdit?: boolean;
     /**
-     * Takes reference videos and audio besides reference images (Wan 3.0, Seedance 2.0): how many of each, and how
+     * Takes reference videos and audio besides reference images (Wan 3.0, Seedance 2.6): how many of each, and how
      * long they may run together (seconds, per kind). Absent = image references only. Like images, never with frames.
      */
     mediaReferences?: { videos: number; audios: number; maxSec: number };
@@ -391,7 +391,7 @@ export interface KieVideoRoute {
 }
 
 export type KieVideoFamily =
-  | "veo" | "kling3" | "kling4" | "kling45" | "seedance" | "minimax-h3" | "wan3" | "happywan" | "wan27" | "grok" | "grok15" | "gemini-omni" | "gemini-omni12" | "pixverse" | "pixverse7" | "vidu" | "wan27-edit" | "topaz-video-upscale";
+  | "veo" | "kling3" | "kling4" | "kling45" | "minimax-h3" | "wan3" | "happywan" | "wan27" | "grok" | "grok15" | "gemini-omni" | "gemini-omni12" | "pixverse" | "pixverse7" | "vidu" | "wan27-edit" | "topaz-video-upscale";
 
 export interface KieImageRoute {
   family: KieImageFamily;

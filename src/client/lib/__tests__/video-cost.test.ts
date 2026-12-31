@@ -17,7 +17,7 @@ describe("quoteVideo", () => {
   it("runs a video on the cheaper provider, whatever the preference", () => {
     const q = quoteVideo(video("bytedance/seedance-2.5"), { duration: 5, resolution: "720p", aspectRatio: "16:9", audio: true }, BOTH, NOW);
     expect(q).toMatchObject({ provider: "openrouter", reason: "cheaper" });
-    expect(q.quotes.map((x) => x.provider)).toEqual(["openrouter", "fal", "kie", "apimart", "revana", "bytedance", "replicate", "wivy"]);
+    expect(q.quotes.map((x) => x.provider)).toEqual(["openrouter", "fal", "apimart", "revana", "bytedance", "replicate", "wivy"]);
     expect(usd(q).openrouter).toBeCloseTo(1.1555);
     expect(usd(q).fal).toBeCloseTo(2.365);
     const pricier = { ...video("bytedance/seedance-2.5"), estCostPerSecUsd: { "720p": 1 } };
@@ -263,31 +263,32 @@ describe("quoteVideo", () => {
     expect(usd(known)).toEqual({ openrouter: expect.closeTo(0.3), fal: expect.closeTo(0.3) });
   });
 
-  it("ByteDance, on BytePlus ModelArk: OpenRouter's price (a tie goes to OpenRouter), less than fal, kie.ai and at times Revana; APIMart stays cheaper", () => {
+  it("ByteDance, on BytePlus ModelArk: OpenRouter's price (a tie goes to OpenRouter), less than fal and at times Revana; APIMart stays cheaper", () => {
     const sd25 = video("bytedance/seedance-2.5");
     const req = { prompt: "a fox", duration: 5, resolution: "720p", aspectRatio: "16:9" } as const;
-    // 5 s at 720p: $1.156 on ByteDance (108,000 tokens at $10.70 per million), $1.575 on kie, $2.365 on fal.
-    const q25 = quoteVideo(sd25, req, { fal: true, kie: true, bytedance: true }, NOW);
+    // 5 s at 720p: $1.156 on ByteDance (108,000 tokens at $10.70 per million), $2.365 on fal.
+    const q25 = quoteVideo(sd25, req, { fal: true, bytedance: true }, NOW);
     expect(q25).toMatchObject({ provider: "bytedance", reason: "cheaper" });
-    expect(usd(q25)).toMatchObject({ openrouter: expect.closeTo(1.1555), fal: expect.closeTo(2.365), kie: expect.closeTo(1.575), bytedance: expect.closeTo(1.1556) });
+    expect(usd(q25)).toMatchObject({ openrouter: expect.closeTo(1.1555), fal: expect.closeTo(2.365), bytedance: expect.closeTo(1.1556) });
     expect(quoteVideo(sd25, req, { openrouter: true, bytedance: true }, NOW)).toMatchObject({ provider: "openrouter", reason: "tie" });
     // Style references: fal takes none, ByteDance up to 30.
     expect(quoteVideo(sd25, { ...req, references: true }, { fal: true, bytedance: true }, NOW)).toMatchObject({ provider: "bytedance", reason: "one-ready" });
-    // Seedance 2.0 at 1080p: $1.87 on ByteDance, $2.00 on Revana, $2.55 on kie; APIMart's $1.77 wins when it has a key.
+    // Seedance 2.0 at 1080p: $1.87 on ByteDance, $2.00 on Revana; APIMart's $1.77 wins when it has a key.
     const sd20 = video("bytedance/seedance-2.0");
     const hd = { prompt: "a fox", duration: 5, resolution: "1080p", aspectRatio: "16:9" } as const;
-    const q20 = quoteVideo(sd20, hd, { kie: true, revana: true, bytedance: true }, NOW);
+    const q20 = quoteVideo(sd20, hd, { revana: true, bytedance: true }, NOW);
     expect(q20).toMatchObject({ provider: "bytedance", reason: "cheaper" });
-    expect(usd(q20)).toMatchObject({ kie: expect.closeTo(2.55), revana: expect.closeTo(2), bytedance: expect.closeTo(1.871) });
+    expect(usd(q20)).toMatchObject({ revana: expect.closeTo(2), bytedance: expect.closeTo(1.871) });
     expect(quoteVideo(sd20, hd, { apimart: true, bytedance: true }, NOW).provider).toBe("apimart");
     // Seedance 2.0 Fast costs more on ModelArk ($5.60 per million tokens) than on OpenRouter ($4.20).
     expect(quoteVideo(video("bytedance/seedance-2.0-fast"), { ...req }, { openrouter: true, bytedance: true }, NOW)).toMatchObject({ provider: "openrouter", reason: "cheaper" });
-    // What ModelArk does not take goes elsewhere: 9:21, or a reference video (it takes videos by public link only).
+    // What ModelArk does not take goes elsewhere: 9:21.
     const tall = quoteVideo(sd20, { ...hd, aspectRatio: "9:21" }, { openrouter: true, bytedance: true }, NOW);
     expect(tall).toMatchObject({ provider: "openrouter", reason: "one-ready" });
     expect(tall.quotes.find((x) => x.provider === "bytedance")).toMatchObject({ refusal: "Takes no 9:21" });
-    const withVideo = quoteVideo(sd20, { ...hd, referenceVideos: true, referenceVideoSec: 4 }, { kie: true, bytedance: true }, NOW);
-    expect(withVideo).toMatchObject({ provider: "kie", reason: "one-ready" });
+    // A reference video ran on kie.ai alone (ModelArk takes videos by public link only); since kie.ai delisted Seedance, nobody runs one.
+    const withVideo = quoteVideo(sd20, { ...hd, referenceVideos: true, referenceVideoSec: 4 }, { openrouter: true, apimart: true, revana: true, bytedance: true, replicate: true }, NOW);
+    expect(withVideo.reason).toBe("none");
     expect(withVideo.quotes.find((x) => x.provider === "bytedance")).toMatchObject({ refusal: "Takes videos by public link only" });
   });
 
@@ -296,15 +297,26 @@ describe("quoteVideo", () => {
     expect(sd25.resolutions).not.toContain("4K");
     const req = { prompt: "a fox", duration: 5, aspectRatio: "16:9" } as const;
     // A 4K request (a stale setting) runs, and is priced, at the default 720p everywhere.
-    const stale = quoteVideo(sd25, { ...req, resolution: "4K" }, { fal: true, kie: true, apimart: true }, NOW);
-    expect(usd(stale)).toMatchObject({ fal: expect.closeTo(2.365), kie: expect.closeTo(1.575), apimart: expect.closeTo(1.08) });
-    // OpenRouter's live list adds 1080p: 158 credits a second on kie.ai, $0.5346 on APIMart.
+    const stale = quoteVideo(sd25, { ...req, resolution: "4K" }, { fal: true, apimart: true }, NOW);
+    expect(usd(stale)).toMatchObject({ fal: expect.closeTo(2.365), apimart: expect.closeTo(1.08) });
+    // OpenRouter's live list adds 1080p: $0.5346 a second on APIMart.
     const live: VideoModel = { ...sd25, resolutions: [...sd25.resolutions, "1080p"] };
-    expect(usd(quoteVideo(live, { ...req, resolution: "1080p" }, { kie: true, apimart: true }, NOW))).toMatchObject({ kie: expect.closeTo(3.95), apimart: expect.closeTo(2.673) });
-    // Were 4K offered: 251 credits a second on kie.ai (155 on the clip plus a reference video's length), $0.86088 on APIMart.
+    expect(usd(quoteVideo(live, { ...req, resolution: "1080p" }, { apimart: true }, NOW))).toMatchObject({ apimart: expect.closeTo(2.673) });
+    // Were 4K offered: $0.86088 a second on APIMart.
     const uhd: VideoModel = { ...sd25, resolutions: [...sd25.resolutions, "1080p", "4K"] };
-    expect(usd(quoteVideo(uhd, { ...req, resolution: "4K" }, { kie: true, apimart: true }, NOW))).toMatchObject({ kie: expect.closeTo(6.275), apimart: expect.closeTo(4.3044) });
-    expect(usd(quoteVideo(uhd, { ...req, resolution: "4K", referenceVideos: true, referenceVideoSec: 4 }, { kie: true }, NOW))).toMatchObject({ kie: expect.closeTo(6.975) });
+    expect(usd(quoteVideo(uhd, { ...req, resolution: "4K" }, { apimart: true }, NOW))).toMatchObject({ apimart: expect.closeTo(4.3044) });
+  });
+
+  it("Seedance 2.0 Mini at 480p, every key: APIMart runs the short clips kie.ai won on a tie before it delisted Seedance", () => {
+    const m = video("bytedance/seedance-2.0-mini");
+    const all = { openrouter: true, fal: true, kie: true, apimart: true, revana: true, bytedance: true, replicate: true, wivy: true };
+    const req = { prompt: "a fox", resolution: "480p", aspectRatio: "16:9", audio: true } as const;
+    // 5 s: $0.0907 on APIMart, $0.15 on Revana, $0.168 on OpenRouter; kie.ai's $0.095 tied APIMart and ran it.
+    const q = quoteVideo(m, { ...req, duration: 5 }, all, NOW);
+    expect(q).toMatchObject({ provider: "apimart", reason: "cheaper" });
+    expect(q.quotes.map((x) => x.provider)).toEqual(["openrouter", "apimart", "revana", "bytedance", "replicate"]);
+    expect(usd(q)).toMatchObject({ openrouter: expect.closeTo(0.168), apimart: expect.closeTo(0.0907), revana: expect.closeTo(0.15) });
+    expect(quoteVideo(m, { ...req, duration: 4 }, all, NOW).provider).toBe("apimart");
   });
 
   it("HappyWan, on OpenRouter, fal, kie.ai, APIMart and Revana: Revana is the cheapest, fal during its launch offer; style references skip fal", () => {
@@ -406,30 +418,29 @@ describe("quoteVideo", () => {
     expect(quoteVideo(m, { ...req, referenceAudios: true }, BOTH, NOW).reason).toBe("none");
   });
 
-  it("Seedance 2.6, on OpenRouter, fal, kie.ai and APIMart: OpenRouter and APIMart tie (OpenRouter runs it), fal is the dearest; reference videos and audio go to kie.ai, else fal", () => {
+  it("Seedance 2.6, on OpenRouter, fal and APIMart: OpenRouter and APIMart tie (OpenRouter runs it), fal is the dearest; reference videos and audio go to fal", () => {
     const m = video("bytedance/seedance-2.6");
     const all = { openrouter: true, fal: true, kie: true, apimart: true };
     const req = { prompt: "a fox", duration: 5, resolution: "720p" as const, aspectRatio: "16:9" as const, audio: true };
-    // 5 s at 720p: $1.2635 on OpenRouter, $1.2636 on APIMart, $1.6625 on kie.ai, $2.5272 on fal.
+    // 5 s at 720p: $1.2635 on OpenRouter, $1.2636 on APIMart, $2.5272 on fal. A kie.ai key changes nothing (kie.ai delisted it).
     const q = quoteVideo(m, req, all, NOW);
-    expect(q.quotes.map((x) => x.provider)).toEqual(["openrouter", "fal", "kie", "apimart"]);
-    expect(usd(q)).toEqual({ openrouter: expect.closeTo(1.2635), fal: expect.closeTo(2.5272), kie: expect.closeTo(1.6625), apimart: expect.closeTo(1.2636) });
+    expect(q.quotes.map((x) => x.provider)).toEqual(["openrouter", "fal", "apimart"]);
+    expect(usd(q)).toEqual({ openrouter: expect.closeTo(1.2635), fal: expect.closeTo(2.5272), apimart: expect.closeTo(1.2636) });
     expect(q).toMatchObject({ provider: "openrouter", reason: "tie" });
-    // 10 s at 4K: $10.109 on OpenRouter, $10.1088 on APIMart, $13.35 on kie.ai, $20.2176 on fal.
+    // 10 s at 4K: $10.109 on OpenRouter, $10.1088 on APIMart, $20.2176 on fal.
     expect(usd(quoteVideo(m, { ...req, duration: 10, resolution: "4K" }, all, NOW))).toEqual({
-      openrouter: expect.closeTo(10.109), fal: expect.closeTo(20.2176), kie: expect.closeTo(13.35), apimart: expect.closeTo(10.1088),
+      openrouter: expect.closeTo(10.109), fal: expect.closeTo(20.2176), apimart: expect.closeTo(10.1088),
     });
     // Without an OpenRouter key, APIMart runs it.
     expect(quoteVideo(m, req, { fal: true, kie: true, apimart: true }, NOW)).toMatchObject({ provider: "apimart", reason: "cheaper" });
-    // Reference videos (10 s of them): kie.ai's $3.0375 (40.5 credits a second on 15 s) against fal's $4.536; OpenRouter and APIMart take none.
+    // Reference videos (10 s of them): fal's $4.536 (its lower rate on 15 s); OpenRouter and APIMart take none.
     const withVideo = quoteVideo(m, { ...req, referenceVideos: true, referenceVideoSec: 10 }, all, NOW);
-    expect(withVideo).toMatchObject({ provider: "kie", reason: "cheaper" });
-    expect(usd(withVideo)).toMatchObject({ fal: expect.closeTo(4.536), kie: expect.closeTo(3.0375) });
+    expect(withVideo).toMatchObject({ provider: "fal", reason: "one-ready" });
+    expect(usd(withVideo)).toMatchObject({ fal: expect.closeTo(4.536) });
     expect(withVideo.quotes.find((x) => x.provider === "openrouter")?.refusal).toBe("Takes no reference video or audio");
     expect(withVideo.quotes.find((x) => x.provider === "apimart")?.refusal).toBe("Takes no uploaded video or audio");
-    expect(quoteVideo(m, { ...req, referenceVideos: true, referenceVideoSec: 10 }, { openrouter: true, fal: true }, NOW)).toMatchObject({ provider: "fal", reason: "one-ready" });
-    // Reference audio alone: kie.ai's $1.6625 against fal's $2.5272.
-    expect(quoteVideo(m, { ...req, referenceAudios: true }, all, NOW)).toMatchObject({ provider: "kie", reason: "cheaper" });
+    // Reference audio alone: fal's $2.5272.
+    expect(quoteVideo(m, { ...req, referenceAudios: true }, all, NOW)).toMatchObject({ provider: "fal", reason: "one-ready" });
     // Frames and references together: nobody takes them.
     expect(quoteVideo(m, { ...req, firstFrame: true, referenceAudios: true }, all, NOW).reason).toBe("none");
   });

@@ -742,8 +742,8 @@ export const VIDEO_MODELS: VideoModel[] = [
     description: "ByteDance's newest, up to 30s in 4K with native audio",
     featured: true,
     badges: ["new"],
-    // Text to video, a first frame or a first and a last, or references (images; videos and audio on fal and kie.ai, 10
-    // of each, 30 s of each at most), never frames and references together. Sound can be turned off everywhere.
+    // Text to video, a first frame or a first and a last, or references (images; videos and audio on fal only, 10 of
+    // each, 30 s of each at most), never frames and references together. Sound can be turned off everywhere.
     caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, realFaces: false, mediaReferences: { videos: 10, audios: 10, maxSec: 30 } },
     durations: { min: 4, max: 30, step: 1 },
     defaultDuration: 5,
@@ -771,9 +771,9 @@ export const VIDEO_MODELS: VideoModel[] = [
       resolutions: { "720p": "720p", "1080p": "1080p", "4K": "4k" },
       audio: "generate_audio",
     },
-    // kie.ai (`docs.kie.ai/market/bytedance/seedance-2-6.md`, read 22 Dec 2026): Seedance 2.5's input without 480p or
-    // draft mode. APIMart (`seedance-2-6`; the dotted name is refused): 2.5's fields, a prompt always required.
-    kie: { family: "seedance", model: "bytedance/seedance-2-6" },
+    // APIMart (`seedance-2-6`; the dotted name is refused): Seedance 2.5's fields, a prompt always required. kie.ai
+    // delisted every Seedance model: its docs index dropped them on 25 Dec 2026, and on 31 Dec its model pages and
+    // pricing catalog had none.
     apimart: { family: "seedance", model: "seedance-2-6" },
     // Revana (`seedance-2.6`, $0.20 a second at 720p) and Replicate (`bytedance/seedance-2.6`, official, $0.2527) list it
     // too on 22 Dec 2026, not routed; Wivy does not.
@@ -787,7 +787,8 @@ export const VIDEO_MODELS: VideoModel[] = [
     description: "Up to 30s in one shot with native audio",
     featured: true,
     badges: ["new"],
-    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, realFaces: false, mediaReferences: { videos: 10, audios: 10, maxSec: 30 } },
+    // Reference videos and audio ran on kie.ai only, which delisted every Seedance model on 25 Dec 2026.
+    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, realFaces: false },
     durations: { min: 4, max: 30, step: 1 },
     defaultDuration: 5,
     resolutions: ["480p", "720p"],
@@ -797,7 +798,6 @@ export const VIDEO_MODELS: VideoModel[] = [
     estCostPerSecUsd: { "480p": 0.1028, "720p": 0.2311 },
     verified: true,
     fal: { textToVideo: "bytedance/seedance-2.5/us/text-to-video", imageToVideo: "bytedance/seedance-2.5/us/image-to-video", endImage: true, duration: "string", aspect: "always", resolutions: { "480p": "480p", "720p": "720p" }, audio: "generate_audio" },
-    kie: { family: "seedance", model: "bytedance/seedance-2-5" },
     apimart: { family: "seedance", model: "seedance-2.5" },
     bytedance: { model: "dreamina-seedance-2-5-260628" },
     replicate: { model: "bytedance/seedance-2.5" },
@@ -812,7 +812,7 @@ export const VIDEO_MODELS: VideoModel[] = [
     description: "Native 4K, excellent likeness from a single frame",
     featured: true,
     badges: ["pro"],
-    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, realFaces: false, mediaReferences: { videos: 3, audios: 3, maxSec: 15 } },
+    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, realFaces: false },
     durations: { min: 4, max: 15, step: 1 },
     defaultDuration: 5,
     resolutions: ["480p", "720p", "1080p", "4K"],
@@ -821,7 +821,6 @@ export const VIDEO_MODELS: VideoModel[] = [
     omitAspectRatioOnI2v: true,
     estCostPerSecUsd: { "480p": 0.0673, "720p": 0.1512, "1080p": 0.3742, "4K": 0.7776 },
     verified: true,
-    kie: { family: "seedance", model: "bytedance/seedance-2" },
     apimart: { family: "seedance", model: "seedance-2.0" },
     bytedance: { model: "dreamina-seedance-2-0-260128" },
     replicate: { model: "bytedance/seedance-2.0" },
@@ -835,7 +834,7 @@ export const VIDEO_MODELS: VideoModel[] = [
     description: "Quick drafts with the Seedance look",
     featured: true,
     badges: ["fast"],
-    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, realFaces: false, mediaReferences: { videos: 3, audios: 3, maxSec: 15 } },
+    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, realFaces: false },
     durations: { min: 4, max: 15, step: 1 },
     defaultDuration: 5,
     resolutions: ["480p", "720p"],
@@ -844,7 +843,6 @@ export const VIDEO_MODELS: VideoModel[] = [
     omitAspectRatioOnI2v: true,
     estCostPerSecUsd: { "480p": 0.0404, "720p": 0.0907 },
     verified: false,
-    kie: { family: "seedance", model: "bytedance/seedance-2-fast" },
     apimart: { family: "seedance", model: "seedance-2.0-fast" },
     bytedance: { model: "dreamina-seedance-2-0-fast-260128" },
     replicate: { model: "bytedance/seedance-2.0-fast" },
@@ -858,7 +856,7 @@ export const VIDEO_MODELS: VideoModel[] = [
     description: "Smallest, cheapest Seedance",
     featured: true,
     badges: ["fast"],
-    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, realFaces: false, mediaReferences: { videos: 3, audios: 3, maxSec: 15 } },
+    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: true, realFaces: false },
     durations: { min: 4, max: 15, step: 1 },
     defaultDuration: 5,
     resolutions: ["480p", "720p"],
@@ -867,7 +865,6 @@ export const VIDEO_MODELS: VideoModel[] = [
     omitAspectRatioOnI2v: true,
     estCostPerSecUsd: { "480p": 0.0336, "720p": 0.0756 },
     verified: false,
-    kie: { family: "seedance", model: "bytedance/seedance-2-mini" },
     apimart: { family: "seedance", model: "seedance-2.0-mini" },
     bytedance: { model: "dreamina-seedance-2-0-mini-260615" },
     replicate: { model: "bytedance/seedance-2.0-mini" },

@@ -91,7 +91,7 @@ describe("ByteDance videos", () => {
     expect((await getMediaBlob(done?.output?.id ?? ""))?.size).toBeGreaterThan(0);
   });
 
-  it("goes to ByteDance when it is the cheapest with a key: Seedance 2.5 at 720p, against kie.ai", async () => {
+  it("goes to ByteDance when it is the cheapest with a key: Seedance 2.5 at 720p, a kie.ai key no longer competing (kie.ai delisted Seedance)", async () => {
     setProviderKey("bytedance", BYTEDANCE_KEY);
     setProviderKey("kie", KIE_KEY);
     const g = (await api.generateVideo({ prompt: "a red kite", model: "bytedance/seedance-2.5", duration: 5, resolution: "720p", aspectRatio: "21:9" })).generations[0];

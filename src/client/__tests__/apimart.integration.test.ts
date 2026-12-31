@@ -78,7 +78,7 @@ describe("APIMart videos", () => {
     // Veo 3.1, 8 s at 1080p: $1.00 a clip on APIMart, $1.275 on kie, $3.20 on OpenRouter.
     expect((await video({ model: "google/veo-3.1", duration: 8, resolution: "1080p", aspectRatio: "16:9" })).provider).toBe("apimart");
     expect(mock.apimart("/v1/videos/generations")[0]?.body).toMatchObject({ model: "veo3.1-quality", duration: 8, resolution: "1080p", aspect_ratio: "16:9" });
-    // Seedance 2.5 at 720p, 5 s: $1.08 on APIMart, $1.16 on OpenRouter, $1.58 on kie.
+    // Seedance 2.5 at 720p, 5 s: $1.08 on APIMart, $1.16 on OpenRouter (kie.ai no longer lists it).
     expect((await video({ model: "bytedance/seedance-2.5", resolution: "720p", aspectRatio: "16:9" })).provider).toBe("apimart");
     // Kling 3.0 Pro without sound: $0.448 on APIMart and $0.45 on kie are the same price, so the first of them.
     expect((await video({ model: "kwaivgi/kling-v3.0-pro", audio: false })).provider).toBe("kie");
@@ -86,12 +86,12 @@ describe("APIMart videos", () => {
     expect((await video({ model: "kwaivgi/kling-v3.0-pro", audio: false, provider: "apimart" })).provider).toBe("apimart");
   });
 
-  it("Seedance 2.6 without an OpenRouter key: APIMart, the cheapest, runs both frames at 4K; a frame without a prompt goes to fal (APIMart and kie.ai want one)", async () => {
+  it("Seedance 2.6 without an OpenRouter key: APIMart, the cheapest, runs both frames at 4K; a frame without a prompt goes to fal (APIMart wants one)", async () => {
     setStoredFalKey(FAL_KEY);
     setProviderKey("kie", KIE_KEY);
     setProviderKey("apimart", APIMART_KEY);
     const [first, last] = [await uploadImage(), await uploadImage()];
-    // 10 s at 4K: $10.11 on APIMart, $13.35 on kie.ai, $20.22 on fal.
+    // 10 s at 4K: $10.11 on APIMart, $20.22 on fal; the kie.ai key changes nothing (kie.ai delisted Seedance).
     const g = await video({ model: "bytedance/seedance-2.6", duration: 10, resolution: "4K", aspectRatio: "16:9", firstFrame: first, lastFrame: last });
     expect(g).toMatchObject({ provider: "apimart", params: { duration: 10, resolution: "4K", audio: true } });
     expect(mock.apimart("/v1/videos/generations")[0]?.body).toEqual({

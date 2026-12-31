@@ -58,7 +58,6 @@ const VIDEO_LIMITS: Record<KieVideoRoute["family"], { durations?: number[]; aspe
   kling3: { durations: range(3, 15), aspects: ["16:9", "9:16", "1:1"] },
   kling4: { durations: range(3, 30), aspects: ["16:9", "9:16", "1:1", "21:9"], resolutions: { "720p": "720p", "1080p": "1080p" } },
   kling45: { durations: range(3, 45), aspects: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolutions: { "480p": "480p", "1080p": "1080p" } },
-  seedance: { durations: range(4, 30), aspects: ["1:1", "4:3", "3:4", "16:9", "9:16", "21:9"], resolutions: { "480p": "480p", "720p": "720p", "1080p": "1080p", "4K": "4k" } },
   "minimax-h3": { durations: range(4, 15), aspects: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolutions: { "768p": "768P", "2K": "2K" } },
   wan3: { durations: range(2, 30), aspects: ["16:9", "4:3", "1:1", "3:4", "9:16"], resolutions: { "480p": "480P", "720p": "720P", "1080p": "1080P" } },
   happywan: { durations: range(2, 45), aspects: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], resolutions: { "480p": "480P", "720p": "720P", "1080p": "1080P" } },
@@ -86,18 +85,14 @@ function durationsLabel(list: number[]): string {
 /** Families whose clips always have sound: a run with the sound off goes elsewhere. */
 const ALWAYS_SOUND = new Set<KieVideoRoute["family"]>(["veo", "minimax-h3"]);
 /** Families that take style references. */
-const TAKES_REFERENCES = new Set<KieVideoRoute["family"]>(["seedance", "wan3", "happywan", "kling4", "gemini-omni12"]);
-/** Seedance models that take 10 reference videos and 10 audio clips, and reference audio alone (2.0 takes 3, with an image or a video). */
-const SEEDANCE_WIDE_REFERENCES = new Set(["bytedance/seedance-2-5", "bytedance/seedance-2-6"]);
-/** How many reference videos and audio clips each family takes (the rest take none). Seedance 2.5 and 2.6 take more than 2.0. */
+const TAKES_REFERENCES = new Set<KieVideoRoute["family"]>(["wan3", "happywan", "kling4", "gemini-omni12"]);
+/** How many reference videos and audio clips each family takes (the rest take none). */
 function mediaLimits(route: KieVideoRoute): { videos: number; audios: number } {
   switch (route.family) {
     case "wan3":
       return { videos: 5, audios: 5 };
     case "happywan":
       return { videos: 10, audios: 10 };
-    case "seedance":
-      return SEEDANCE_WIDE_REFERENCES.has(route.model) ? { videos: 10, audios: 10 } : { videos: 3, audios: 3 };
     case "kling4":
       return { videos: 5, audios: 0 };
     default:
@@ -193,17 +188,6 @@ export function buildKieVideoPayload(model: VideoModel, req: KieVideoParams, med
         if (last) input.last_frame_url = last;
       } else if (aspect) input.aspect_ratio = aspect;
       priceKey = "kling-4.5-preview";
-      break;
-    case "seedance":
-      if (prompt.length < 3) throw badRequest("Needs a prompt of 3 characters or more");
-      Object.assign(input, { prompt, generate_audio: sound(true), resolution: kieResolution, duration: params.duration, aspect_ratio: aspect ?? "adaptive" });
-      if (first) input.first_frame_url = first;
-      if (last) input.last_frame_url = last;
-      if (refs.length) input.reference_image_urls = refs;
-      // Seedance 2.0 takes reference audio only alongside an image or a video.
-      if (refAudios.length && !refs.length && !refVideos.length && !SEEDANCE_WIDE_REFERENCES.has(route.model)) throw badRequest("Takes reference audio with a reference image or video");
-      if (refVideos.length) input.reference_video_urls = refVideos;
-      if (refAudios.length) input.reference_audio_urls = refAudios;
       break;
     case "minimax-h3":
       if (!prompt) throw badRequest("Needs a prompt");

@@ -76,7 +76,7 @@ Most families need a prompt. Every family refuses a last frame without a first o
 unless it takes them (Seedance, Wan 3.0, HappyWan, Kling 4.0, Gemini Omni Flash 1.2, MAGI-2). Reference videos and audio are
 refused too: APIMart's models take them as public urls (`video_urls`, `audio_urls`), but the app uploads only
 images here (`/v1/uploads/videos` and `/audios` were 404s in Oct 2026; they answer since Nov 2026 and are not wired
-yet), so they run on kie.ai (docs/KIE.md), or on fal for MAGI-2.
+yet), so they run on kie.ai (docs/KIE.md), or on fal for MAGI-2 and Seedance 2.6.
 
 MAGI-2 (`magi-2`), Sand AI's model, runs here and on fal (since 30 Nov 2026): kie.ai, which listed it on 26 Nov 2026,
 delisted it on 29 Nov 2026.
@@ -224,8 +224,8 @@ resolutions ($0.044 / $0.177 a second, [KIE.md](KIE.md#cost-estimates)).
 Seedance 2.6 (`seedance-2-6`, read 22 Dec 2026 from the catalog and
 `api.apimart.ai/api/pricing/model?model=seedance-2-6`) costs $0.25272 / $0.62208 / $1.01088 a second at 720p / 1080p /
 4K, with or without sound. Gold pays the list price (no member discount on it yet), which is OpenRouter's to the cent:
-with both keys the tie goes to OpenRouter, and without an OpenRouter key APIMart runs it (kie.ai asks $0.3325 at 720p,
-fal $0.50544). Its `-input` rates (a reference video billed with the clip) are not used: APIMart gets no reference
+with both keys the tie goes to OpenRouter, and without an OpenRouter key APIMart runs it (fal asks $0.50544 at 720p;
+kie.ai, at $0.3325, delisted it on 25 Dec 2026). Its `-input` rates (a reference video billed with the clip) are not used: APIMart gets no reference
 video. Its doc page says a prompt is always required, and that the dotted name `seedance-2.6` is not supported.
 
 The exceptions are Gemini Omni Flash 1.2 (`gemini-omni-1.2-flash`) and GPT Image 2.6 (`gpt-image-2.6`), which
@@ -243,7 +243,8 @@ its 20 Oct price: the catalog no longer lists it (12 Nov 2026), though its doc p
 - **The account tier is not known.** Estimates use Gold prices; the recorded cost is what was charged.
 - **No video or audio inputs.** Video editing, motion control and reference videos and audio never go to APIMart,
   though its models take them by url and it has had `/v1/uploads/videos` and `/audios` since Nov 2026 (not wired:
-  the engine sends every run with reference videos or audio to kie.ai, and the composer asks for a kie.ai key).
+  the engine sends every run with reference videos or audio to kie.ai, or to fal for MAGI-2 and Seedance 2.6, and the
+  composer asks for that key).
 - **Gemini Omni Flash 1.2 has no length or price to show.** The prompt sets the clip's length, so it runs here only
   at the composer's default 8 s, a placeholder; any other length goes to fal or kie.ai. APIMart lists no price for it
   yet, so with a kie.ai key too it goes to kie (which also takes style references), and with a fal key to fal unless

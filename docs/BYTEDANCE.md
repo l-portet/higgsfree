@@ -123,7 +123,8 @@ the cost ModelArk reported. A file host error or an unreachable host is retried 
 
 Refused with a 400 (the run goes to another provider): **videos** (to edit, or as references), because ModelArk takes
 a video by public link or asset id only, never inline, and the browser has no public link to give; **reference
-audio**, which the app sends to kie.ai only (ModelArk would take WAV or MP3 inline: a possible follow-up). Never sent:
+audio**, which these models no longer take in the app: kie.ai alone took it, until it delisted every Seedance model on
+25 Dec 2026 (ModelArk would take WAV or MP3 inline: a possible follow-up). Never sent:
 `seed`, `draft`, `return_last_frame`, `service_tier` (`flex` is not offered on Seedance 2.x), `priority`,
 `omni_reference_task_type`, `callback_url`.
 
@@ -146,25 +147,27 @@ With a video input, a minimum token count also applies (in ModelArk's Lark table
 
 What 5 s at 16:9 costs on each provider today (USD; the app's estimates):
 
-| Model | | ByteDance | OpenRouter | fal | kie.ai | APIMart | Revana |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Seedance 2.5 | 480p | 0.514 | 0.514 | 1.103 | 0.700 | 0.480 | **0.450** |
-| | 720p | 1.156 | 1.155 | 2.365 | 1.575 | 1.080 | **1.050** |
-| Seedance 2.0 | 480p | 0.352 | 0.337 ¹ | – | 0.475 | **0.330** | 0.400 |
-| | 720p | 0.756 | 0.756 | – | 1.025 | **0.710** | 0.750 |
-| | 1080p | 1.871 | 1.871 | – | 2.550 | **1.772** | 2.000 |
-| | 4K | 3.888 | 3.888 | – | 5.200 | **3.610** | 4.150 |
-| Seedance 2.0 Fast | 480p | 0.281 | 0.202 | – | 0.292 | **0.199** | 0.250 |
-| | 720p | 0.605 | 0.454 | – | 0.620 | **0.428** | 0.550 |
-| Seedance 2.0 Mini | 480p | 0.176 | 0.168 ¹ | – | 0.095 | **0.091** | 0.150 |
-| | 720p | 0.378 | 0.378 | – | 0.205 | **0.195** | 0.250 |
+| Model | | ByteDance | OpenRouter | fal | APIMart | Revana |
+| --- | --- | --- | --- | --- | --- | --- |
+| Seedance 2.5 | 480p | 0.514 | 0.514 | 1.103 | 0.480 | **0.450** |
+| | 720p | 1.156 | 1.155 | 2.365 | 1.080 | **1.050** |
+| Seedance 2.0 | 480p | 0.352 | 0.337 ¹ | – | **0.330** | 0.400 |
+| | 720p | 0.756 | 0.756 | – | **0.710** | 0.750 |
+| | 1080p | 1.871 | 1.871 | – | **1.772** | 2.000 |
+| | 4K | 3.888 | 3.888 | – | **3.610** | 4.150 |
+| Seedance 2.0 Fast | 480p | 0.281 | 0.202 | – | **0.199** | 0.250 |
+| | 720p | 0.605 | 0.454 | – | **0.428** | 0.550 |
+| Seedance 2.0 Mini | 480p | 0.176 | 0.168 ¹ | – | **0.091** | 0.150 |
+| | 720p | 0.378 | 0.378 | – | **0.195** | 0.250 |
+
+kie.ai ran all four too, until it delisted every Seedance model on 25 Dec 2026.
 
 ¹ OpenRouter charges ModelArk's own per-token rates for Seedance (but $4.20 rather than $5.60 for 2.0 Fast); the
 app's OpenRouter estimate prices 480p at 854 × 480 for every Seedance, so it reads low for the 2.0 series.
 
 So ByteDance is never the cheapest when every key is set: it ties OpenRouter (a tie goes to OpenRouter, first in
-the order) and APIMart or Revana undercut both. It wins when those keys are missing: Seedance 2.5 and 2.0 against fal
-and kie.ai, Seedance 2.0 at 480p, 1080p and 4K against Revana, and style references, which fal does not take.
+the order) and APIMart or Revana undercut both. It wins when those keys are missing: Seedance 2.5 against fal, Seedance
+2.0 at 480p, 1080p and 4K against Revana, and style references, which fal does not take.
 
 ## Models
 
