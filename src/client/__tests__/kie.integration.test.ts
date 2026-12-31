@@ -337,7 +337,7 @@ describe("kie.ai images", () => {
     expect(await api.getGeneration(edit.id)).toMatchObject({ status: "completed", provider: "kie", costUsd: 0.315 });
   });
 
-  it("Qwen Image 3.5, on fal and kie.ai: with a kie key alone, 1:1 for `auto`, the size as `resolution`, the edit model with a reference; with both keys, fal (a tie)", async () => {
+  it("Qwen Image 3.5, on fal and kie.ai: with a kie key alone, 1:1 for `auto`, the size as `resolution`, the edit model with a reference; with both keys, fal (a tie, or the only taker)", async () => {
     setProviderKey("kie", KIE_KEY);
     const req = { prompt: "a red fox", model: "fal/qwen-image-3.5", aspectRatio: "auto" as const, size: "2K" as const, count: 1 };
     const plain = (await api.generateImage(req)).generations[0];
@@ -355,8 +355,14 @@ describe("kie.ai images", () => {
     ]);
     expect(await api.getGeneration(edit.id)).toMatchObject({ status: "completed", provider: "kie", costUsd: 0.315 });
 
-    // Both keys: the same price, so fal, listed first, runs it; an `auto` edit, which kie cannot follow, goes there too.
+    // Both keys: the same price, so fal, listed first, runs it, with the ratio and size as an explicit `image_size`.
     setStoredFalKey(FAL_KEY);
+    const tie = (await api.generateImage({ ...req, aspectRatio: "16:9", size: "1K" })).generations[0];
+    if (!tie) throw new Error("no generation");
+    expect(tie.provider).toBe("fal");
+    await waitFor(completed(tie.id));
+    expect(mock.fal("/alibaba/qwen-image-3.5/text-to-image")[0]?.body).toEqual({ prompt: "a red fox", image_size: { width: 1344, height: 768 } });
+    // An `auto` edit, which kie cannot follow, goes to fal too, with no size.
     const viaFal = (await api.generateImage({ ...req, aspectRatio: "auto", referenceImages: [ref] })).generations[0];
     if (!viaFal) throw new Error("no generation");
     expect(viaFal.provider).toBe("fal");

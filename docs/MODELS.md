@@ -545,8 +545,9 @@ not 3.5), APIMart (`model_not_found` for `qwen-image-3.5`, and its page is a 404
 1:8 to 8:1, so the app sends the ratio at 1K (about 1 MP) or 2K (about 4 MP) as an explicit size (`scaledSize`), with
 both sides rounded down to a multiple of 64 where rounding to the nearest would go over 2048 × 2048 (`maxPixels`: 16:9
 at 2K is 2688 × 1536). `auto` is 1:1 on text to image; on an edit no size is sent and fal leaves it to the model. The
-edit takes 1 to 10 `image_urls` (384 to 2048 px a side, 10 MiB each), which the app caps at 8; the prompt refers to them
-as "image 1", "image 2", …. fal bills $0.012 a generated image up to 2,250,000 px and $0.024 above, on both endpoints,
+edit takes 1 to 10 `image_urls` (384 to 2048 px a side, 10 MiB each), which the app caps at 8 and does not downscale, so a
+2K result wider than 2048 px (16:9 is 2688 px wide) may be refused by fal as a reference (not checked); the prompt refers
+to them as "image 1", "image 2", …. fal bills $0.012 a generated image up to 2,250,000 px and $0.024 above, on both endpoints,
 plus $0.008 for each input image on the edit; every 1K size the app sends is under 2.25 MP and every 2K one above, but an
 `auto` edit is estimated at the size picked and may be billed at 2K. kie.ai runs it with `qwen3-5/text-to-image` and
 `qwen3-5/image-to-image`: the ratio as `image_size` (eight of them: no 4:5 or 5:4, and no `auto`, so text to image sends
