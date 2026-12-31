@@ -267,17 +267,16 @@ and `…/continue-video`. Revana lists it (`muse-video-2.0`, $0.10 a second) and
 do not list it on 17 Dec 2026.
 
 Seedance 2.6 (ByteDance, released 18 Dec 2026, read 22 Dec 2026) follows Seedance 2.5: text to video, a first frame, a
-first and a last, or references (images, and on fal and kie.ai up to 10 videos and 10 audio clips, 30 s of each), never
-frames and references together, 4–30 s at 720p, 1080p or 4K (no 480p, no draft mode), with sound that can be turned off
-(it costs the same), on OpenRouter, fal, kie.ai and APIMart. OpenRouter bills $11.7 per 1M video tokens at 720p, $12.8
-at 1080p and $5.2 at 4K, so $0.2527 / $0.6221 / $1.0109 a second for a 16:9 frame, with no launch discount; APIMart's
-Gold rate is the same to the cent, so with both keys OpenRouter wins the tie. kie.ai asks 66.5 / 167.5 / 267 credits a
-second ($0.3325 / $0.8375 / $1.335), and fal twice OpenRouter's token rate ($0.50544 / $1.24416 / $2.02176). kie.ai and
-fal bill reference videos with the clip, on the two lengths together at a lower rate: kie.ai 40.5 / 100.5 / 165.5
-credits a second, fal $0.0140 / $0.0154 / $0.0064 per 1,000 tokens (`videoInputUsd`). So with both keys a run with
-reference videos or audio goes to kie.ai. OpenRouter, fal and APIMart bill tokens, so 21:9 at 1080p and 4K (2520×1080,
-5040×2160) costs about 31% more than the estimate. APIMart and kie.ai need a prompt with frames too (kie.ai 3
-characters or more), so a frame without one runs on fal. Not wired: OpenRouter's video and audio inputs, the edit and
+first and a last, or references (images, and on fal up to 10 videos and 10 audio clips, 30 s of each), never frames and
+references together, 4–30 s at 720p, 1080p or 4K (no 480p, no draft mode), with sound that can be turned off (it costs
+the same), on OpenRouter, fal and APIMart (kie.ai too, until it delisted every Seedance model on 25 Dec 2026). OpenRouter
+bills $11.7 per 1M video tokens at 720p, $12.8 at 1080p and $5.2 at 4K, so $0.2527 / $0.6221 / $1.0109 a second for a
+16:9 frame, with no launch discount; APIMart's Gold rate is the same to the cent, so with both keys OpenRouter wins the
+tie. fal asks twice OpenRouter's token rate ($0.50544 / $1.24416 / $2.02176), and bills reference videos with the clip,
+on the two lengths together at a lower rate, $0.0140 / $0.0154 / $0.0064 per 1,000 tokens (`videoInputUsd`); it is the
+only provider here that takes them, so a run with reference videos or audio goes to fal. OpenRouter, fal and APIMart
+bill tokens, so 21:9 at 1080p and 4K (2520×1080, 5040×2160) costs about 31% more than the estimate. APIMart needs a
+prompt with frames too, so a frame without one runs on fal. Not wired: OpenRouter's video and audio inputs, the edit and
 extend tasks (`omni_reference_task_type`, fal's `task`), fal's `bitrate_mode` and `codec`, `return_last_frame` and web
 search. Revana (`seedance-2.6`, $0.20 / $0.56 / $0.85 a second, less than every routed provider) and Replicate
 (`bytedance/seedance-2.6`, official, $0.2527 a second at 720p and $1.22 at 4K) list it too and are not routed; Wivy
@@ -285,12 +284,16 @@ does not list it on 22 Dec 2026, and ByteDance's ModelArk docs mention it (not c
 Revana and Replicate) is not in the app.
 
 **Reference videos and audio** (`caps.mediaReferences`): HappyWan and HappyWan Prime (10 videos and 10 audio clips, 45 s of each),
-Wan 3.0 and Wan 3.0 Prime (5 videos and 5 audio clips, 15 s of each), Seedance 2.0, 2.0 Fast and 2.0 Mini (3 and 3, 15 s), Seedance 2.6 and 2.5 (10 and 10, 30 s) and Kling 4.0
+Wan 3.0 and Wan 3.0 Prime (5 videos and 5 audio clips, 15 s of each) and Kling 4.0
 (5 videos, 30 s, no audio) take MP4 / MOV / WebM clips and MP3 / WAV audio besides reference images, never with
 frames. They run on kie.ai (docs/KIE.md): OpenRouter's `input_references` lists `video_url` and `audio_url`
 parts but documents no inline data, and the app uploads only images to APIMart (it has video and audio uploads since
 Nov 2026, not wired yet; see [APIMART.md](APIMART.md#known-gaps)). MAGI-2's (5 videos and 5 audio clips, 30 s of each)
-run on fal, and Seedance 2.6's on fal or kie.ai, uploaded to fal's storage first (`referenceFields`, [FAL.md](FAL.md#video-fields-buildfalvideopayload)).
+and Seedance 2.6's (10 and 10, 30 s) run on fal, uploaded to fal's storage first (`referenceFields`, [FAL.md](FAL.md#video-fields-buildfalvideopayload)).
+Seedance 2.5 (10 and 10, 30 s), 2.0, 2.0 Fast and 2.0 Mini (3 and 3, 15 s) took them on kie.ai only, until kie.ai
+delisted every Seedance model on 25 Dec 2026; no other provider takes them here (2.5's fal routes are frame endpoints,
+the 2.0s have none, ModelArk takes videos by public link only, and Revana's 2.5 input has `video_urls` / `audio_urls`
+but the engine uploads reference media for kie.ai and fal only), so these four take reference images only.
 
 Not on OpenRouter: Gemini Omni Flash 1.1, Kling 4.0, Kling 3.0 Motion Control, FLUX.3 Max and FLUX.3 Video Draft run on fal, Kling 4.5 on fal, kie.ai and APIMart, Gemini Omni Flash 1.2 and PixVerse 6 Max on fal, kie.ai and APIMart, PixVerse V7 on fal, kie.ai, APIMart and Replicate,
 MAGI-2, which kie.ai delisted on 29 Nov 2026, on fal and APIMart (see [fal models](#fal-models)); Seedance 1.5 Pro,
@@ -618,15 +621,15 @@ what each run cost.
 |---|---|---|---|
 | Veo 3.1 / Fast / Lite | `veo-3-1` (`veo3` / `veo3_fast` / `veo3_lite`) | Nano Banana Pro | `nano-banana-pro` |
 | Kling 3.0 Pro / Standard | `kling-3.0/video` (`pro` / `std`) | Nano Banana 2 | `nano-banana-2` |
-| Seedance 2.6, 2.5, 2.0, 2.0 Fast, 2.0 Mini | `bytedance/seedance-2-6`, `-2-5`, `-2`, `-2-fast`, `-2-mini` | Nano Banana 2 Lite | `nano-banana-2-lite` |
-| MiniMax H3 | `minimax-h3/text-to-video` / `image-to-video` | Nano Banana | `google/nano-banana` (`-edit`) |
-| HappyWan, HappyWan Prime, Wan 3.0, Wan 3.0 Prime | `happywan/video`, `happywan/video-prime`, `wan/3-0-video`, `wan/3-0-video-prime` | GPT Image 2 | `gpt-image-2-text-to-image` / `-image-to-image` |
-| Wan 2.7 | `wan/2-7-text-to-video` / `image-to-video` | FLUX.1 Kontext Pro | `flux1-kontext` (`flux-kontext-pro`) |
-| Grok Imagine Video, Grok Imagine 1.5 | `grok-imagine/…`, `grok-imagine-video-1-5-preview` | Z-Image Turbo | `z-image` |
-| Gemini Omni Flash 1.1, 1.2 | `google/gemini-omni-flash-1-1`, `google/gemini-omni-flash-1-2` | GPT Image 2.6 Flare ¹ | `gpt-image-2-6/flare-text-to-image` / `flare-image-to-image` |
-| Kling 4.5, Kling 4.0 | `kling-4.5-preview/text-to-video` / `image-to-video`, `kling-4.0/reference-to-video` (text-to-video, style references), `kling-4.0/keyframe-to-video` (frames) | GPT Image 2.6 Sunburst ¹ | `gpt-image-2-6/sunburst-text-to-image` / `sunburst-image-to-image` |
-| PixVerse 6, PixVerse 6 Max, PixVerse V7, Vidu Q4 | `pixverse-v6/…`, `pixverse-v6-max/…`, `pixverse-v7/…`, `vidu-q4/image-to-video` | GPT Image 2.6 Economy (only here) | `gpt-image-2-6/economy-text-to-image` / `economy-image-to-image` |
-| Wan 2.7 Edit | `wan/2-7-videoedit` | Seedream 5.5 | `seedream/5-5-text-to-image` / `5-5-image-to-image` |
+| MiniMax H3 | `minimax-h3/text-to-video` / `image-to-video` | Nano Banana 2 Lite | `nano-banana-2-lite` |
+| HappyWan, HappyWan Prime, Wan 3.0, Wan 3.0 Prime | `happywan/video`, `happywan/video-prime`, `wan/3-0-video`, `wan/3-0-video-prime` | Nano Banana | `google/nano-banana` (`-edit`) |
+| Wan 2.7 | `wan/2-7-text-to-video` / `image-to-video` | GPT Image 2 | `gpt-image-2-text-to-image` / `-image-to-image` |
+| Grok Imagine Video, Grok Imagine 1.5 | `grok-imagine/…`, `grok-imagine-video-1-5-preview` | FLUX.1 Kontext Pro | `flux1-kontext` (`flux-kontext-pro`) |
+| Gemini Omni Flash 1.1, 1.2 | `google/gemini-omni-flash-1-1`, `google/gemini-omni-flash-1-2` | Z-Image Turbo | `z-image` |
+| Kling 4.5, Kling 4.0 | `kling-4.5-preview/text-to-video` / `image-to-video`, `kling-4.0/reference-to-video` (text-to-video, style references), `kling-4.0/keyframe-to-video` (frames) | GPT Image 2.6 Flare ¹ | `gpt-image-2-6/flare-text-to-image` / `flare-image-to-image` |
+| PixVerse 6, PixVerse 6 Max, PixVerse V7, Vidu Q4 | `pixverse-v6/…`, `pixverse-v6-max/…`, `pixverse-v7/…`, `vidu-q4/image-to-video` | GPT Image 2.6 Sunburst ¹ | `gpt-image-2-6/sunburst-text-to-image` / `sunburst-image-to-image` |
+| Wan 2.7 Edit | `wan/2-7-videoedit` | GPT Image 2.6 Economy (only here) | `gpt-image-2-6/economy-text-to-image` / `economy-image-to-image` |
+| | | Seedream 5.5 | `seedream/5-5-text-to-image` / `5-5-image-to-image` |
 | | | MiniMax H3 Image | `minimax-h3/text-to-image` / `image-edit` |
 | | | Kling Image 4.0 | `kling-4-0/image` (text to image and edits) |
 | | | Nano Banana 3 | `nano-banana-3` (text to image and edits) |
@@ -656,7 +659,7 @@ report what a run cost.
 With a ByteDance key, Seedance 2.5, 2.0, 2.0 Fast and 2.0 Mini also run on ByteDance's own platform, BytePlus
 ModelArk ([BYTEDANCE.md](BYTEDANCE.md)), billed per video token at ModelArk's rates (`BYTEDANCE_VIDEO_MODELS`), and a
 run goes there whenever it is the cheapest. That is never the case with every key set (OpenRouter charges the same and
-wins the tie; APIMart and Revana are cheaper), but it beats fal and kie.ai on Seedance 2.5 and 2.0. Its calls go
+wins the tie; APIMart and Revana are cheaper), but it beats fal on Seedance 2.5, and at times Revana. Its calls go
 through the app's server, as Replicate's do (ModelArk refuses browser calls). No image model is routed: the
 Seedream models ModelArk has (5.0 Pro, Flash and Lite, 4.5, 4.0) are not in the curated catalog, and the catalog's
 Seedream 5.5 is not on ModelArk. Not verified with a real key.

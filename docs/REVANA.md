@@ -43,7 +43,9 @@ from `revana.si/data/models.json`) offers, and refuses the rest with a 400, whic
 - `resolution` as Revana spells it (FLUX.3 Video: `hd`, `fhd`).
 - `aspect_ratio` for a prompt alone (a frame sets the shape); a model with no list takes 16:9 only.
 - `audio` when the model offers sound.
-- Frames and references do not mix; reference videos and audio go to Seedance 2.5 only.
+- Frames and references do not mix; reference videos and audio go to Seedance 2.5 only. The engine never sends them
+  here (it uploads reference media for kie.ai and fal only, `mediaReferenceProviders`), and since kie.ai delisted
+  Seedance on 25 Dec 2026, Seedance 2.5 takes none in the app; making Revana a taker would bring them back.
 
 ## Prices (`revana-pricing.ts`)
 

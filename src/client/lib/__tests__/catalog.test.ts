@@ -10,7 +10,7 @@ import {
   findVideoModel, IMAGE_ASPECT_RATIOS, IMAGE_MODELS, PROVIDER_LABEL, snapDuration, VIDEO_ASPECT_RATIOS, VIDEO_MODELS,
 } from "@shared/models";
 import { IMAGES_SIZE_BY_ASPECT } from "../payloads";
-import { mediaReferenceProviders } from "../providers";
+import { mediaReferenceProviders, modelProviders } from "../providers";
 
 const VISIBLE_VIDEO = VIDEO_MODELS.filter((m) => !m.hidden);
 const HIDDEN_VIDEO = VIDEO_MODELS.filter((m) => m.hidden);
@@ -583,7 +583,7 @@ describe("fal routes", () => {
     expect(DEFAULT_VIDEO_MODEL).toBe("bytedance/seedance-2.5");
   });
 
-  it("Seedance 2.6 is on OpenRouter, fal, kie.ai and APIMart: 4–30 s at 720p, 1080p or 4K, frames or references (videos and audio on fal and kie.ai), and is not verified", () => {
+  it("Seedance 2.6 is on OpenRouter, fal and APIMart (kie.ai delisted it): 4–30 s at 720p, 1080p or 4K, frames or references (videos and audio on fal), and is not verified", () => {
     const m = findVideoModel("bytedance/seedance-2.6");
     if (!m) throw new Error("catalog changed");
     expect(m).toMatchObject({ name: "Seedance 2.6", provider: "bytedance", verified: false, featured: true, badges: ["new"], durations: { min: 4, max: 30, step: 1 }, defaultDuration: 5 });
@@ -606,11 +606,11 @@ describe("fal routes", () => {
       resolutions: { "720p": "720p", "1080p": "1080p", "4K": "4k" },
       audio: "generate_audio",
     });
-    expect(m.kie).toEqual({ family: "seedance", model: "bytedance/seedance-2-6" });
     expect(m.apimart).toEqual({ family: "seedance", model: "seedance-2-6" });
-    expect(mediaReferenceProviders(m)).toEqual(["fal", "kie"]);
+    expect(mediaReferenceProviders(m)).toEqual(["fal"]);
     // Revana and Replicate list it too on 22 Dec 2026 (not routed); Wivy does not. Seedance 2.6 Flash is not listed.
-    expect(m.offOpenRouter ?? m.framesOffOpenRouter ?? m.revana ?? m.bytedance ?? m.replicate ?? m.wivy).toBeUndefined();
+    // kie.ai delisted it on 25 Dec 2026.
+    expect(m.kie ?? m.offOpenRouter ?? m.framesOffOpenRouter ?? m.revana ?? m.bytedance ?? m.replicate ?? m.wivy).toBeUndefined();
     expect(findVideoModel("bytedance/seedance-2.6-flash")).toBeUndefined();
     // Seedance 2.5 stays as it was, and the default video model is unchanged.
     expect(findVideoModel("bytedance/seedance-2.5")?.fal?.textToVideo).toBe("bytedance/seedance-2.5/us/text-to-video");
@@ -627,6 +627,33 @@ describe("fal routes", () => {
     expect(takers("alibaba/happywan")).toEqual(["kie"]); // its fal route takes none
     expect(takers("black-forest-labs/flux-3-1-video")).toEqual([]); // style references only
     expect(takers("meta/muse-video-2")).toEqual([]); // style references only: fal's reference audio is not wired
-    expect(takers("bytedance/seedance-2.6")).toEqual(["fal", "kie"]);
+    expect(takers("bytedance/seedance-2.6")).toEqual(["fal"]);
+  });
+
+  it("kie.ai delisted every Seedance model (25 Dec 2026): none has a kie route, 2.5 and the 2.0s lose the reference videos and audio only kie took, and keep their other providers", () => {
+    const seedance = VIDEO_MODELS.filter((m) => m.id.startsWith("bytedance/seedance-"));
+    expect(seedance.map((m) => m.id)).toEqual([
+      "bytedance/seedance-2.6", "bytedance/seedance-2.5", "bytedance/seedance-2.0", "bytedance/seedance-2.0-fast", "bytedance/seedance-2.0-mini", "bytedance/seedance-1-5-pro",
+    ]);
+    for (const m of seedance) expect(m.kie, m.id).toBeUndefined();
+    const providers = (id: string): string[] => {
+      const m = findVideoModel(id);
+      if (!m) throw new Error(`catalog has no ${id}`);
+      return modelProviders(m);
+    };
+    expect(providers("bytedance/seedance-2.6")).toEqual(["openrouter", "fal", "apimart"]);
+    expect(providers("bytedance/seedance-2.5")).toEqual(["openrouter", "fal", "apimart", "revana", "bytedance", "replicate", "wivy"]);
+    for (const id of ["bytedance/seedance-2.0", "bytedance/seedance-2.0-fast", "bytedance/seedance-2.0-mini"]) {
+      expect(providers(id), id).toEqual(["openrouter", "apimart", "revana", "bytedance", "replicate"]);
+    }
+    // No fal reference endpoint for 2.5 (its `/us` routes take frames only) and no fal route for the 2.0s: nobody takes
+    // their reference videos or audio, so they are image-reference models again and leave the video Edit mode.
+    for (const id of ["bytedance/seedance-2.5", "bytedance/seedance-2.0", "bytedance/seedance-2.0-fast", "bytedance/seedance-2.0-mini"]) {
+      const m = findVideoModel(id);
+      expect(m?.caps.mediaReferences, id).toBeUndefined();
+      expect(m && mediaReferenceProviders(m), id).toEqual([]);
+    }
+    // Their `verified` flags are left as they were: dropping a route verifies nothing new.
+    expect(seedance.map((m) => m.verified)).toEqual([false, true, true, false, false, false]);
   });
 });
