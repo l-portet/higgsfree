@@ -220,9 +220,6 @@ export const FAL_PRICES: Record<string, FalPrice> = {
   },
   "fal-ai/ltx-2.3/text-to-video": LTX_2_3,
   "fal-ai/ltx-2.3/image-to-video": LTX_2_3,
-  // fal prices Luma per 5 or 10 s clip, the same per second for both; image-to-video costs less.
-  "luma/agent/ray/v3.2/text-to-video": { unit: "second", usd: { "720p": 0.2, "1080p": 0.4 } },
-  "luma/agent/ray/v3.2/image-to-video": { unit: "second", usd: { "720p": 0.06, "1080p": 0.24 } },
   // Video editing (read 19 Oct 2026): per second of the edited clip, which is as long as the source.
   "blackforestlabs/flux-3/edit-video": { unit: "second", usd: 0.03 },
   "fal-ai/kling-video/o3/pro/video-to-video/edit": { unit: "second", usd: 0.168 },

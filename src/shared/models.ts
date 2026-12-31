@@ -1825,25 +1825,6 @@ export const VIDEO_MODELS: VideoModel[] = [
     fal: { textToVideo: "fal-ai/ltx-2.3/text-to-video", imageToVideo: "fal-ai/ltx-2.3/image-to-video", endImage: true, duration: "number", aspect: "always", resolutions: { "1080p": "1080p", "2K": "1440p", "4K": "2160p" }, audio: "generate_audio" },
     offOpenRouter: true,
   },
-  {
-    kind: "video",
-    id: "fal/luma-ray-3.2",
-    name: "Luma Ray 3.2",
-    provider: "luma",
-    description: "Luma's latest, 5 or 10 seconds",
-    featured: false,
-    badges: [],
-    caps: { textToVideo: true, imageToVideo: true, lastFrame: true, audio: false, references: false },
-    durations: { options: [5, 10] },
-    defaultDuration: 5,
-    resolutions: ["720p", "1080p"],
-    defaultResolution: "720p",
-    aspectRatios: ["21:9", "16:9", "4:3", "1:1", "3:4", "9:16"],
-    estCostPerSecUsd: {},
-    verified: false,
-    fal: { textToVideo: "luma/agent/ray/v3.2/text-to-video", imageToVideo: "luma/agent/ray/v3.2/image-to-video", endImage: true, duration: "seconds", aspect: "always", resolutions: { "720p": "720p", "1080p": "1080p" } },
-    offOpenRouter: true,
-  },
   // ---------- video editing: a source video and a prompt saying what to change ----------
   // The clip keeps the source's length, so `durations` is a placeholder (as for motion control).
   {
@@ -2195,7 +2176,6 @@ export const PROVIDER_LABEL: Record<string, string> = {
   pixverse: "PixVerse",
   vidu: "Vidu",
   lightricks: "Lightricks",
-  luma: "Luma AI",
   ideogram: "Ideogram",
   topaz: "Topaz Labs",
   "sand-ai": "Sand AI",
