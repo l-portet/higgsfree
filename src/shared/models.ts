@@ -596,6 +596,35 @@ export const IMAGE_MODELS: ImageModel[] = [
   },
   {
     kind: "image",
+    id: "fal/qwen-image-3.5",
+    name: "Qwen Image 3.5",
+    provider: "qwen",
+    description: "Qwen's newest image model: 1K or 2K, edits from up to 8 images",
+    endpoint: "fal",
+    featured: false,
+    badges: ["new"],
+    // fal and kie.ai take 10 references; the app sends 8 at most. On fal each must be 384 to 2048 px a side and 10 MiB at
+    // most, on kie 10 MB; either refuses the rest with its own message.
+    caps: { textToImage: true, imageToImage: true, maxReferenceImages: 8 },
+    // fal takes any width × height from 1:8 to 8:1, so every ratio the app has; `auto` renders 1:1 on text to image and
+    // sends no size on an edit, which fal leaves to the model. kie.ai has eight of them (no 4:5, 5:4 nor `auto` edits), and
+    // refuses the rest, which then run on fal.
+    aspectRatios: ALL_IMAGE_AR,
+    // 1K (about 1 MP) or 2K (about 4 MP; fal caps an image at 2048 × 2048 pixels in area, kie at its own 2K table).
+    sizes: ["1K", "2K"],
+    // Priced from `FAL_PRICES` and `KIE_PRICES`: the same on both ($0.012 at 1K, $0.024 at 2K, $0.008 for each reference).
+    estCostUsd: {},
+    supportsImageSize: true,
+    verified: false,
+    // Not on OpenRouter, APIMart, Revana nor Replicate (31 Dec 2026). `num_images` / `n`, `background: "transparent"` /
+    // `force_rgba`, the prompt-expansion fields, `consistent_edit`, `seed` and `output_format` are not wired.
+    fal: { textToImage: "alibaba/qwen-image-3.5/text-to-image", edit: "alibaba/qwen-image-3.5/edit", refs: "image_urls", aspect: "image_size", scaledSize: true, maxPixels: 2048 * 2048 },
+    offOpenRouter: true,
+    // Two kie models: references go to `qwen3-5/image-to-image` as `image_urls`.
+    kie: { family: "qwen-image", model: "qwen3-5/text-to-image", editModel: "qwen3-5/image-to-image" },
+  },
+  {
+    kind: "image",
     id: "fal/qwen-image-edit-2511",
     name: "Qwen Image Edit 2511",
     provider: "qwen",

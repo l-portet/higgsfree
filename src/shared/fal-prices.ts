@@ -57,6 +57,9 @@ const KLING_IMAGE_V4: FalPrice = { unit: "image", usd: { "2K": 0.063 } };
 const FLUX_3_1_IMAGE: FalPrice = { unit: "image", usd: { "1K": 0.03, "2K": 0.06, "4K": 0.28 } };
 // Read 17 Dec 2026: $0.01 a generated image on both endpoints, whatever the ratio or the number of references (up to 10).
 const MUSE_IMAGE_2: FalPrice = { unit: "image", usd: 0.01 };
+// Read 31 Dec 2026: $0.012 a generated image up to 2,250,000 pixels (1K) and $0.024 above (2K), on both endpoints. Edits
+// add $0.008 for each input image.
+const QWEN_IMAGE_3_5: FalPrice = { unit: "image", usd: { "1K": 0.012, "2K": 0.024 } };
 const KLING_V3_PRO: FalPrice = { unit: "second", usd: 0.112, audioUsd: 0.168 };
 const KLING_V3_STANDARD: FalPrice = { unit: "second", usd: 0.084, audioUsd: 0.126 };
 // The US-hosted endpoints, read 14 Dec 2026 from both endpoints' pages (the same on each, with or without sound). 4K is
@@ -155,6 +158,8 @@ export const FAL_PRICES: Record<string, FalPrice> = {
   "blackforestlabs/flux-3.1/edit-image": FLUX_3_1_IMAGE,
   "meta/muse-image-2": MUSE_IMAGE_2,
   "meta/muse-image-2/edit": MUSE_IMAGE_2,
+  "alibaba/qwen-image-3.5/text-to-image": QWEN_IMAGE_3_5,
+  "alibaba/qwen-image-3.5/edit": { ...QWEN_IMAGE_3_5, inputImageUsd: 0.008 },
   "fal-ai/qwen-image-edit-2511": { unit: "megapixel", usd: 0.03 },
   "fal-ai/z-image/turbo": { unit: "megapixel", usd: 0.005 },
   "fal-ai/flux/dev": { unit: "megapixel", usd: 0.025 },

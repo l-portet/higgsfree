@@ -122,7 +122,8 @@ The model's `fal` route (`FalImageRoute`) says how each option is spelled.
     (`falScaledSize`). `auto` is 1:1 at that size without references; with references nothing is sent,
     so fal's `auto` keeps the first image's ratio (about 2K). Seedream 5.5 takes the same explicit sizes, and
     `autoSizes` gives its own value for `auto` at each size instead (`auto_1K` / `auto_2K`), with or without
-    references.
+    references. Qwen Image 3.5 takes them too, within its cap of 2048 × 2048 pixels (`maxPixels`): where the
+    sides rounded to the nearest 64 go over it, both are rounded down instead (16:9 at 2K: 2688 × 1536, not 2752 × 1536).
   - No `aspect`: never sent.
 - `resolution: "1K" | "2K" | "4K"` only when the route has `resolution: true`, the model has
   `supportsImageSize` and lists the size (Nano Banana Pro, Nano Banana 3, Nano Banana 2; Kling Image 4.0 at 2K / 4K, with
@@ -298,7 +299,10 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   image tokens, no per-image figure).
   Seedream 5.5's were read on 13 Nov 2026, FLUX 3.1 Image's on 4 Dec 2026 (by `resolution` only: $0.03 / $0.06 / $0.28
   at 1K / 2K / 4K, whatever the ratio or the number of references), Muse Image 2's on 17 Dec 2026 ($0.01 a generated
-  image on `meta/muse-image-2` and `…/edit`, whatever the ratio or the number of references), HappyWan's on 8 Dec 2026 ($0.05 / $0.10 / $0.20 a
+  image on `meta/muse-image-2` and `…/edit`, whatever the ratio or the number of references), Qwen Image 3.5's on 31 Dec
+  2026 ($0.012 a generated image up to 2,250,000 px and $0.024 above it on `alibaba/qwen-image-3.5/text-to-image` and
+  `…/edit`, plus $0.008 for each input image on the edit; every 1K size the app sends is under 2.25 MP, every 2K one
+  above it), HappyWan's on 8 Dec 2026 ($0.05 / $0.10 / $0.20 a
   second at 480p / 720p / 1080p on text-to-video and image-to-video, sound and frames included, and half that until
   14 Dec 2026, 00:00 UTC), HappyWan Prime's on 9 Dec 2026 ($0.068 / $0.14 / $0.28 a second, the same offer), FLUX 3.1
   Video's on 10 Dec 2026 ($0.12 / $0.22 / $0.28 / $0.41 a second at 720p / 1080p / 1440p / 2160p on text-to-video and
@@ -320,9 +324,9 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   pricing API needs a key and gives one unit price per endpoint, without the tiers below, so the app does not read it.
 - A price is per second of video (one rate, or one per resolution; a higher one with audio on, as on
   Kling and PixVerse 6 and 6 Max, not PixVerse V7; a promotional rate up to a date, as on Vidu Q4, FLUX.3 Max, HappyWan and HappyWan Prime), per image (by size, or by the
-  output size the ratio asks for, as on GPT Image; plus each reference image, as on Seedream 5.5's edits:
-  `inputImageUsd`), or per started megapixel of 1024 x 1024 (FLUX.1
-  [dev] and [schnell], Z-Image, Qwen).
+  output size the ratio asks for, as on GPT Image; plus each reference image, as on Seedream 5.5's and Qwen Image
+  3.5's edits: `inputImageUsd`), or per started megapixel of 1024 x 1024 (FLUX.1
+  [dev] and [schnell], Z-Image, Qwen Image Edit 2511).
 - `estimateFalImageCost` / `estimateFalVideoCost` (`src/client/lib/fal-pricing.ts`) build the payload
   the run would send and price it: the endpoint the frames or references pick (FLUX.3 Video Draft and FLUX 3.1
   Video differ by endpoint), the resolution and duration sent, audio on unless turned off. A request the builder refuses
@@ -335,7 +339,9 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
 - Quality and size defaults are fal's (GPT Image at high, Ideogram at medium); GPT Image edits also pay
   for their input images, which the estimate leaves out (as Kling Image 4.0's may). An Ideogram 4.6 edit with
   `auto` keeps the source's size, and references are not downscaled: a source larger than 2048 × 2048 in area is
-  billed at fal's above-2K rate ($0.20 at medium), which the estimate ($0.06) does not see.
+  billed at fal's above-2K rate ($0.20 at medium), which the estimate ($0.06) does not see. A Qwen Image 3.5 edit
+  with `auto` sends no `image_size` and leaves the size to the model: it is estimated at the size picked, and fal bills
+  its 2K rate ($0.024) when the model renders above 2.25 MP.
 
 ## Known gaps
 

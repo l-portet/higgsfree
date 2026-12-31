@@ -238,6 +238,16 @@ describe("estimateFalImageCost", () => {
     expect(estimateFalImageCost(m, { aspectRatio: "21:9", size: "1K" }, 2, 1)).toBeCloseTo(0.12);
   });
 
+  it("Qwen Image 3.5: $0.012 an image at 1K and $0.024 at 2K, whatever the ratio; edits add $0.008 for each reference", () => {
+    const m = image("fal/qwen-image-3.5");
+    expect(estimateFalImageCost(m, { aspectRatio: "16:9", size: "1K" }, 1, 0)).toBeCloseTo(0.012);
+    expect(estimateFalImageCost(m, { aspectRatio: "21:9", size: "2K" }, 1, 0)).toBeCloseTo(0.024);
+    expect(estimateFalImageCost(m, { aspectRatio: "auto", size: "2K" }, 4, 0)).toBeCloseTo(0.096);
+    expect(estimateFalImageCost(m, { aspectRatio: "4:5", size: "1K" }, 2, 3)).toBeCloseTo((0.012 + 3 * 0.008) * 2);
+    // An `auto` edit sends no size and is estimated at the size picked; fal bills its 2K rate when the model renders above 2.25 MP.
+    expect(estimateFalImageCost(m, { aspectRatio: "auto", size: "1K" }, 1, 1)).toBeCloseTo(0.02);
+  });
+
   it("FLUX 3.1 Image: by resolution only, whatever the ratio or the number of references", () => {
     const m = image("black-forest-labs/flux-3-1-image");
     expect(estimateFalImageCost(m, { aspectRatio: "1:1", size: "1K" }, 1, 0)).toBeCloseTo(0.03);

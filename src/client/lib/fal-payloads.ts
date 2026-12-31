@@ -34,11 +34,16 @@ export const FAL_SIZE_DIMENSIONS: Partial<Record<ImageAspectRatio, { width: numb
 /** Megapixels per size for `scaledSize` routes. */
 const SCALED_AREA: Record<ImageSize, number> = { "1K": 1024 * 1024, "2K": 2048 * 2048, "4K": 4096 * 4096 };
 
-/** An explicit size for the ratio with about the size's area, each side a multiple of 64. */
-export function falScaledSize(aspectRatio: Exclude<ImageAspectRatio, "auto">, size: ImageSize): { width: number; height: number } {
+/**
+ * An explicit size for the ratio with about the size's area, each side a multiple of 64. `maxPixels`: the endpoint's cap
+ * (`FalImageRoute.maxPixels`); when the rounded sides go over it, both are rounded down instead.
+ */
+export function falScaledSize(aspectRatio: Exclude<ImageAspectRatio, "auto">, size: ImageSize, maxPixels = Infinity): { width: number; height: number } {
   const [w = 1, h = 1] = aspectRatio.split(":").map(Number);
-  const side = (v: number): number => Math.round(Math.sqrt(SCALED_AREA[size] * v) / 64) * 64;
-  return { width: side(w / h), height: side(h / w) };
+  const area = Math.min(SCALED_AREA[size], maxPixels);
+  const side = (v: number, snap: (n: number) => number): number => snap(Math.sqrt(area * v) / 64) * 64;
+  const near = { width: side(w / h, Math.round), height: side(h / w, Math.round) };
+  return near.width * near.height <= maxPixels ? near : { width: side(w / h, Math.floor), height: side(h / w, Math.floor) };
 }
 
 export interface FalImageParams {
@@ -67,7 +72,7 @@ export function buildFalImagePayload(model: ImageModel, req: FalImageParams, ref
     const ratio = req.aspectRatio === "auto" ? (edit ? undefined : "1:1") : req.aspectRatio;
     if (model.aspectRatios.includes(req.aspectRatio) && model.sizes.includes(req.size)) {
       if (auto) input.image_size = auto;
-      else if (ratio) input.image_size = falScaledSize(ratio, req.size);
+      else if (ratio) input.image_size = falScaledSize(ratio, req.size, route.maxPixels);
     }
   } else if (req.aspectRatio !== "auto" && model.aspectRatios.includes(req.aspectRatio)) {
     if (route.aspect === "aspect_ratio") input.aspect_ratio = req.aspectRatio;

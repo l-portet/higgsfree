@@ -348,6 +348,9 @@ const IMAGE_LIMITS: Record<KieImageRoute["family"], { aspects: ImageAspectRatio[
   "minimax-h3-image": { aspects: ["auto", "1:1", "5:4", "4:3", "3:2", "16:9", "21:9", "4:5", "3:4", "2:3", "9:16"], maxRefs: 16, sizes: true },
   // Kling Image 4.0: no 4:5 nor 5:4, and 10 references (the app sends 8 at most). 2K and 4K only (no 1K).
   "kling-image": { aspects: ["auto", "9:16", "2:3", "3:4", "1:1", "4:3", "3:2", "16:9", "21:9"], maxRefs: 10, sizes: true },
+  // Qwen Image 3.5: eight ratios as `image_size` (no 4:5 nor 5:4, and no `auto`: text to image sends 1:1 for it, an edit is
+  // refused), and 10 references (the app sends 8 at most). 1K and 2K only.
+  "qwen-image": { aspects: ["auto", "1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:16", "21:9"], maxRefs: 10, sizes: true },
   "flux-kontext": { aspects: ["auto", "21:9", "16:9", "4:3", "1:1", "3:4", "9:16"], maxRefs: 1 },
   "z-image": { aspects: ["auto", "1:1", "4:3", "3:4", "16:9", "9:16"], maxRefs: 0 },
   "topaz-upscale": { aspects: ["auto"], maxRefs: 1 },
@@ -423,6 +426,18 @@ export function buildKieImagePayload(model: ImageModel, req: KieImageParams, ref
       if (req.size === "1K") throw badRequest("Takes no 1K");
       Object.assign(input, { aspect_ratio: req.aspectRatio, resolution: req.size.toLowerCase() });
       if (edit) input.image_urls = referenceUrls;
+      break;
+    case "qwen-image":
+      // The ratio goes in `image_size`, the size in `resolution` (`1K` / `2K`, kie's 1K and 2K tables). kie's default ratio is
+      // 16:9 and it has no `auto`, so one always goes: 1:1 for `auto` on text to image (as fal renders it); an edit cannot
+      // follow its source on kie, so `auto` with references is refused (fal runs it). `prompt_extend` stays on (kie's default).
+      if (req.size === "4K") throw badRequest("Takes no 4K");
+      if (edit && req.aspectRatio === "auto") throw badRequest("Takes no auto with reference images");
+      Object.assign(input, { resolution: req.size, image_size: req.aspectRatio === "auto" ? "1:1" : req.aspectRatio });
+      if (edit) {
+        id = route.editModel ?? route.model;
+        input.image_urls = referenceUrls;
+      }
       break;
     case "flux-kontext":
       Object.assign(input, { model: route.tier, output_format: "png" });
