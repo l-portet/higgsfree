@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SITE_DESCRIPTION } from "@shared/site";
 
-export const DEFAULT_TITLE = "higgsfree — open-source AI image & video studio";
+export const DEFAULT_TITLE = "higgsfree: free, open-source AI image & video studio";
 
 const CARD_IMAGE = { url: "/og-image.png", width: 1200, height: 630, alt: "higgsfree — The open-source AI studio at provider price" };
 
