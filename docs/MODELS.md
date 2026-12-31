@@ -16,8 +16,8 @@ The tables below are the curated catalog as OpenRouter listed it on 14 Oct 2026;
 [Live catalog and discovered models](#live-catalog-and-discovered-models) for what changes at
 runtime. Models that run on fal, only there or as well, are listed under [fal models](#fal-models).
 
-Curated today: 29 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 58 video models, of which 56 are offered
-(23 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 56 are [video editors](#video-editing)) and 2
+Curated today: 29 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 57 video models, of which 55 are offered
+(22 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 55 are [video editors](#video-editing)) and 2
 are hidden.
 
 **Legend**
@@ -366,7 +366,6 @@ brackets are the values fal receives when they differ from the app's.
 | **PixVerse V7** <sub>NEW</sub> | `pixverse/pixverse-v7` | `pixverse/v7/text-to-video` · `…/image-to-video` ⁹ | ✓ | ✓ | – | ✓ ¹ | 480p / 720p / 1080p / 2K [`2k`] (default 720p) | 3–60 (default 5) | 21:9, 16:9, 3:2, 4:3, 1:1, 3:4, 2:3, 9:16 † |
 | **Vidu Q4** <sub>NEW</sub> | `fal/vidu-q4` | `fal-ai/vidu/q4/image-to-video` | – | ✓ | – | – | 720p / 1080p / 2K / 4K (default 720p) | 3–16 (default 5) | not sent (follows the frame) |
 | **LTX 2.3** | `fal/ltx-2.3` | `fal-ai/ltx-2.3/text-to-video` · `…/image-to-video` | ✓ | ✓ | ✓ | ✓ | 1080p / 2K [`1440p`] / 4K [`2160p`] (default 1080p) | 6, 8, 10 (default 6) | 16:9, 9:16 |
-| **Luma Ray 3.2** | `fal/luma-ray-3.2` | `luma/agent/ray/v3.2/text-to-video` · `…/image-to-video` | ✓ | ✓ | ✓ | – | 720p / 1080p (default 720p) | 5, 10 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 |
 | **MAGI-2** <sub>NEW</sub> | `sand-ai/magi-2` | `sand-ai/magi-2/text-to-video` · `…/image-to-video` · `…/reference-to-video` ⁷ | ✓ | ✓ | ✓ | ✓ | 1080p (not sent) | 4–30 (default 5) | 21:9, 16:9, 4:3, 1:1, 3:4, 9:16 † |
 
 ¹ Sent as `generate_audio_switch`; the others use `generate_audio`.
@@ -471,8 +470,8 @@ $0.03556 / $0.07112 / $0.14223 / $0.26667. APIMart is the cheapest. fal, kie.ai 
 each other on most clips, so fal (first in the order) runs them; on longer clips at 480p and 2K fal is the cheaper
 outright. Not on Revana (its catalog stops at PixVerse 6 Max) or Wivy (PixVerse v5.5 only) on 15 Dec 2026.
 
-Durations go out as numbers (Gemini Omni Flash, Kling 4.0 and 4.5, FLUX.3 Max, FLUX.3 Video Draft, PixVerse, Vidu, LTX), strings (`"5"`, Kling) or
-seconds (`"5s"`, Luma). None of these takes style references (`caps.references: false`), except Kling 4.0,
+Durations go out as numbers (Gemini Omni Flash, Kling 4.0 and 4.5, FLUX.3 Max, FLUX.3 Video Draft, PixVerse, Vidu, LTX) or strings (`"5"`, Kling).
+None of these takes style references (`caps.references: false`), except Kling 4.0,
 which takes them on kie.ai and APIMart, Gemini Omni Flash 1.2, on kie.ai and APIMart too (never on fal), and MAGI-2,
 on fal and APIMart.
 
@@ -995,7 +994,7 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 |---|---|
 | `kind` | Always `"image"`. |
 | `id` | OpenRouter slug, e.g. `google/gemini-3-pro-image`. Must match `GET /api/v1/models` exactly. A fal-only model uses the app's own `fal/<name>`. |
-| `name` / `provider` / `description` | Picker display. `provider` must be a `ModelProvider` (`google`, `openai`, `bytedance`, `kwaivgi`, `minimax`, `x-ai`, `alibaba`, `black-forest-labs`, `runway`, `krea`, `heygen`, `qwen`, `recraft`, `microsoft`, `meta`, `sourceful`, `tencent`, `pixverse`, `vidu`, `lightricks`, `luma`, `ideogram`, `sand-ai`, `openrouter`); add the label to `PROVIDER_LABEL` if you add a provider. |
+| `name` / `provider` / `description` | Picker display. `provider` must be a `ModelProvider` (`google`, `openai`, `bytedance`, `kwaivgi`, `minimax`, `x-ai`, `alibaba`, `black-forest-labs`, `runway`, `krea`, `heygen`, `qwen`, `recraft`, `microsoft`, `meta`, `sourceful`, `tencent`, `pixverse`, `vidu`, `lightricks`, `ideogram`, `sand-ai`, `openrouter`); add the label to `PROVIDER_LABEL` if you add a provider. |
 | `endpoint` | `"chat"` → `chat/completions` with `modalities: ["image","text"]` (result in `choices[0].message.images[0].image_url.url` as a data URL). `"images"` → `images/generations` (result in `data[0].b64_json`). `"native"` → `POST /api/v1/images` with the catalog's own fields; options then come from the live catalog. `"fal"` → not on OpenRouter at all (fal-only, GPT Image 2.6 on APIMart only, GPT Image 2.6 Economy on kie.ai only, or GPT Image 1.5 on Replicate only). Gemini/GPT-5 image models are `chat`, Krea and `gpt-image-2` are `images`, GPT Image 2.6 Flare, Sunburst, MiniMax H3 Image, Seedream 5.5, MAI-Image-2.7, FLUX 3.1 Image, Nano Banana 3, Muse Image 2 and everything discovered are `native`. |
 | `featured` | Shows in the "Featured models" group at the top of the picker. Keep this short. |
 | `badges` | `"new"`, `"pro"`, `"fast"`, `"beta"`. Purely visual. |

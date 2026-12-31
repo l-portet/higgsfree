@@ -33,7 +33,6 @@ one weight at 14–20 px. Colors, gradients and wordmarks were dropped.
 | `pixverse` | PixVerse mark | [LobeHub Icons](https://github.com/lobehub/lobe-icons) `@lobehub/icons-static-svg` (v1.102.0) `pixverse`, two paths merged, opacity dropped | MIT |
 | `vidu` | Vidu mark | [LobeHub Icons](https://github.com/lobehub/lobe-icons) `@lobehub/icons-static-svg` (v1.102.0) `vidu` | MIT |
 | `lightricks` | Lightricks mark | [LobeHub Icons](https://github.com/lobehub/lobe-icons) `@lobehub/icons-static-svg` (v1.102.0) `lightricks` | MIT |
-| `luma` | Luma cube | [LobeHub Icons](https://github.com/lobehub/lobe-icons) `@lobehub/icons-static-svg` (v1.102.0) `luma`, two paths merged, opacity dropped (rendered even-odd so the faces stay apart) | MIT |
 | `ideogram` | Ideogram mark | [LobeHub Icons](https://github.com/lobehub/lobe-icons) `@lobehub/icons-static-svg` (v1.102.0) `ideogram` | MIT |
 | `topaz` | Topaz Labs steps | [LobeHub Icons](https://github.com/lobehub/lobe-icons) `@lobehub/icons-static-svg` (v1.102.0) `topazlabs` | MIT |
 | `kie` | kie.ai circuit "A" | Traced (potrace 1.16) from the official logo <https://kie.ai/logo-icon.webp> (300×300), rendered even-odd | Nominative use of kie.ai's trademark |

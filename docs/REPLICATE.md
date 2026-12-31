@@ -189,7 +189,7 @@ Not routed, though Replicate has them:
   other provider bills them by token, with no per-image price to compare, and a priced route beats unpriced ones, so
   this one would take every run.
 - **Wan 2.7 and 2.6** (split into text and image models with different fields), **Kling O1** (which `mode` matches
-  the catalog's model is not clear), **Luma Ray 3.2**, **LTX 2.3**, **Ideogram 4.5**, **Z-Image Turbo**, **Topaz**
+  the catalog's model is not clear), **LTX 2.3**, **Ideogram 4.5**, **Z-Image Turbo**, **Topaz**
   (billed per megapixel or with rules the table does not express yet), **Gemini Omni Flash 1.1** (Replicate's
   `google/gemini-omni-1.1` may not be the Flash).
 - **Ideogram 4.6** (`ideogram-ai/ideogram-4-6`, read 20 Nov 2026: $0.06 an image at medium up to 2K, as on fal): added on

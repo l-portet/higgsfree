@@ -481,12 +481,15 @@ describe("buildFalVideoPayload", () => {
     expect(() => buildFalVideoPayload(m, { prompt: "p", duration: 5 }, { firstFrame: "data:f", referenceVideos: ["https://v"] })).toThrow("Takes frames or style references, not both");
   });
 
-  it("maps resolutions and fixed fields (H3 Max), seconds suffixes (Luma) and 4K spellings (Gemini)", () => {
+  it("maps resolutions and fixed fields (H3 Max), seconds suffixes and 4K spellings (Gemini)", () => {
     expect(buildFalVideoPayload(video("minimax/hailuo-3-max"), { prompt: "p", duration: 6, resolution: "480p", aspectRatio: "21:9" }, {}).input).toEqual({
       prompt: "p", prompt_expansion_mode: "balanced", duration: 6, aspect_ratio: "21:9", resolution: "480P",
     });
-    expect(buildFalVideoPayload(video("fal/luma-ray-3.2"), { prompt: "p", duration: 9, resolution: "1080p", aspectRatio: "1:1" }, {}).input).toEqual({
-      prompt: "p", duration: "10s", aspect_ratio: "1:1", resolution: "1080p",
+    // No catalog model writes its duration as "5s" any more: check the format on a copy of LTX 2.3's route.
+    const ltx = video("fal/ltx-2.3");
+    const seconds: VideoModel = { ...ltx, fal: { ...ltx.fal, duration: "seconds" } };
+    expect(buildFalVideoPayload(seconds, { prompt: "p", duration: 8, resolution: "1080p", aspectRatio: "9:16" }, {}).input).toMatchObject({
+      prompt: "p", duration: "8s", aspect_ratio: "9:16", resolution: "1080p",
     });
     expect(buildFalVideoPayload(video("fal/gemini-omni-flash-1.1"), { prompt: "p", duration: 8, resolution: "4K", aspectRatio: "16:9" }, { firstFrame: "data:f" }).input).toEqual({
       prompt: "p", duration: 8, image_url: "data:f", aspect_ratio: "16:9", resolution: "4k",

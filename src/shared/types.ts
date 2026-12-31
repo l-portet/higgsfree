@@ -138,7 +138,7 @@ export interface FolderRequest {
 export type ModelProvider =
   | "google" | "openai" | "bytedance" | "kwaivgi" | "minimax" | "x-ai" | "alibaba"
   | "black-forest-labs" | "runway" | "krea" | "heygen" | "qwen" | "recraft" | "microsoft"
-  | "meta" | "sourceful" | "tencent" | "pixverse" | "vidu" | "lightricks" | "luma" | "ideogram" | "topaz" | "sand-ai" | "fal" | "openrouter" | "kie" | "apimart" | "revana" | "replicate" | "wivy";
+  | "meta" | "sourceful" | "tencent" | "pixverse" | "vidu" | "lightricks" | "ideogram" | "topaz" | "sand-ai" | "fal" | "openrouter" | "kie" | "apimart" | "revana" | "replicate" | "wivy";
 
 export type ModelBadge = "new" | "pro" | "fast" | "beta";
 

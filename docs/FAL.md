@@ -324,7 +324,7 @@ The composer estimates a run on fal from fal's list prices, not the catalog's (t
   `inputImageUsd`), or per started megapixel of 1024 x 1024 (FLUX.1
   [dev] and [schnell], Z-Image, Qwen).
 - `estimateFalImageCost` / `estimateFalVideoCost` (`src/client/lib/fal-pricing.ts`) build the payload
-  the run would send and price it: the endpoint the frames or references pick (Luma, FLUX.3 Video Draft and FLUX 3.1
+  the run would send and price it: the endpoint the frames or references pick (FLUX.3 Video Draft and FLUX 3.1
   Video differ by endpoint), the resolution and duration sent, audio on unless turned off. A request the builder refuses
   has no estimate.
 - Motion control is priced by the reference video's length, read by the browser when the video is

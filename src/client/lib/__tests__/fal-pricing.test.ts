@@ -102,9 +102,6 @@ describe("estimateFalVideoCost", () => {
   });
 
   it("follows the endpoint the frames pick, and refuses what the run would refuse", () => {
-    const luma = video("fal/luma-ray-3.2");
-    expect(estimateFalVideoCost(luma, { duration: 5, resolution: "720p" })).toBeCloseTo(1);
-    expect(estimateFalVideoCost(luma, { duration: 5, resolution: "720p", firstFrame: true })).toBeCloseTo(0.3);
     const draft = video("fal/flux-3-video-draft");
     expect(estimateFalVideoCost(draft, { duration: 10, firstFrame: true, lastFrame: true })).toBeCloseTo(0.6);
     expect(estimateFalVideoCost(draft, { duration: 10, lastFrame: true })).toBeUndefined();
