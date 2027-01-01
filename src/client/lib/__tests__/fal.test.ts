@@ -38,6 +38,7 @@ describe("provider choice", () => {
     expect(modelProviders(image("bytedance-seed/seedream-5-5"))).toEqual(["openrouter", "fal", "kie", "apimart"]);
     expect(modelProviders(image("minimax/minimax-h3-image"))).toEqual(["openrouter", "fal", "kie", "apimart"]);
     expect(modelProviders(image("fal/kling-image-v4"))).toEqual(["fal", "kie"]);
+    expect(modelProviders(image("fal/qwen-image-3.5"))).toEqual(["fal", "kie"]);
     expect(modelProviders(image("fal/ideogram-4.6"))).toEqual(["fal"]);
     expect(modelProviders(image("fal/gpt-image-1.5"))).toEqual(["replicate"]);
     expect(modelProviders(image("microsoft/mai-image-2.7"))).toEqual(["openrouter", "fal"]);
@@ -393,6 +394,60 @@ describe("buildFalImagePayload", () => {
     const portrait = quoteImage(m, { ...req, aspectRatio: "4:5" }, { openrouter: true, kie: true, apimart: true });
     expect(portrait).toMatchObject({ provider: "openrouter", reason: "one-ready" });
     expect(portrait.quotes[2]?.refusal).toBe("Takes no 4:5");
+  });
+
+  it("Qwen Image 3.5: the ratio and the size in one explicit `image_size`, within 2048 × 2048 pixels; `auto` is 1:1 on text to image, none on an edit", () => {
+    const m = image("fal/qwen-image-3.5");
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "16:9", size: "1K" }, [])).toEqual({
+      endpoint: "alibaba/qwen-image-3.5/text-to-image",
+      input: { prompt: "p", image_size: { width: 1344, height: 768 } },
+    });
+    // Rounded to the nearest 64 px, 16:9 at 2K would be 2752 × 1536, over fal's cap: both sides are rounded down instead.
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "16:9", size: "2K" }, []).input).toEqual({ prompt: "p", image_size: { width: 2688, height: 1536 } });
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "4:5", size: "2K" }, []).input).toEqual({ prompt: "p", image_size: { width: 1792, height: 2240 } });
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "auto", size: "2K" }, []).input).toEqual({ prompt: "p", image_size: { width: 2048, height: 2048 } });
+    // An `auto` edit sends no size: fal leaves it to the model.
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "auto", size: "2K" }, ["data:a", "data:b"])).toEqual({
+      endpoint: "alibaba/qwen-image-3.5/edit",
+      input: { prompt: "p", image_urls: ["data:a", "data:b"] },
+    });
+    expect(buildFalImagePayload(m, { prompt: "p", aspectRatio: "21:9", size: "2K" }, ["data:a"]).input).toEqual({ prompt: "p", image_urls: ["data:a"], image_size: { width: 3072, height: 1280 } });
+  });
+
+  it("Qwen Image 3.5: every ratio and size it offers is within fal's limits (512 × 512 to 2048 × 2048 px, 1:8 to 8:1), 1K in fal's lower price tier and 2K above it", () => {
+    const m = image("fal/qwen-image-3.5");
+    for (const ar of m.aspectRatios.filter((a) => a !== "auto")) {
+      for (const size of m.sizes) {
+        const { width, height } = falScaledSize(ar, size, m.fal?.maxPixels);
+        expect(width * height, `${ar} ${size}`).toBeGreaterThanOrEqual(512 * 512);
+        expect(width * height, `${ar} ${size}`).toBeLessThanOrEqual(2048 * 2048);
+        expect(Math.max(width, height) / Math.min(width, height), `${ar} ${size}`).toBeLessThanOrEqual(8);
+        // fal bills up to 2,250,000 pixels at its 1K rate, and above that at its 2K one.
+        expect(width * height > 2_250_000, `${ar} ${size}`).toBe(size === "2K");
+      }
+    }
+    // Without a cap, the sizes are as before (Seedream 5.5, MiniMax H3 Image).
+    expect(falScaledSize("16:9", "2K")).toEqual({ width: 2752, height: 1536 });
+  });
+
+  it("Qwen Image 3.5: the same price on fal and kie.ai, so with both keys fal, listed first, runs it; what kie.ai refuses runs on fal", () => {
+    const m = image("fal/qwen-image-3.5");
+    const keys = { fal: true, kie: true };
+    const plain = quoteImage(m, { aspectRatio: "16:9", size: "1K", count: 1, references: 0 }, keys);
+    expect(plain).toEqual({
+      quotes: [{ provider: "fal", noKey: false, usd: expect.closeTo(0.012) }, { provider: "kie", noKey: false, usd: expect.closeTo(0.012) }],
+      provider: "fal",
+      reason: "tie",
+    });
+    // kie.ai has no 4:5, and cannot follow an edit's source (`auto`): fal runs those, and with a kie.ai key alone nobody can.
+    const portrait = quoteImage(m, { aspectRatio: "4:5", size: "2K", count: 1, references: 0 }, keys);
+    expect(portrait).toMatchObject({ provider: "fal", reason: "one-ready" });
+    expect(portrait.quotes[1]?.refusal).toBe("Takes no 4:5");
+    const autoEdit = quoteImage(m, { aspectRatio: "auto", size: "1K", count: 1, references: 1 }, { kie: true });
+    expect(autoEdit).toMatchObject({ reason: "none" });
+    expect(autoEdit.quotes[1]?.refusal).toBe("Takes no auto with reference images");
+    expect(quoteImage(m, { aspectRatio: "auto", size: "1K", count: 1, references: 0 }, { kie: true })).toMatchObject({ provider: "kie", reason: "one-ready" });
+    expect(quoteImage(m, { aspectRatio: "1:1", size: "1K", count: 1, references: 0 }, { openrouter: true, apimart: true, revana: true, replicate: true })).toMatchObject({ reason: "none" });
   });
 });
 

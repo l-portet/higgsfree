@@ -16,7 +16,7 @@ The tables below are the curated catalog as OpenRouter listed it on 14 Oct 2026;
 [Live catalog and discovered models](#live-catalog-and-discovered-models) for what changes at
 runtime. Models that run on fal, only there or as well, are listed under [fal models](#fal-models).
 
-Curated today: 29 image models (9 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 57 video models, of which 55 are offered
+Curated today: 30 image models (10 of them fal-only, 1 [on APIMart only](#apimart-only-image-models), 1 [on kie.ai only](#kieai-only-image-models), 1 [on Replicate only](#replicate-only-image-models)) and 57 video models, of which 55 are offered
 (22 fal-only, 1 [on APIMart only](#apimart-only-video-models), 5 [off OpenRouter, on other providers](#off-openrouter-on-other-providers), 8 of the 55 are [video editors](#video-editing)) and 2
 are hidden.
 
@@ -346,7 +346,9 @@ OpenRouter prices: a model both offer can cost quite differently (on fal, Seedan
 OpenRouter's rate, and FLUX 3.1 Image twice OpenRouter's `high` rate; Muse Image 2 costs the same on both). GPT Image 2.6 Flare and Sunburst, MiniMax H3 Image, MAI-Image-2.7 and Nano Banana 3 have no fal
 price: fal bills them in tokens and gives no per-size figure for them. Seedream 5.5's edits also bill each reference image. Kling
 Image 4.0 has a fal price at 2K only, so a 4K run on fal has no estimate (kie.ai prices both sizes). Ideogram 4.6 is priced at fal's default medium quality, up
-to 2K; an `auto` edit of a larger source costs more than its estimate. fal reports no cost with a result, so runs on fal record none.
+to 2K; an `auto` edit of a larger source costs more than its estimate. Qwen Image 3.5 costs the same on fal and kie.ai
+($0.012 at 1K, $0.024 at 2K, plus $0.008 for each reference on an edit); an `auto` edit on fal leaves the size to the
+model and costs fal's 2K rate if it renders above 2.25 MP. fal reports no cost with a result, so runs on fal record none.
 
 ### fal-only video models
 
@@ -493,7 +495,8 @@ Video editors that run only on fal are listed under [Video editing](#video-editi
 
 ### fal-only image models
 
-All are 1K only (no size choice), except Kling Image 4.0 (2K / 4K, sent as `resolution`). References are sent as a
+All are 1K only (no size choice), except Kling Image 4.0 (2K / 4K, sent as `resolution`) and Qwen Image 3.5 (1K / 2K,
+in an explicit `image_size`). References are sent as a
 list (`image_urls`) or a single `image_url`. "preset" = the aspect ratio goes out as one of fal's `image_size` presets
 (`square_hd`, `landscape_4_3`, `portrait_4_3`, `landscape_16_9`, `portrait_16_9`).
 
@@ -504,6 +507,7 @@ list (`image_urls`) or a single `image_url`. "preset" = the aspect ratio goes ou
 | **FLUX 1.1 Pro Ultra** | `fal/flux-1.1-pro-ultra` | `fal-ai/flux-pro/v1.1-ultra` | ✓ | – | auto, 21:9, 16:9, 4:3, 3:2, 1:1, 2:3, 3:4, 9:16 | `aspect_ratio` |
 | **Ideogram 4.6** <sub>NEW</sub> ² | `fal/ideogram-4.6` | `ideogram/v4.6` · `ideogram/v4.6/edit` | ✓ | ✓ (1, `image_url`) | auto, 1:1, 3:4, 4:3, 2:3, 3:2, 9:16, 16:9, 5:4, 4:5, 21:9 | preset, else explicit `image_size` |
 | **Ideogram 4.5** <sub>NEW</sub> | `fal/ideogram-4.5` | `ideogram/v4.5` · `ideogram/v4.5/edit` | ✓ | ✓ (1, `image_url`) | auto, 1:1, 4:3, 3:4, 16:9, 9:16 | preset |
+| **Qwen Image 3.5** <sub>NEW</sub> ³ | `fal/qwen-image-3.5` | `alibaba/qwen-image-3.5/text-to-image` · `alibaba/qwen-image-3.5/edit` | ✓ | ✓ (8, `image_urls`) | auto, 1:1, 3:4, 4:3, 2:3, 3:2, 9:16, 16:9, 5:4, 4:5, 21:9 | explicit `image_size` (ratio × size) |
 | **Qwen Image Edit 2511** | `fal/qwen-image-edit-2511` | edit only: `fal-ai/qwen-image-edit-2511` | – | ✓ (3, `image_urls`) | auto, 1:1, 4:3, 3:4, 16:9, 9:16 | preset |
 | **Z-Image Turbo** <sub>FAST</sub> | `fal/z-image-turbo` | `fal-ai/z-image/turbo` | ✓ | – | auto, 1:1, 4:3, 3:4, 16:9, 9:16 | preset |
 | **FLUX.1 [dev]** | `fal/flux-dev` | `fal-ai/flux/dev` | ✓ | – | auto, 1:1, 4:3, 3:4, 16:9, 9:16 | preset |
@@ -533,6 +537,25 @@ edit keeps its source's size. The edit takes the image to change as `image_url` 
 fal's default medium is used), `reference_image_urls`, `mask_url`, `edit_precision` (`high`: Precise Edit),
 `context_window`, `background` (transparent) and `num_images`. $0.06 an image at medium up to 2K (4,194,304 px) on both
 endpoints; above it $0.12, or $0.20 for an edit, which an `auto` edit of a source larger than 2048 × 2048 pays.
+
+³ Alibaba's Qwen Image 3.5 (released on fal 23 Dec 2026), read from fal's schemas and pages and kie.ai's docs and
+pricing API on 31 Dec 2026; on fal and [kie.ai](#kieai), not on OpenRouter (its image catalog lists Qwen Image 2.1 and 3,
+not 3.5), APIMart (`model_not_found` for `qwen-image-3.5`, and its page is a 404), Revana or Replicate (its `qwen` and
+`alibaba` orgs go up to Qwen Image 3 Pro). fal takes any `image_size` from 512 × 512 to 2048 × 2048 pixels in area,
+1:8 to 8:1, so the app sends the ratio at 1K (about 1 MP) or 2K (about 4 MP) as an explicit size (`scaledSize`), with
+both sides rounded down to a multiple of 64 where rounding to the nearest would go over 2048 × 2048 (`maxPixels`: 16:9
+at 2K is 2688 × 1536). `auto` is 1:1 on text to image; on an edit no size is sent and fal leaves it to the model. The
+edit takes 1 to 10 `image_urls` (384 to 2048 px a side, 10 MiB each), which the app caps at 8 and does not downscale, so a
+2K result wider than 2048 px (16:9 is 2688 px wide) may be refused by fal as a reference (not checked); the prompt refers
+to them as "image 1", "image 2", …. fal bills $0.012 a generated image up to 2,250,000 px and $0.024 above, on both endpoints,
+plus $0.008 for each input image on the edit; every 1K size the app sends is under 2.25 MP and every 2K one above, but an
+`auto` edit is estimated at the size picked and may be billed at 2K. kie.ai runs it with `qwen3-5/text-to-image` and
+`qwen3-5/image-to-image`: the ratio as `image_size` (eight of them: no 4:5 or 5:4, and no `auto`, so text to image sends
+1:1 and an `auto` edit is refused), `resolution` 1K / 2K, up to 10 `image_urls`. kie charges the same as fal to the cent
+(2.4 / 4.8 credits, plus 1.6 a reference image), so with both keys every run is a tie, which fal, listed first, runs; 4:5,
+5:4 and `auto` edits run on fal only. Not wired on either: `num_images` / `n` (one request per image), a transparent
+background (`background` / `force_rgba`), prompt expansion (on by default on both), `consistent_edit`, `seed`,
+`output_format` (fal's PNG), `watermark` (kie's, off by default) and fal's `enable_safety_checker`.
 
 ### APIMart-only image models
 
@@ -632,6 +655,7 @@ what each run cost.
 | | | Seedream 5.5 | `seedream/5-5-text-to-image` / `5-5-image-to-image` |
 | | | MiniMax H3 Image | `minimax-h3/text-to-image` / `image-edit` |
 | | | Kling Image 4.0 | `kling-4-0/image` (text to image and edits) |
+| | | Qwen Image 3.5 | `qwen3-5/text-to-image` / `image-to-image` |
 | | | Nano Banana 3 | `nano-banana-3` (text to image and edits) |
 
 ¹ Read from kie's docs and pricing API on 6 Nov 2026. kie bills both per million tokens at the same rates, with no
@@ -1010,7 +1034,7 @@ When a newer tier ships, change the id there and the name shown in the dialog fo
 | `estCostPerReferenceUsd` | USD added for each reference image, when OpenRouter bills them on top (Seedream 5.5). |
 | `nativeQuality` | `quality` sent with every run on OpenRouter's native images API, when the price depends on it and OpenRouter does not say which one a request without it gets (FLUX 3.1 Image: `"high"`, the rate `estCostUsd` holds). Absent = not sent. |
 | `verified` | `true` only after the checklist below. For a model on both, it is about the OpenRouter route. |
-| `fal` | How fal serves the model (`FalImageRoute`): `textToImage` and `edit` endpoint ids (the edit one is used when references are attached); `refs` (`"image_urls"` list or a single `"image_url"`); `aspect` (`"aspect_ratio"`, `"image_size"`, absent = never sent); `imageSizes` (the model's own `image_size` per ratio, instead of fal's presets, e.g. MAI-Image-2.7's `landscape_3_2` / `portrait_3_2`); `scaledSize` (`true` = an explicit `image_size` for the ratio at the requested 1K / 2K / 4K, as MiniMax H3 Image and Seedream 5.5 take); `autoSizes` (with `scaledSize`, fal's own `image_size` for `auto` at each size, as Seedream 5.5's `auto_1K` / `auto_2K`); `resolution` (`true` = send `resolution: "1K" \| "2K" \| "4K"`); `resolutions` (fal's own spelling per size instead, as FLUX 3.1 Image's `1k` / `2k` / `4k`); `extra` (fixed fields sent with every request). See [FAL.md](FAL.md#image-fields-buildfalimagepayload). |
+| `fal` | How fal serves the model (`FalImageRoute`): `textToImage` and `edit` endpoint ids (the edit one is used when references are attached); `refs` (`"image_urls"` list or a single `"image_url"`); `aspect` (`"aspect_ratio"`, `"image_size"`, absent = never sent); `imageSizes` (the model's own `image_size` per ratio, instead of fal's presets, e.g. MAI-Image-2.7's `landscape_3_2` / `portrait_3_2`); `scaledSize` (`true` = an explicit `image_size` for the ratio at the requested 1K / 2K / 4K, as MiniMax H3 Image and Seedream 5.5 take); `autoSizes` (with `scaledSize`, fal's own `image_size` for `auto` at each size, as Seedream 5.5's `auto_1K` / `auto_2K`); `maxPixels` (with `scaledSize`, the endpoint's cap on width × height, as Qwen Image 3.5's 2048 × 2048: a size over it has both sides rounded down); `resolution` (`true` = send `resolution: "1K" \| "2K" \| "4K"`); `resolutions` (fal's own spelling per size instead, as FLUX 3.1 Image's `1k` / `2k` / `4k`); `extra` (fixed fields sent with every request). See [FAL.md](FAL.md#image-fields-buildfalimagepayload). |
 | `kie` | How kie.ai serves the model (`KieImageRoute`): its `family` (which builder maps the fields), the createTask `model`, an `editModel` used with references, a `tier`. See [KIE.md](KIE.md#image-fields-buildkieimagepayload). |
 | `apimart` | How APIMart serves the model (`ApimartImageRoute`): its `family` and APIMart's `model` id. See [APIMART.md](APIMART.md#image-fields-buildapimartimagepayload). |
 | `revana` | How Revana serves the model (`RevanaRoute`): Revana's `model` id. See [REVANA.md](REVANA.md). |

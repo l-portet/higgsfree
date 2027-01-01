@@ -298,6 +298,25 @@ describe("fal routes", () => {
     expect(m.verified).toBe(false);
   });
 
+  it("Qwen Image 3.5 is on fal and kie.ai, not OpenRouter, at 1K or 2K with every ratio, and is not verified", () => {
+    const m = findImageModel("fal/qwen-image-3.5");
+    if (!m) throw new Error("catalog changed");
+    expect(m.endpoint).toBe("fal");
+    expect(m.offOpenRouter).toBe(true);
+    expect(m.provider).toBe("qwen");
+    expect(m.fal).toEqual({ textToImage: "alibaba/qwen-image-3.5/text-to-image", edit: "alibaba/qwen-image-3.5/edit", refs: "image_urls", aspect: "image_size", scaledSize: true, maxPixels: 2048 * 2048 });
+    expect(m.kie).toEqual({ family: "qwen-image", model: "qwen3-5/text-to-image", editModel: "qwen3-5/image-to-image" });
+    expect(m.apimart ?? m.revana ?? m.replicate).toBeUndefined();
+    expect(m.sizes).toEqual(["1K", "2K"]);
+    expect(m.supportsImageSize).toBe(true);
+    expect(m.caps).toEqual({ textToImage: true, imageToImage: true, maxReferenceImages: 8 });
+    expect(m.aspectRatios).toEqual(IMAGE_ASPECT_RATIOS);
+    expect(m.estCostUsd).toEqual({});
+    expect(m.badges).toEqual(["new"]);
+    expect(m.featured).toBe(false);
+    expect(m.verified).toBe(false);
+  });
+
   it("GPT Image 2.6 Economy has a kie.ai route and no other, and is not verified", () => {
     const m = findImageModel("openai/gpt-image-2.6-economy");
     expect(m?.kie).toEqual({ family: "gpt-image-economy", model: "gpt-image-2-6/economy-text-to-image", editModel: "gpt-image-2-6/economy-image-to-image" });

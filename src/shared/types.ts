@@ -315,6 +315,11 @@ export interface FalImageRoute {
   scaledSize?: boolean;
   /** With `scaledSize`: fal's own `image_size` for `auto` at each size (Seedream 5.5's `auto_1K` / `auto_2K`), sent with or without references. */
   autoSizes?: Partial<Record<ImageSize, string>>;
+  /**
+   * With `scaledSize`: the most pixels the endpoint takes (Qwen Image 3.5: 2048 × 2048). A size whose rounded sides come
+   * out above it has each side rounded down to a multiple of 64 instead.
+   */
+  maxPixels?: number;
   /** `resolution: "1K" | "2K" | "4K"` is accepted. */
   resolution?: boolean;
   /** `resolution` in fal's own spelling, by the app's size (FLUX 3.1 Image's `1k` / `2k` / `4k`); takes the place of `resolution: true`. */
@@ -403,7 +408,7 @@ export interface KieImageRoute {
   tier?: string;
 }
 
-export type KieImageFamily = "nano-banana" | "nano-banana-2" | "nano-banana-3" | "nano-banana-lite" | "gpt-image-2" | "gpt-image-economy" | "seedream" | "minimax-h3-image" | "kling-image" | "flux-kontext" | "z-image" | "topaz-upscale" | "recraft-upscale";
+export type KieImageFamily = "nano-banana" | "nano-banana-2" | "nano-banana-3" | "nano-banana-lite" | "gpt-image-2" | "gpt-image-economy" | "seedream" | "minimax-h3-image" | "kling-image" | "qwen-image" | "flux-kontext" | "z-image" | "topaz-upscale" | "recraft-upscale";
 
 /**
  * How Revana serves a model: `POST /v1/generations` `{ model, input }`, one input shape for every model. `model` is

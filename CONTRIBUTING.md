@@ -104,7 +104,8 @@ If you change one, change the type first, then both sides. Keep `src/shared` dep
   480p text-to-video rate only; never its credit-based plan rates), and sizes a
   provider prices only in part (Kling Image 4.0 at 4K on fal, which lists its 2K price only, though kie.ai prices it) carry no estimate rather than a guessed one. An
   estimate that can fall short says so (Ideogram 4.6's `auto` edits on fal, billed at fal's above-2K rate when the source
-  image is larger than 2048 × 2048 in area; Nano Banana 3 on OpenRouter, priced at Google's per-image figure for the
+  image is larger than 2048 × 2048 in area; Qwen Image 3.5's `auto` edits on fal, which send no size and are billed at
+  fal's 2K rate when the model renders above 2.25 MP; Nano Banana 3 on OpenRouter, priced at Google's per-image figure for the
   output image alone, while Google also bills input and thinking tokens). When a price depends on an option the provider does not say the default of,
   the app sends the option rather than guess (FLUX 3.1 Image asks OpenRouter for `quality: "high"`, `nativeQuality`, and
   is estimated at that rate); where it says the default, nothing is sent and the default's rate is used (FLUX 3.1 Video,
@@ -131,6 +132,8 @@ A resolution only some of a model's providers render (Kling 4.5's 480p, on kie.a
 the others must refuse it rather than render another one: the other providers' builders refuse a resolution their route
 does not spell, and a fal route does when it sets `refuseUnmapped` (otherwise fal gets no `resolution` and renders its
 default).
+Aspect ratios work the same way: Qwen Image 3.5 lists every ratio fal takes, and kie.ai's builder refuses the ones it has
+no value for (4:5, 5:4, and `auto` on an edit, since kie cannot follow the source), so those run on fal.
 Frames only some of a model's providers take work the same way. Muse Video 2's first frame runs on fal, not OpenRouter, whose
 catalog lists no `supported_frame_images` for it. Keep the frame in `caps` and set `framesOffOpenRouter` on the entry. The live
 merge then keeps the curated `caps.imageToVideo` rather than OpenRouter's, and OpenRouter refuses a run with a frame, so fal

@@ -386,6 +386,30 @@ describe("buildKieImagePayload", () => {
     expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio: "1:1", size: "2K" }, Array.from({ length: 10 }, () => "https://r"))).not.toThrow();
     expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio: "1:1", size: "2K" }, Array.from({ length: 11 }, () => "https://r"))).toThrow("Takes up to 10 reference images");
   });
+
+  it("Qwen Image 3.5: the ratio as `image_size`, `resolution` 1K / 2K, references as `image_urls` on `qwen3-5/image-to-image`", () => {
+    const m = image("fal/qwen-image-3.5");
+    expect(buildKieImagePayload(m, { prompt: "a red fox", aspectRatio: "21:9", size: "2K" }, [])).toEqual({
+      model: "qwen3-5/text-to-image",
+      input: { prompt: "a red fox", resolution: "2K", image_size: "21:9" },
+      priceKey: "qwen3-5/text-to-image",
+    });
+    // kie has no `auto` (its default is 16:9): text to image sends 1:1, as fal renders it.
+    expect(buildKieImagePayload(m, { prompt: "p", aspectRatio: "auto", size: "1K" }, []).input).toEqual({ prompt: "p", resolution: "1K", image_size: "1:1" });
+    expect(buildKieImagePayload(m, { prompt: "image 1 in the snow", aspectRatio: "9:16", size: "1K" }, ["https://r", "https://s"])).toEqual({
+      model: "qwen3-5/image-to-image",
+      input: { prompt: "image 1 in the snow", resolution: "1K", image_size: "9:16", image_urls: ["https://r", "https://s"] },
+      priceKey: "qwen3-5/text-to-image",
+    });
+    for (const aspectRatio of m.aspectRatios.filter((a) => a !== "4:5" && a !== "5:4")) for (const size of m.sizes) expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio, size }, [])).not.toThrow();
+    // No 4:5 nor 5:4, no `auto` edit, no 4K, and 10 references at most.
+    expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio: "4:5", size: "1K" }, [])).toThrow("Takes no 4:5");
+    expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio: "5:4", size: "2K" }, [])).toThrow("Takes no 5:4");
+    expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio: "auto", size: "1K" }, ["https://r"])).toThrow("Takes no auto with reference images");
+    expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio: "1:1", size: "4K" }, [])).toThrow("Takes no 4K");
+    expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio: "1:1", size: "2K" }, Array.from({ length: 10 }, () => "https://r"))).not.toThrow();
+    expect(() => buildKieImagePayload(m, { prompt: "p", aspectRatio: "1:1", size: "2K" }, Array.from({ length: 11 }, () => "https://r"))).toThrow("Takes up to 10 reference images");
+  });
 });
 
 describe("resultUrls", () => {
@@ -550,5 +574,27 @@ describe("kie prices", () => {
     expect(big).toMatchObject({ provider: "kie", reason: "cheaper" });
     expect(big.quotes[0]?.usd).toBeUndefined();
     expect(big.quotes[1]?.usd).toBeCloseTo((17 + 0.5) * 0.005);
+  });
+
+  it("Qwen Image 3.5: 2.4 credits at 1K, 4.8 at 2K, plus 1.6 for each reference image: fal's prices, so every run with both keys is a tie fal runs", () => {
+    const m = image("fal/qwen-image-3.5");
+    expect(estimateKieImageCost(m, { aspectRatio: "16:9", size: "1K" }, 1, 0)).toBeCloseTo(0.012);
+    expect(estimateKieImageCost(m, { aspectRatio: "16:9", size: "2K" }, 1, 0)).toBeCloseTo(0.024);
+    // Three references, two images: (4.8 + 3 × 1.6) × 2 credits.
+    expect(estimateKieImageCost(m, { aspectRatio: "1:1", size: "2K" }, 2, 3)).toBeCloseTo(0.096);
+    expect(estimateKieImageCost(m, { aspectRatio: "1:1", size: "4K" }, 1, 0)).toBeUndefined();
+    expect(estimateKieImageCost(m, { aspectRatio: "auto", size: "1K" }, 1, 1)).toBeUndefined();
+    const keys = { fal: true, kie: true };
+    for (const size of ["1K", "2K"] as const) {
+      for (const count of [1, 2]) {
+        for (const references of [0, 1, 3]) {
+          const q = quoteImage(m, { aspectRatio: "3:2", size, count, references }, keys);
+          expect(q, `${count} at ${size} with ${references} references`).toMatchObject({ provider: "fal", reason: "tie" });
+          const usd = ((size === "1K" ? 2.4 : 4.8) + references * 1.6) * 0.005 * count;
+          expect(q.quotes[0]?.usd).toBeCloseTo(usd);
+          expect(q.quotes[1]?.usd).toBeCloseTo(usd);
+        }
+      }
+    }
   });
 });

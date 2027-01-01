@@ -72,6 +72,9 @@ export const KIE_PRICES: Record<string, ListPrice> = {
   // Kling Image 4.0 (read 20 Nov 2026): one model for text to image and edits, plus 0.5 for each reference image (or
   // element). 8K, which `ImageSize` cannot say, is 28.3.
   "kling-4-0/image": { unit: "image", amount: { "2K": 11.3, "4K": 17 }, inputImageAmount: 0.5 },
+  // Qwen Image 3.5 (read 31 Dec 2026): 2.4 a generated image up to 2.25 MP (1K) and 4.8 above (2K), fal's prices to the
+  // cent. Edits (`qwen3-5/image-to-image`) cost the same, plus 1.6 for each input image.
+  "qwen3-5/text-to-image": { unit: "image", amount: { "1K": 2.4, "2K": 4.8 }, inputImageAmount: 1.6 },
   "flux1-kontext#flux-kontext-pro": { unit: "image", amount: 5 },
   "z-image": { unit: "image", amount: 0.8 },
 };
