@@ -79,19 +79,18 @@ describe("quoteVideo", () => {
     expect(refs.quotes[0]).toMatchObject({ provider: "fal", refusal: "Takes no style references" });
   });
 
-  it("Kling 4.5 without a kie.ai key: fal runs 1080p (cheaper, or the same price at 3 s), APIMart 480p and runs without a fal key", () => {
+  it("Kling 4.5 without a kie.ai key: APIMart runs 1080p (the cheapest) and 480p, fal what APIMart does not take", () => {
     const kling = video("fal/kling-v4.5");
     const both = { openrouter: true, fal: true, apimart: true };
     const quote = (q: ReturnType<typeof quoteVideo>, provider: string) => q.quotes.find((x) => x.provider === provider);
-    // 10 s at 1080p: $1.97 on fal, $1.985296 on APIMart (Gold); kie.ai's $1.77 has no key here.
+    // 10 s at 1080p: $1.985296 on APIMart (Gold), $2.46 on fal; kie.ai's $2.21 has no key here.
     const q = quoteVideo(kling, { prompt: "a fox", duration: 10, resolution: "1080p", aspectRatio: "21:9" }, both, NOW);
-    expect(q).toMatchObject({ provider: "fal", reason: "cheaper" });
+    expect(q).toMatchObject({ provider: "apimart", reason: "cheaper" });
     expect(q.quotes.map((x) => x.provider)).toEqual(["fal", "kie", "apimart"]);
-    expect(usd(q)).toEqual({ fal: expect.closeTo(1.97), kie: expect.closeTo(1.77), apimart: expect.closeTo(1.985296) });
+    expect(usd(q)).toEqual({ fal: expect.closeTo(2.46), kie: expect.closeTo(2.21), apimart: expect.closeTo(1.985296) });
     expect(quote(q, "kie")).toMatchObject({ noKey: true });
-    // 3 s at 1080p: $0.591 and $0.5956, under half a cent apart, so fal (first in the catalog's order) runs it; 4 s: $0.0061 apart.
-    expect(quoteVideo(kling, { prompt: "a fox", duration: 3, resolution: "1080p" }, both, NOW)).toMatchObject({ provider: "fal", reason: "tie" });
-    expect(quoteVideo(kling, { prompt: "a fox", duration: 4, resolution: "1080p" }, both, NOW)).toMatchObject({ provider: "fal", reason: "cheaper" });
+    // 3 s, the shortest clip: $0.5956 against fal's $0.738.
+    expect(quoteVideo(kling, { prompt: "a fox", duration: 3, resolution: "1080p" }, both, NOW)).toMatchObject({ provider: "apimart", reason: "cheaper" });
     // 480p is kie.ai's and APIMart's ($0.0529416 a second): fal's is Draft Mode, not offered, so fal refuses it.
     const low = quoteVideo(kling, { prompt: "a fox", duration: 10, resolution: "480p", aspectRatio: "9:16" }, both, NOW);
     expect(low).toMatchObject({ provider: "apimart", reason: "one-ready" });
@@ -113,30 +112,32 @@ describe("quoteVideo", () => {
     });
   });
 
-  it("Kling 4.5 with a kie.ai key: kie.ai is the cheapest at 480p and 1080p and takes a frame without a prompt; a last frame alone stays on fal", () => {
+  it("Kling 4.5 with every key: APIMart is the cheapest at 480p and 1080p, then kie.ai, which takes a frame without a prompt; a last frame alone stays on fal", () => {
     const kling = video("fal/kling-v4.5");
     const all = { openrouter: true, fal: true, kie: true, apimart: true };
     const quote = (q: ReturnType<typeof quoteVideo>, provider: string) => q.quotes.find((x) => x.provider === provider);
-    // 10 s at 1080p: $1.77 on kie.ai (35.4 credits a second), $1.97 on fal, $1.985296 on APIMart.
+    // 10 s at 1080p: $1.985296 on APIMart, $2.21 on kie.ai (44.2 credits a second), $2.46 on fal.
     const hd = quoteVideo(kling, { prompt: "a fox", duration: 10, resolution: "1080p", aspectRatio: "21:9" }, all, NOW);
-    expect(hd).toMatchObject({ provider: "kie", reason: "cheaper" });
-    expect(usd(hd)).toEqual({ fal: expect.closeTo(1.97), kie: expect.closeTo(1.77), apimart: expect.closeTo(1.985296) });
-    // 3 s, the shortest clip: $0.531 against fal's $0.591, more than half a cent apart.
-    expect(quoteVideo(kling, { prompt: "a fox", duration: 3, resolution: "1080p" }, all, NOW)).toMatchObject({ provider: "kie", reason: "cheaper" });
-    // 480p: $0.44 on kie.ai (8.8 credits a second) against $0.529416 on APIMart for 10 s, $0.132 against $0.1588 for 3 s; fal refuses it.
+    expect(hd).toMatchObject({ provider: "apimart", reason: "cheaper" });
+    expect(usd(hd)).toEqual({ fal: expect.closeTo(2.46), kie: expect.closeTo(2.21), apimart: expect.closeTo(1.985296) });
+    // 3 s, the shortest clip: $0.5956 against kie.ai's $0.663, more than half a cent apart.
+    expect(quoteVideo(kling, { prompt: "a fox", duration: 3, resolution: "1080p" }, all, NOW)).toMatchObject({ provider: "apimart", reason: "cheaper" });
+    // Without an APIMart key, kie.ai is cheaper than fal.
+    expect(quoteVideo(kling, { prompt: "a fox", duration: 3, resolution: "1080p" }, { fal: true, kie: true }, NOW)).toMatchObject({ provider: "kie", reason: "cheaper" });
+    // 480p: $0.529416 on APIMart against $0.59 on kie.ai (11.8 credits a second) for 10 s, $0.1588 against $0.177 for 3 s; fal refuses it.
     const low = quoteVideo(kling, { prompt: "a fox", duration: 10, resolution: "480p", aspectRatio: "9:16" }, all, NOW);
-    expect(low).toMatchObject({ provider: "kie", reason: "cheaper" });
-    expect(usd(low).kie).toBeCloseTo(0.44);
+    expect(low).toMatchObject({ provider: "apimart", reason: "cheaper" });
+    expect(usd(low).kie).toBeCloseTo(0.59);
     expect(usd(low).apimart).toBeCloseTo(0.529416);
     expect(quote(low, "fal")).toMatchObject({ refusal: "Takes no 480p" });
-    expect(quoteVideo(kling, { prompt: "a fox", duration: 3, resolution: "480p" }, all, NOW)).toMatchObject({ provider: "kie", reason: "cheaper" });
+    expect(quoteVideo(kling, { prompt: "a fox", duration: 3, resolution: "480p" }, all, NOW)).toMatchObject({ provider: "apimart", reason: "cheaper" });
     // A frame without a prompt: kie.ai takes it (APIMart wants a prompt). At 480p no provider ran that before (fal refuses 480p).
     const noPrompt = quoteVideo(kling, { prompt: "", duration: 5, resolution: "480p", firstFrame: true, lastFrame: true }, all, NOW);
     expect(noPrompt).toMatchObject({ provider: "kie", reason: "one-ready" });
-    expect(usd(noPrompt).kie).toBeCloseTo(0.22);
+    expect(usd(noPrompt).kie).toBeCloseTo(0.295);
     expect(quote(noPrompt, "apimart")).toMatchObject({ refusal: "Needs a prompt" });
     expect(quoteVideo(kling, { prompt: "", duration: 5, resolution: "480p", firstFrame: true }, { fal: true, apimart: true }, NOW)).toMatchObject({ reason: "none" });
-    // At 1080p kie.ai is the cheaper of the two that take it: $0.885 against fal's $0.985 for 5 s.
+    // At 1080p kie.ai is the cheaper of the two that take it: $1.105 against fal's $1.23 for 5 s.
     expect(quoteVideo(kling, { prompt: "", duration: 5, firstFrame: true }, all, NOW)).toMatchObject({ provider: "kie", reason: "cheaper" });
     // A last frame alone: only fal takes it.
     const lastOnly = quoteVideo(kling, { prompt: "a fox", duration: 5, lastFrame: true }, all, NOW);

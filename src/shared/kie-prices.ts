@@ -16,9 +16,9 @@ export const KIE_PRICES: Record<string, ListPrice> = {
   // keyframe-to-video, and reference-to-video without a reference video (read 22 Oct 2026). With reference videos (read
   // 31 Oct 2026, like the Wan 3.0 rates below), output plus input seconds are billed.
   "kling-4.0": { unit: "second", amount: { "720p": 28.5, "1080p": 42.5 }, videoInputAmount: { "720p": 17, "1080p": 25.5 } },
-  // Kling 4.5 Preview (read 17 Dec 2026): one rate on text-to-video and image-to-video, sound included ($0.044 / $0.177).
-  // kie calls it a limited-time offer that follows Kling's promotional price, with no end date.
-  "kling-4.5-preview": { unit: "second", amount: { "480p": 8.8, "1080p": 35.4 } },
+  // Kling 4.5 Preview (read 2 Jan 2027): one rate on text-to-video and image-to-video, sound included ($0.059 / $0.221).
+  // The launch offer (8.8 / 35.4 credits, read 17 Dec 2026) is over.
+  "kling-4.5-preview": { unit: "second", amount: { "480p": 11.8, "1080p": 44.2 } },
   "minimax-h3": { unit: "second", amount: { "768p": 8, "2K": 13 } },
   "wan/3-0-video": { unit: "second", amount: { "480p": 8, "720p": 16, "1080p": 32 } },
   "wan/3-0-video-prime": { unit: "second", amount: { "480p": 12.2, "720p": 25.2, "1080p": 50.4 } },

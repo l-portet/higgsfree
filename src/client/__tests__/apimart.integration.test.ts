@@ -136,7 +136,7 @@ describe("APIMart videos", () => {
     await waitFor(completed(g.id));
   });
 
-  it("Kling 4.5 without a kie.ai key: APIMart runs 480p (fal's is Draft Mode, not offered) with both frames, fal the cheaper 1080p", async () => {
+  it("Kling 4.5: APIMart runs 480p (fal's is Draft Mode, not offered) with both frames, and 1080p, being the cheapest", async () => {
     setStoredKey("test-key");
     await expect(video({ model: "fal/kling-v4.5", resolution: "480p" })).rejects.toMatchObject({ status: 401, error: "Kling 4.5 needs a fal, kie.ai or APIMart key. Add one in Settings to use it." });
     setStoredFalKey(FAL_KEY);
@@ -154,11 +154,11 @@ describe("APIMart videos", () => {
     });
     expect(mock.fal("/kling/v4.5-preview/image-to-video")).toHaveLength(0);
     await waitFor(completed(g.id));
-    // 1080p: $1.97 on fal against $1.985 on APIMart for 10 s.
+    // 1080p: $1.985 on APIMart against $2.46 on fal for 10 s.
     const hd = await video({ model: "fal/kling-v4.5", prompt: "a fox", duration: 10, resolution: "1080p", aspectRatio: "21:9" });
-    expect(hd).toMatchObject({ provider: "fal", params: { duration: 10, resolution: "1080p", aspectRatio: "21:9" } });
-    expect(mock.fal("/kling/v4.5-preview/text-to-video")[0]?.body).toEqual({ prompt: "a fox", duration: 10, aspect_ratio: "21:9", resolution: "1080p" });
-    expect(mock.apimart("/v1/videos/generations")).toHaveLength(1);
+    expect(hd).toMatchObject({ provider: "apimart", params: { duration: 10, resolution: "1080p", aspectRatio: "21:9" } });
+    expect(mock.apimart("/v1/videos/generations")[1]?.body).toEqual({ model: "kling-v4.5-preview", prompt: "a fox", duration: 10, aspect_ratio: "21:9", resolution: "1080p" });
+    expect(mock.fal("/kling/v4.5-preview/text-to-video")).toHaveLength(0);
     await waitFor(completed(hd.id));
   });
 

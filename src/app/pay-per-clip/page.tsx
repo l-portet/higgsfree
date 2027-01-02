@@ -76,8 +76,8 @@ export default async function PayPerClipPage() {
             records what was actually charged.
           </li>
           <li>
-            Kling 4.5 is a preview, and kie.ai calls its price for it a limited-time offer that will change when Kling&apos;s own promotion ends (read 21
-            December 2026).
+            Kling 4.5 is a preview, and its price has moved since launch: fal and kie.ai charge more for it than they did in December, while
+            APIMart&apos;s price is the same (read 2 January 2027).
           </li>
           <li>fal reports no cost after a run, so fal figures stay estimates.</li>
           <li>

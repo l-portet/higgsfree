@@ -452,10 +452,10 @@ describe("kie prices", () => {
     expect(estimateKieVideoCost(video("google/gemini-omni-flash-1.2"), { prompt: "p", duration: 15, resolution: "4K" })).toBeCloseTo(1.65);
     expect(estimateKieVideoCost(video("google/gemini-omni-flash-1.2"), { prompt: "p", duration: 8, firstFrame: true, lastFrame: true })).toBeCloseTo(0.36);
     expect(estimateKieVideoCost(video("fal/kling-v4"), { prompt: "p", duration: 10, resolution: "1080p", references: true })).toBeCloseTo(2.125);
-    // Kling 4.5 Preview: 8.8 credits a second at 480p, 35.4 at 1080p, with or without frames, sound included.
-    expect(estimateKieVideoCost(video("fal/kling-v4.5"), { prompt: "p", duration: 10, resolution: "480p" })).toBeCloseTo(0.44);
-    expect(estimateKieVideoCost(video("fal/kling-v4.5"), { prompt: "", duration: 45, resolution: "1080p", firstFrame: true, lastFrame: true })).toBeCloseTo(7.965);
-    expect(estimateKieVideoCost(video("fal/kling-v4.5"), { prompt: "p", duration: 5 })).toBeCloseTo(0.885);
+    // Kling 4.5 Preview: 11.8 credits a second at 480p, 44.2 at 1080p, with or without frames, sound included.
+    expect(estimateKieVideoCost(video("fal/kling-v4.5"), { prompt: "p", duration: 10, resolution: "480p" })).toBeCloseTo(0.59);
+    expect(estimateKieVideoCost(video("fal/kling-v4.5"), { prompt: "", duration: 45, resolution: "1080p", firstFrame: true, lastFrame: true })).toBeCloseTo(9.945);
+    expect(estimateKieVideoCost(video("fal/kling-v4.5"), { prompt: "p", duration: 5 })).toBeCloseTo(1.105);
     expect(estimateKieVideoCost(video("fal/kling-v4.5"), { prompt: "p", duration: 5, lastFrame: true })).toBeUndefined(); // a last frame alone is refused
     expect(estimateKieVideoCost(video("pixverse/pixverse-v6-max"), { prompt: "p", duration: 10, resolution: "1080p", audio: true })).toBeCloseTo(1.12);
     expect(estimateKieVideoCost(video("pixverse/pixverse-v6-max"), { prompt: "p", duration: 5, resolution: "720p", audio: false })).toBeCloseTo(0.22);

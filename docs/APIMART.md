@@ -215,11 +215,9 @@ input fee, so reference images add nothing. That is below fal's $0.10, so with b
 
 Kling 4.5 (`kling-v4.5-preview`, read 16 Dec 2026 from the catalog and
 `api.apimart.ai/api/pricing/model?model=kling-v4.5-preview`) costs $0.0529416 a second at 480p and $0.1985296 at 1080p
-at Gold (90% of the $0.058824 / $0.220588 list price), sound included. fal bills $0.197 a second at 1080p, $0.0015
-less: a 3 s clip is the same price (under half a cent apart), so fal, first in the catalog's order, runs it, and from
-4 s fal is the cheaper. So with both keys fal runs every 1080p clip and APIMart every 480p one; without a fal key (or
-when picked) APIMart runs 1080p too. With a kie.ai key, kie.ai runs what it takes instead: it is cheaper at both
-resolutions ($0.044 / $0.177 a second, [KIE.md](KIE.md#cost-estimates)).
+at Gold (90% of the $0.058824 / $0.220588 list price), sound included. Unchanged on 2 Jan 2027, when
+fal had gone to $0.246 a second at 1080p and kie.ai to $0.059 / $0.221 ([KIE.md](KIE.md#cost-estimates)): APIMart is the
+cheapest at both resolutions, by more than half a cent even for a 3 s clip, so with an APIMart key it runs every clip it takes.
 
 Seedance 2.6 (`seedance-2-6`, read 22 Dec 2026 from the catalog and
 `api.apimart.ai/api/pricing/model?model=seedance-2-6`) costs $0.25272 / $0.62208 / $1.01088 a second at 720p / 1080p /

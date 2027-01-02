@@ -203,7 +203,7 @@ picked in the composer: picked onto kie, a FLUX.1 Kontext run at 3:2 still goes 
 
 `KIE_PRICES` (`src/shared/kie-prices.ts`) has kie's list price in credits ($0.005 each) for every model a
 route sends to, read from kie's pricing page (`kie.ai/pricing`, backed by the public
-`POST api.kie.ai/client/v1/model-pricing/page`) on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, GPT Image 2.6 Economy on 6 Nov, Gemini Omni Flash 1.2 on 10 Nov, Seedream 5.5 on 11 Nov, MiniMax H3 Image on 12 Nov, Kling Image 4.0 on 20 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec, Nano Banana 3 on 10 Dec, PixVerse V7 on 15 Dec, Kling 4.5 on 17 Dec, Qwen Image 3.5 on 31 Dec); a test checks every route is priced and
+`POST api.kie.ai/client/v1/model-pricing/page`) on 20 Oct 2026 (Kling 4.0 on 22 Oct, PixVerse 6 Max on 26 Oct, GPT Image 2.6 Economy on 6 Nov, Gemini Omni Flash 1.2 on 10 Nov, Seedream 5.5 on 11 Nov, MiniMax H3 Image on 12 Nov, Kling Image 4.0 on 20 Nov, HappyWan on 8 Dec, HappyWan Prime on 9 Dec, Nano Banana 3 on 10 Dec, PixVerse V7 on 15 Dec, Kling 4.5 on 2 Jan 2027, Qwen Image 3.5 on 31 Dec); a test checks every route is priced and
 every price is used. A price is per second (one rate or per resolution, a higher one with sound for Kling 3.0
 and PixVerse 6 and 6 Max, the same for PixVerse V7; with reference videos, one rate on the clip and its reference videos together, or the reference videos
 on top at a rate of their own for HappyWan Prime), per clip (Veo, whatever its length: not verified for 4 and 6 s; Gemini Omni Flash 1.1, by length),
@@ -226,14 +226,12 @@ Image 3.5 costs 2.4 credits ($0.012) an image up to 2.25 MP (1K) and 4.8 ($0.024
 models, plus 1.6 ($0.008) for each reference image on an edit: fal's prices to the cent, so with both keys every run is
 a tie, which fal, listed first, runs. With a kie.ai key alone, kie runs every request it takes.
 
-Kling 4.5 costs 8.8 credits ($0.044) a second at 480p and 35.4 ($0.177) at 1080p, on both models, sound included (pricing
-API and model page, 17 Dec 2026). The model page calls it a limited-time offer that follows Kling's promotional price,
-with no end date, and the docs' sample callback shows 442 credits for a 10 s 1080p clip (44.2 a second), so the estimate
-may fall short once the offer ends; the recorded cost is kie's `creditsConsumed`. That is below fal ($0.197 at 1080p) and
-APIMart ($0.0529416 / $0.1985296 at Gold) at both resolutions, by more than half a cent even for a 3 s clip, so with a
-kie.ai key kie runs every clip it takes: text to video, and a first frame with or without a last one or a prompt. A last
-frame alone still runs on fal, at 1080p only. A frame without a prompt at 480p, which neither fal (no 480p) nor APIMart
-(a prompt in every mode) takes, runs only here.
+Kling 4.5 costs 11.8 credits ($0.059) a second at 480p and 44.2 ($0.221) at 1080p, on both models, sound included (pricing
+API and model page, 2 Jan 2027; the launch offer, 8.8 and 35.4 credits on 17 Dec 2026, is over). That is below fal ($0.246 at
+1080p) and above APIMart ($0.0529416 / $0.1985296 at Gold) at both resolutions, by more than half a cent even for a 3 s
+clip. So APIMart runs what it takes when it has a key, and without one kie runs every clip it takes: text to video, and a
+first frame with or without a last one or a prompt. A frame without a prompt runs here even with an APIMart key (APIMart
+wants a prompt in every mode), at 480p only here (fal has no 480p). A last frame alone still runs on fal, at 1080p only.
 
 ## Known gaps
 
@@ -242,7 +240,5 @@ frame alone still runs on fal, at 1080p only. A frame without a prompt at 480p, 
 - **No cancel.** A deleted job may still finish on kie and be charged.
 - **Uploads are public.** Inputs sent to kie are public urls for 24 h (see [SECURITY.md](../SECURITY.md)).
 - **Veo's price for 4 and 6 s** is assumed to be the 8 s one, since kie lists one price per clip.
-- **Kling 4.5's price is a limited-time offer** (kie's model page, 17 Dec 2026, no end date): the estimate may fall short
-  once it ends.
 - **GPT Image 2.6 Flare and Sunburst have no price to show**, since kie bills them in tokens. The recorded cost comes
   from the task's `creditsConsumed`.

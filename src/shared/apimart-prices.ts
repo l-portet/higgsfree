@@ -45,7 +45,7 @@ export const APIMART_PRICES: Record<string, ListPrice> = {
   "kling-video-o1#std": { unit: "second", amount: 0.0672 },
   // Without a video input (read 22 Oct 2026).
   "kling-v4": { unit: "second", amount: { "720p": 0.157, "1080p": 0.235 } },
-  // Kling 4.5 Preview (read 16 Dec 2026, the catalog and `api.apimart.ai/api/pricing/model?model=kling-v4.5-preview`):
+  // Kling 4.5 Preview (read 16 Dec 2026, the same on 2 Jan 2027, the catalog and `api.apimart.ai/api/pricing/model?model=kling-v4.5-preview`):
   // Gold is 90% of the list price ($0.058824 / $0.220588), sound included (there is no sound-off rate).
   "kling-v4.5-preview": { unit: "second", amount: { "480p": 0.0529416, "1080p": 0.1985296 } },
   "pixverse-v6": { unit: "second", amount: { "720p": 0.032, "1080p": 0.064 }, audioAmount: { "720p": 0.04, "1080p": 0.08 } },

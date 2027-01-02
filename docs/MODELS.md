@@ -441,9 +441,9 @@ Replicate (`kwaivgi/kling-v4.5-preview`) list it too by 16 Dec 2026 and are not 
 `duration` as a number (3–45), `aspect_ratio` for text-to-video only (image-to-video has no such field: the clip follows
 the frame), `resolution` `1080p`. A first frame as `start_image_url`, a last one as `end_image_url`, either alone or
 both, the prompt optional with them. fal has no sound field and does not say whether the clip has sound. No style
-references (fal's endpoints take none). $0.197 a second at 1080p on both endpoints. Not used on fal: Draft Mode (480p at
-$0.049 a second, a cheaper preview clip whose `draft_id` `kling/v4.5-preview/draft-to-video` turns into the 1080p clip
-within 14 days, at $0.197 a second; the app has no draft step, so the route refuses 480p, `refuseUnmapped`),
+references (fal's endpoints take none). $0.246 a second at 1080p on both endpoints (read 2 Jan 2027). Not used on fal: Draft Mode (480p at
+$0.066 a second, a cheaper preview clip whose `draft_id` `kling/v4.5-preview/draft-to-video` turns into the 1080p clip
+within 14 days, at $0.246 a second; the app has no draft step, so the route refuses 480p, `refuseUnmapped`),
 `aspect_ratio: "auto"`, a length read from the prompt (`duration: null`) and `enable_safety_checker`.
 On APIMart it is `kling-v4.5-preview` ([APIMART.md](APIMART.md) has the fields): one model for every mode, 3–45 s,
 `resolution` `480p` or `1080p` (its doc presents 480p as an output resolution and mentions no draft),
@@ -454,13 +454,12 @@ On kie.ai it is `kling-4.5-preview/text-to-video` and `…/image-to-video` ([KIE
 `resolution` `480p` or `1080p` (the clip itself: kie's model page calls 480p a draft to iterate on, but no draft id is
 exposed), `aspect_ratio` for text-to-video only, frames as `first_frame_url` / `last_frame_url`. It needs a prompt
 without a frame and a first frame with a last one; the prompt is optional with a frame. Its clip always has sound, with
-no field to turn it off, so no provider has a Sound toggle (`caps.audio: false`). No style references. 8.8 credits
-($0.044) a second at 480p and 35.4 ($0.177) at 1080p, which kie calls a limited-time offer (no end date).
-So with a kie.ai key kie runs every clip it takes, the cheapest at both resolutions (10 s cost $1.77 at 1080p, against
-$1.97 on fal and $1.985 on APIMart, and $0.44 at 480p, against $0.53 on APIMart), a frame without a prompt included; a
-last frame alone runs on fal, at 1080p. Without a kie.ai key fal runs every 1080p clip (3 s cost the same within half a
-cent, and fal comes first; from 4 s fal is cheaper), and APIMart every 480p one; a frame without a prompt or a last
-frame alone runs on fal.
+no field to turn it off, so no provider has a Sound toggle (`caps.audio: false`). No style references. 11.8
+credits ($0.059) a second at 480p and 44.2 ($0.221) at 1080p (read 2 Jan 2027, after its launch offer ended).
+So with an APIMart key APIMart runs every clip it takes, the cheapest at both resolutions (10 s cost $1.985 at 1080p,
+against $2.21 on kie.ai and $2.46 on fal, and $0.53 at 480p, against $0.59 on kie.ai). Without one, kie.ai runs what it
+takes, and fal 1080p with neither key. A frame without a prompt runs on kie.ai, or on fal at 1080p without a kie.ai key; a
+last frame alone runs on fal, at 1080p.
 ⁹ PixVerse V7 (released 14 Dec 2026, after PixVerse 6 and 6 Max), an entry of its own, on fal, kie.ai, APIMart and
 Replicate (all read 15 Dec 2026): text-to-video and a first frame only (no provider takes a last frame), 3–60 s,
 480p to 2K (sent as `2k` everywhere), optional sound (`generate_audio_switch`; `audio` on APIMart). fal's three
